@@ -10,6 +10,7 @@ Every Short starts from this folder so the look never changes. Do not rebuild th
 - Captions: `.t` in index.html + `caption()`: one word at a time, written exactly as spoken (capital letters and punctuation kept), Montserrat 900, white, black outline, at `CAPY` (62% default; move per scene so it never covers a face or the key prop).
 - Cards: `label(text,x%,y%,size,start,end,colour)`; colour `'red'`/`'green'` text, `'badge'`/`'gbadge'` solid badge, `'ha'` floating yellow shout.
 - Grade: `#warm` and `#grade` overlays. 1080x1920, 30 fps.
+- Rich picture, built in: warm low sun with long soft shadows, sky that turns warm at the horizon, distance haze (`FOG`), a sun glow overlay (`#leak`), and `TEX.sand() / leaves() / bark() / wood() / rock()` surface textures. Give every surface in a new set one of these textures (or a `ctex` of its own); no flat-colour grounds, walls or trees. Add small life to every set: drifting clouds, birds, flowers or tufts, a path.
 
 ## Replace per story
 Sets, props, characters' colours/hats, `S`/`T` timings, labels and the scene blocks inside `update(t)`; `script.txt` + `words.json`.
