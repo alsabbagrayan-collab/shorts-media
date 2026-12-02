@@ -1,5 +1,5 @@
 import * as THREE from './node_modules/three/build/three.module.js';
-const W=1080,H=1920,PI=Math.PI;
+const W=1080,H=1920,PI=Math.PI,QS=new URLSearchParams(location.search);
 const words=await (await fetch('words.json')).json();
 await document.fonts.load('100px Anton');await document.fonts.load('900 100px Mont');
 const clean=w=>w.toLowerCase().replace(/[^a-z0-9']/g,'');
@@ -9,13 +9,13 @@ const pop=(t,a,d=.28)=>{const x=cl((t-a)/d);if(x<=0)return 0;const c1=1.70158,c3
 const bump=(t,a,b)=>k(t,a,a+(b-a)*.35)*(1-k(t,b-(b-a)*.35,b));
 
 // ---------- renderer
-const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true,alpha:true});
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:!QS.get('noaa'),preserveDrawingBuffer:true,alpha:true});
 renderer.setSize(W,H,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,W/H,.1,300);
 const hemi=new THREE.HemisphereLight(0xdcecff,0x9a7650,1.15);scene.add(hemi);hemi.layers.enableAll();
 const sun=new THREE.DirectionalLight(0xfff1d6,2.3);sun.position.set(-5,9,8);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-9,right:9,top:12,bottom:-6,near:1,far:40});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;scene.add(sun,sun.target);sun.layers.enableAll();
+sun.shadow.mapSize.set(+(QS.get('sm')||2048),+(QS.get('sm')||2048));Object.assign(sun.shadow.camera,{left:-9,right:9,top:12,bottom:-6,near:1,far:40});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;scene.add(sun,sun.target);sun.layers.enableAll();
 
 function grad(stops,w=4,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,h);stops.forEach(([p,col])=>g.addColorStop(p,col));x.fillStyle=g;x.fillRect(0,0,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
 const SKY={day:grad([[0,'#2f8fe8'],[.55,'#8fd0ff'],[1,'#e6f6ff']]),dusk:grad([[0,'#141a44'],[.45,'#4a3672'],[.75,'#c8607a'],[1,'#f6a45c']]),space:grad([[0,'#060b24'],[1,'#12305e']])};
@@ -335,8 +335,11 @@ const both=(...a)=>a.flat().forEach(o=>o.traverse(x=>x.layers.enable(1))),only=(
 both(people.map(p=>p.g),cows.map(c=>c.g),leo.g,tg,puffs);
 only(dust,tb,spk,arr,xmark);
 renderer.shadowMap.autoUpdate=false;
-function draw(){const bgS=scene.background;renderer.shadowMap.needsUpdate=true;camera.layers.set(0);renderer.autoClear=true;renderer.setClearColor(0x000000,1);renderer.render(scene,camera);
-  bgc.filter='none';bgc.drawImage(renderer.domElement,0,0);if(BLUR>0){bgc.filter=`blur(${BLUR}px)`;bgc.drawImage(renderer.domElement,0,0);}
+const HS=+(new URLSearchParams(location.search).get('bg')||1);
+function draw(){const bgS=scene.background;renderer.shadowMap.needsUpdate=!QS.get('nosh');camera.layers.set(0);renderer.autoClear=true;renderer.setClearColor(0x000000,1);
+  if(HS<1){renderer.setViewport(0,0,W*HS,H*HS);renderer.setScissor(0,0,W*HS,H*HS);renderer.setScissorTest(true);renderer.render(scene,camera);renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);
+    bgc.filter=BLUR>0?`blur(${BLUR*.5}px)`:'none';bgc.imageSmoothingQuality='high';bgc.drawImage(renderer.domElement,0,H*(1-HS),W*HS,H*HS,0,0,W,H);}
+  else{renderer.render(scene,camera);bgc.filter='none';bgc.drawImage(renderer.domElement,0,0);if(BLUR>0){bgc.filter=`blur(${BLUR}px)`;bgc.drawImage(renderer.domElement,0,0);}}
   scene.background=null;renderer.setClearColor(0x000000,0);renderer.clear();renderer.autoClear=false;
   const hid=[];scene.traverse(o=>{if((o.isMesh||o.isSprite)&&o.visible&&o.material.transparent){hid.push(o);o.visible=false;}});
   scene.overrideMaterial=DEPTH;renderer.render(scene,camera);scene.overrideMaterial=null;hid.forEach(o=>o.visible=true);
