@@ -1,0 +1,15 @@
+# Shorts engine (fixed house style)
+
+Every Short starts from this folder so the look never changes. Do not rebuild these parts; only swap the story.
+
+Keep as is (the style):
+- `man()`, `pose()`, `expr()`, `put()`, `reach()`, `snap()`: flat 2D stickmen (white head, thick black outline, egg body, thin black limbs, blush, dot eyes).
+- `draw()` two-pass render: blurred 3D background layer + sharp characters/props layer. `both()` = sharp objects, `only()` = effects.
+- Captions: `.t` in index.html + `caption()`: one word, lowercase as spoken, Montserrat 900, white, black outline, at CAPY (62% default; move per scene so it never covers a face or the key prop).
+- Labels: `label()` white card with red top strip.
+- Grade: `#warm` and `#grade` overlays. 1080x1920, 30 fps.
+
+Replace per story: the sets, props, characters' colours/hats, `S`/`T` timings, labels and the scene blocks inside `update(t)`; `script.txt` + `words.json` (word timings from `align.py`).
+
+Run: `npm i three`, `python3 -m http.server 8123 --bind 127.0.0.1`, stills: `python3 shot.py stills 1 2 3`, video: `python3 shot.py video 0 25.3 a.mp4` and `... 25.3 50.6 b.mp4` in parallel, then concat and add voice.
+Voice mix: gain to about -16.5 LUFS with a light limiter (no heavy boost).
