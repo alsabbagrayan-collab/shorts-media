@@ -4,17 +4,30 @@ Gold standard: the clay pot video. Look at `reference/claypot_01..12.jpg` before
 
 Every Short starts from this folder so the look never changes. Do not rebuild these parts; only swap the story.
 
-Keep as is (the style):
+## Keep as is (the style)
 - `man()`, `pose()`, `expr()`, `put()`, `reach()`, `snap()`: flat 2D stickmen (white head, thick black outline, egg body, thin black limbs, blush, dot eyes).
-- `draw()` two-pass render: blurred 3D background layer + sharp characters/props layer. `both()` = sharp objects, `only()` = effects.
-- Captions: `.t` in index.html + `caption()`: one word, lowercase as spoken, Montserrat 900, white, black outline, at CAPY (62% default; move per scene so it never covers a face or the key prop).
-- Labels: `label()` white card with red top strip.
+- `draw()`: soft background pass + sharp pass for characters and key props. `both(...)` = objects that must be sharp (characters, animals, held props, anything that passes in front of them). `only(...)` = effects drawn on top (glows, arrows, bubbles).
+- Captions: `.t` in index.html + `caption()`: one word at a time, written exactly as spoken (capital letters and punctuation kept), Montserrat 900, white, black outline, at `CAPY` (62% default; move per scene so it never covers a face or the key prop).
+- Cards: `label(text,x%,y%,size,start,end,colour)`; colour `'red'`/`'green'` text, `'badge'`/`'gbadge'` solid badge, `'ha'` floating yellow shout.
 - Grade: `#warm` and `#grade` overlays. 1080x1920, 30 fps.
 
-Replace per story: the sets, props, characters' colours/hats, `S`/`T` timings, labels and the scene blocks inside `update(t)`; `script.txt` + `words.json` (word timings from `align.py`).
+## Replace per story
+Sets, props, characters' colours/hats, `S`/`T` timings, labels and the scene blocks inside `update(t)`; `script.txt` + `words.json`.
 
-Run: `npm i three`, `python3 -m http.server 8123 --bind 127.0.0.1`, stills: `python3 shot.py stills 1 2 3`, video: `python3 shot.py video 0 25.3 a.mp4` and `... 25.3 50.6 b.mp4` in parallel, then concat and add voice.
-Voice mix: gain to about -16.5 LUFS with a light limiter (no heavy boost).
+## Saved stories (sets and characters to reuse)
+Each past video is kept whole in `stories/`, with its script and word timings. Copy the set and character code you need from there; never rebuild something that is already in one of these files.
+- `stories/cow-eyes.js`: savanna cattle post `SV` (huts, kraal fence, acacias, termite mounds, trough, tall grass), `cow()` + `cset()`, `lion()` + `lset()`, `arrow()`, thought bubble, sparkles, dust puffs, night tint.
+- `stories/bottle-light.js`: dollhouse workshop `IN` with street behind, hillside town `EX`, bench close-up `BEN`, globe `GL`, `bottle()`, `bulb()`, light rays. (Older draw code: copy the sets, keep the current `draw()`.)
+- The clay pot market street was never saved as code; only its reference frames exist.
+After posting, save the new story the same way: `cp main.js stories/<slug>.js` plus its script and words, and add a line here.
 
-Quality first: `shot.py` renders at full quality by default (smooth edges, full shadows). `FAST=1` is a rough draft mode only (jagged edges); never use it for a video that gets posted.
-Saved sets and characters in main.js: savanna cattle post (`SV`), `cow()`, `lion()`, plus `arrow()`, thought bubble, sparkles and dust puffs. Reuse them before building anything new.
+## Tools
+- `python3 align.py`: word timings from `script.txt` + `voice.raw` (16 kHz mono s16le). Works on any script; says so if the voice is not over 60 seconds.
+- `python3 -m http.server 8123 --bind 127.0.0.1`, then `OUT=st1 python3 shot.py stills 1 2 3` (stills into folder `st1`), `python3 shot.py video 0 32.8 a.mp4` and `... 32.8 65.6 b.mp4` in parallel, then concat.
+- `python3 shot.py cues` then `python3 mix.py voice_raw.mp3 cues.json [music/bed.mp3]`: voice at about -16.5 LUFS with a light limiter, plus quiet sound effects (a pop for every card, a soft whoosh for every scene change, your own `CUES.push([t,'ding'|'thud'|'sparkle'])`), plus a ducked music bed if a file is given. Writes `sound.m4a`.
+- `python3 check.py final.mp4`: must print ALL CHECKS PASSED before posting (over 60 s, 1080x1920, no black or frozen frames, loudness, clipping). Also writes `review/r_*.jpg`, one frame a second, for the fresh-eyes look at the finished video.
+- `./publish.sh up final.mp4 <slug>` prints the link to post from; `./publish.sh down` once every post is live. Videos go on the `media` branch only, so `main` never grows. Never commit an mp4 to `main`.
+
+## Speed and quality
+`shot.py` renders at full quality by default: smooth edges on characters, soft background, about 0.4 s a frame, so roughly 11-12 minutes for a 65 s video in two parallel halves. `FAST=1` is a rough draft mode (jagged edges); never post a video rendered with it.
+Frame width at camera distance d is only 0.41 x d: plan positions so nobody is cut off.

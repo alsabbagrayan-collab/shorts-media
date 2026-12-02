@@ -1,0 +1,13 @@
+node_modules/
+stills/
+st[0-9]*/
+review/
+*.bak
+voice.raw
+voice_raw.mp3
+sound.m4a
+cues.json
+sheet.jpg
+head.js
+body.js
+package-lock.json
