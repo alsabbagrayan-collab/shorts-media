@@ -29,6 +29,7 @@ Sets, props, characters' colours/hats, `S`/`T` timings, labels and the scene blo
 Each past video is kept whole in `stories/`, with its script and word timings. Copy the set and character code you need from there; never rebuild something that is already in one of these files.
 - `stories/cow-eyes.js`: savanna cattle post `SV` (huts, kraal fence, acacias, termite mounds, trough, tall grass), `cow()` + `cset()`, `lion()` + `lset()`, `arrow()`, thought bubble, sparkles, dust puffs, night tint.
 - `stories/bottle-light.js`: dollhouse workshop `IN` with street behind, hillside town `EX`, bench close-up `BEN`, globe `GL`, `bottle()`, `bulb()`, light rays. (Older draw code: copy the sets, keep the current `draw()`.)
+- `stories/zebra-cows.js`: research farm pasture `SV` (red barn, silo, pen, rail fence, hay bales, round trees, pines, snow mountain; `farmOnly` hides the buildings for an imagined cutaway with the white `dream` vignette), dark study cows with paint `bands()` (`st` white, `sb` black) and tail flick/stamp, `zeb` zebra, `swarm()` flies, big diagram fly `bf` with dizzy eyes, spray cans `mkcan()` + `mist()`, trophy, milk can, hay. Keep final files under 100 MB for hosting (re-encode at crf 21 if needed).
 - The clay pot market street was never saved as code; only its reference frames exist.
 After posting, save the new story the same way: `cp main.js stories/<slug>.js` plus its script and words, and add a line here.
 
