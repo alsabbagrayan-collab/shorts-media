@@ -133,6 +133,8 @@ function hut(P,x,z,s,band){const g=G(P,[x,0,z]);g.scale.setScalar(s);const mud=c
  for(let i=0;i<60;i++){const x=(rnd()-.5)*13,z=-10+rnd()*11;if(Math.abs(x)<2.4&&z>-2.6)continue;const f=add(SV,new THREE.SphereGeometry(.035+rnd()*.02,8,6),M([0xfff3a0,0xffffff,0xffb3c7,0xffd24a][i%4]),[x,.1+rnd()*.12,z]);f.castShadow=false;add(SV,new THREE.CylinderGeometry(.006,.006,.14,4),M(0x6a9a3a),[x,.05,z]).castShadow=false;}
 }
 const birds=[0,1,2,3].map(i=>{const b=G(SV,[0,0,-26]);for(const s of[-1,1]){const w=add(b,new THREE.BoxGeometry(.5,.05,.05),new THREE.MeshBasicMaterial({color:0x3a3530,fog:false}),[s*.22,0,0]);w.rotation.z=s*.45;w.castShadow=false;b['w'+s]=w;}b.i=i;return b;});
+// breathing room: everything behind the acting area sits further back, so characters are not pressed against the scenery
+const BACK=2.6;SV.children.forEach(o=>{if(o.position.z<-2.2&&o.position.z>-40)o.position.z-=BACK;});
 const sunS=glow(SV,0xfff3b0,7,[2.3,7.2,-30],false),sunC=add(SV,new THREE.CircleGeometry(.8,32),BM(0xfff6c8,{fog:false}),[2.3,7.2,-30.1]);sunC.castShadow=false;
 const clouds=[];for(const[x,y,z,s]of[[-2.6,6.4,-14,1.6],[3.6,8.2,-18,2],[-5,9.5,-22,2.2],[.8,10.2,-20,1.6]]){const c=G(SV,[x,y,z]);c.scale.setScalar(s);for(const[dx,dy,r]of[[0,0,.3],[.3,.05,.24],[-.3,.02,.22],[.1,.15,.22]]){const m=add(c,new THREE.SphereGeometry(r,16,12),BM(0xffffff,{fog:false}),[dx,dy,0]);m.castShadow=false;}c.x0=x;clouds.push(c);}
 const dust=G(scene);for(let i=0;i<30;i++){const d=glow(dust,0xfff3d0,.05+rnd()*.07,[0,0,0],false);d.material.opacity=.25+rnd()*.3;d.u=[rnd(),rnd(),rnd(),rnd()];}
@@ -176,7 +178,7 @@ function lset(L,x,z,ry,o={}){const{walk=0,ph:pz=0,crouch=0,look=0,ex='sneak',sc=
   const w=ex==='wow',s=w?1.6:1;L.eye.forEach(e=>e.scale.set(s,1.3*s,.6));L.brow.forEach((m,i)=>{const sg=i?1:-1;m.position.y=w?.215:.165;m.rotation.z=ex==='sneak'?sg*.45:ex==='sad'?sg*-.4:0;});
   L.mouth.visible=w;L.smile.visible=ex==='sneak'||ex==='happy';L.frown.visible=ex==='sad';L.sweat.visible=w||ex==='sad';L.sweat.position.y=.2-.12*((t*1.6)%1);}
 const cows=[cow(0xd08a4a,0xfff4e2),cow(0xfff4e2,0x7a4a26),cow(0x4a3a30,0xfff4e2),cow(0xfff4e2,0x2a2420),cow(0xb5653a,0xfff4e2)],leo=lion();
-const HOME=[[.5,-2.6,1.9],[-.9,-2.9,-1.7],[-2.9,-5.0,1.2],[-1.9,-5.6,-2.2],[1.9,-2.3,2.5]];
+const HOME=[[.9,-5.0,1.9],[-1.3,-5.4,-1.7],[-2.9,-7.6,1.2],[-1.9,-8.2,-2.2],[2.6,-4.6,2.5]];
 
 // =================== characters ===================
 const neil=man({shirt:0x2f9fd0,belt:0x8a5a2b,hat:'straw',hatC:0xe8d9a0});
@@ -240,12 +242,12 @@ const idle=(t,p=0)=>.012*Math.sin(t*3+p);
 const spark=(t,pts,o=1)=>pts.forEach(([x,y,z],i)=>{const s=spk[i];s.visible=true;s.position.set(x,y,z);s.material.opacity=o*(.5+.5*Math.sin(t*9+i*2));s.scale.setScalar(.3*(1+.4*Math.sin(t*9+i*2)));});
 const puff=(t,x,z,dir)=>puffs.forEach((p,i)=>{const u=(t*1.6+i/8)%1;p.visible=true;p.position.set(x-dir*u*.9,.12+u*.35,z+(i%3-1)*.12);p.scale.setScalar(.5+u*1.1);});
 const tgset=(i,x,z,s=1)=>{tg[i].visible=true;tg[i].position.set(x,0,z);tg[i].scale.setScalar(s);};
-const RV=PI,STK=[0,1.3,7.4,0,.9,0],STK2=[0,1.25,7.0,0,.9,0]; // rump toward camera
+const FOV=44,RV=PI,STK=[0,1.3,7.4,0,.9,0],STK2=[0,1.25,7.0,0,.9,0]; // rump toward camera
 
 function update(t){
   people.forEach(p=>{p.g.visible=false;p.g.scale.setScalar(1);});handProps.forEach(p=>p.visible=false);leo.g.visible=false;tb.visible=false;arr.forEach(a=>a.visible=false);spk.forEach(s=>s.visible=false);puffs.forEach(p=>p.visible=false);tg.forEach(g=>g.visible=false);xmark.visible=false;fg.visible=true;
   cows.forEach((c,i)=>cset(c,HOME[i][0],HOME[i][1],HOME[i][2],{graze:.5+.5*Math.sin(t*.9+i*2),t}));
-  fade.style.opacity=0;env('day');camera.fov=40;BLUR=.8;NIGHT=0;
+  fade.style.opacity=0;env('day');camera.fov=FOV;camera.updateProjectionMatrix();BLUR=.8;NIGHT=0;
   clouds.forEach((c,i)=>c.position.x=c.x0+t*.05*(i%2?1:-1));birds.forEach(b=>{b.position.set(-9+((t*.55+b.i*4.3)%18),9.5+b.i*.7+.3*Math.sin(t+b.i),-26-b.i);const f=.45+.35*Math.sin(t*7+b.i);b['w-1'].rotation.z=-f;b.w1.rotation.z=f;});const fr=x=>x-Math.floor(x);dust.children.forEach((d,i)=>{d.position.set(-2.6+5.2*fr(d.u[0]+t*.012*(i%2?1:-1)),.2+4.6*fr(d.u[1]+t*.02),-1.2+4*d.u[2]);});sunS.scale.setScalar(5+.2*Math.sin(t*2));
   const [c0,c1,c2,c3,c4]=cows;
   if(t<S.hook2){ // ---- hook a: lion stalks a cow
@@ -261,8 +263,8 @@ function update(t){
   }else if(t<S.angry){ // ---- lions kill cattle
     if(t<S.night){const u=k(t,S.bots,S.night);cset(c1,1.25,-1.7,PI/2+.3,{graze:.9+.1*Math.sin(t*5),t});lset(leo,lerp(-.3,.3,u),-.6,PI/2,{walk:.8,ph:t*8,crouch:.4,ex:'sneak',look:-.6,t});
       put(farm,-.55,0,2.2,.7);expr(farm,'sad');pose(farm,{aR:[.5,.4,2.3],aL:[.5,.4,2.3],hx:.05,hy:.25,y:idle(t)});cam([0,1.75,7.6,.1,1.3,0],[0,1.7,7.2,.1,1.3,0],u,t);CAPY=74;
-    }else if(t<S.day){NIGHT=1;const KP=[[-2.2,-4.3,1.2],[-3.3,-4.9,-.6],[-1.5,-5.3,2.2],[-2.6,-6.0,.4],[-3.5,-6.2,1.6]];cows.forEach((c,i)=>cset(c,KP[i][0],KP[i][1],KP[i][2],{graze:.35,y:-.3,t}));
-      cam([-1.1,1.45,2.6,-2.5,1.2,-5],[-1.2,1.4,2.2,-2.5,1.2,-5],k(t,S.night,S.day),t,.02);CAPY=74;
+    }else if(t<S.day){NIGHT=1;const KP=[[-2.2,-6.9,1.2],[-3.3,-7.5,-.6],[-1.5,-7.9,2.2],[-2.6,-8.6,.4],[-3.5,-8.8,1.6]];cows.forEach((c,i)=>cset(c,KP[i][0],KP[i][1],KP[i][2],{graze:.35,y:-.3,t}));
+      cam([-1.1,1.45,0,-2.5,1.2,-7.6],[-1.2,1.4,-.4,-2.5,1.2,-7.6],k(t,S.night,S.day),t,.02);CAPY=74;
     }else if(t<S.struck){[c0,c2,c3,c4].forEach(c=>c.g.visible=false);cset(c1,.25,-.3,PI/2+.35,{graze:.9+.1*Math.sin(t*5),t});tgset(0,-1.15,-1.5,1.3);lset(leo,-1.15,-2.0,.5,{crouch:.5,ex:'sneak',look:.2*Math.sin(t*3),t});
       cam([0,1.3,6.4,0,.95,0],[0,1.25,5.9,0,.95,0],k(t,S.day,S.struck),t);CAPY=74;
     }else{const u=(t-S.struck)/(S.angry-S.struck),cx=lerp(.2,1.5,u),lx=lerp(-1.6,.0,u);

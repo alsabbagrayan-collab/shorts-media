@@ -31,4 +31,4 @@ After posting, save the new story the same way: `cp main.js stories/<slug>.js` p
 
 ## Speed and quality
 `shot.py` renders at full quality by default: smooth edges on characters, soft background, about 0.4 s a frame, so roughly 11-12 minutes for a 65 s video in two parallel halves. `FAST=1` is a rough draft mode (jagged edges); never post a video rendered with it.
-Frame width at camera distance d is only 0.41 x d: plan positions so nobody is cut off.
+Breathing room: the camera is `FOV` 44 (frame width about 0.45 x d). Keep scenery at least 4 units behind the acting area (the savanna set does this with `BACK`), at most two main subjects in a shot, a clear gap between them, and never two subjects overlapping. If a shot feels crowded, pull the camera back or stage one subject nearer and one further instead of side by side.
