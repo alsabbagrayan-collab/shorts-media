@@ -16,5 +16,5 @@ Replace per story: the sets, props, characters' colours/hats, `S`/`T` timings, l
 Run: `npm i three`, `python3 -m http.server 8123 --bind 127.0.0.1`, stills: `python3 shot.py stills 1 2 3`, video: `python3 shot.py video 0 25.3 a.mp4` and `... 25.3 50.6 b.mp4` in parallel, then concat and add voice.
 Voice mix: gain to about -16.5 LUFS with a light limiter (no heavy boost).
 
-Speed: `shot.py` renders in fast mode by default (half-size blurred background pass, 1024 shadow map, no MSAA), about 3x faster: roughly 8-9 minutes for a 65 s video in two parallel halves. Set `SLOW=1` for the old full-quality mode. Stills and video use the same mode, so what you check is what renders.
+Quality first: `shot.py` renders at full quality by default (smooth edges, full shadows). `FAST=1` is a rough draft mode only (jagged edges); never use it for a video that gets posted.
 Saved sets and characters in main.js: savanna cattle post (`SV`), `cow()`, `lion()`, plus `arrow()`, thought bubble, sparkles and dust puffs. Reuse them before building anything new.

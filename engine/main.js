@@ -9,9 +9,13 @@ const pop=(t,a,d=.28)=>{const x=cl((t-a)/d);if(x<=0)return 0;const c1=1.70158,c3
 const bump=(t,a,b)=>k(t,a,a+(b-a)*.35)*(1-k(t,b-(b-a)*.35,b));
 
 // ---------- renderer
+const TWO=!!QS.get('two'),HS=+(QS.get('bg')||.67);
 const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:!QS.get('noaa'),preserveDrawingBuffer:true,alpha:true});
-renderer.setSize(W,H,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setSize(W,H,false);renderer.shadowMap.enabled=!TWO;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+// second, cheap renderer for the soft background pass (no MSAA, reduced size, owns the shadows)
+const rA=TWO?new THREE.WebGLRenderer({canvas:document.createElement('canvas'),antialias:false,preserveDrawingBuffer:true}):renderer;
+if(TWO){rA.setSize(Math.round(W*HS),Math.round(H*HS),false);rA.shadowMap.enabled=true;rA.shadowMap.type=THREE.PCFSoftShadowMap;rA.toneMapping=THREE.ACESFilmicToneMapping;rA.toneMappingExposure=1.05;}
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,W/H,.1,300);
 const hemi=new THREE.HemisphereLight(0xdcecff,0x9a7650,1.15);scene.add(hemi);hemi.layers.enableAll();
 const sun=new THREE.DirectionalLight(0xfff1d6,2.3);sun.position.set(-5,9,8);sun.castShadow=true;
@@ -331,15 +335,13 @@ function update(t){
   moon.visible=moonG.visible=!!NIGHT;sunS.visible=sunC.visible=!NIGHT;document.getElementById('night').style.opacity=NIGHT?.5:0;dust.visible=true;caption(t);labels(t);
 }
 const bgc=document.getElementById('bg').getContext('2d'),DEPTH=new THREE.MeshBasicMaterial({colorWrite:false});let BLUR=.8,CAPY=62,NIGHT=0;
-const both=(...a)=>a.flat().forEach(o=>o.traverse(x=>x.layers.enable(1))),only=(...a)=>a.flat().forEach(o=>o.traverse(x=>x.layers.set(1)));
+const bothMats=new Set(),both=(...a)=>a.flat().forEach(o=>o.traverse(x=>{x.layers.enable(1);if(x.material)bothMats.add(x.material);})),only=(...a)=>a.flat().forEach(o=>o.traverse(x=>x.layers.set(1)));
 both(people.map(p=>p.g),cows.map(c=>c.g),leo.g,tg,puffs);
 only(dust,tb,spk,arr,xmark);
-renderer.shadowMap.autoUpdate=false;
-const HS=+(new URLSearchParams(location.search).get('bg')||1);
-function draw(){const bgS=scene.background;renderer.shadowMap.needsUpdate=!QS.get('nosh');camera.layers.set(0);renderer.autoClear=true;renderer.setClearColor(0x000000,1);
-  if(HS<1){renderer.setViewport(0,0,W*HS,H*HS);renderer.setScissor(0,0,W*HS,H*HS);renderer.setScissorTest(true);renderer.render(scene,camera);renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);
-    bgc.filter=BLUR>0?`blur(${BLUR*.5}px)`:'none';bgc.imageSmoothingQuality='high';bgc.drawImage(renderer.domElement,0,H*(1-HS),W*HS,H*HS,0,0,W,H);}
-  else{renderer.render(scene,camera);bgc.filter='none';bgc.drawImage(renderer.domElement,0,0);if(BLUR>0){bgc.filter=`blur(${BLUR}px)`;bgc.drawImage(renderer.domElement,0,0);}}
+renderer.shadowMap.autoUpdate=false;rA.shadowMap.autoUpdate=false;
+function draw(){const bgS=scene.background;camera.layers.set(0);
+  if(TWO){bothMats.forEach(m=>{m.colorWrite=false;m.depthWrite=false;});rA.shadowMap.needsUpdate=true;rA.render(scene,camera);bothMats.forEach(m=>{m.colorWrite=true;m.depthWrite=true;});bgc.imageSmoothingQuality='high';bgc.filter=BLUR>0?`blur(${BLUR*.6}px)`:'none';bgc.drawImage(rA.domElement,0,0,W,H);}
+  else{renderer.shadowMap.needsUpdate=true;renderer.autoClear=true;renderer.setClearColor(0x000000,1);renderer.render(scene,camera);bgc.filter='none';bgc.drawImage(renderer.domElement,0,0);if(BLUR>0){bgc.filter=`blur(${BLUR}px)`;bgc.drawImage(renderer.domElement,0,0);}}
   scene.background=null;renderer.setClearColor(0x000000,0);renderer.clear();renderer.autoClear=false;
   const hid=[];scene.traverse(o=>{if((o.isMesh||o.isSprite)&&o.visible&&o.material.transparent){hid.push(o);o.visible=false;}});
   scene.overrideMaterial=DEPTH;renderer.render(scene,camera);scene.overrideMaterial=null;hid.forEach(o=>o.visible=true);
