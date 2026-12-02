@@ -1,5 +1,7 @@
 # Shorts engine (fixed house style)
 
+Gold standard: the clay pot video. Look at `reference/claypot_01..12.jpg` before building; every new video must sit next to those frames and look like the same series.
+
 Every Short starts from this folder so the look never changes. Do not rebuild these parts; only swap the story.
 
 Keep as is (the style):
