@@ -352,7 +352,7 @@ function update(t){
   moon.visible=moonG.visible=!!NIGHT;sunS.visible=sunC.visible=!NIGHT;document.getElementById('night').style.opacity=NIGHT?.5:0;document.getElementById('leak').style.opacity=NIGHT?0:1;dust.visible=true;caption(t);labels(t);
 }
 const bgc=document.getElementById('bg').getContext('2d'),DEPTH=new THREE.MeshBasicMaterial({colorWrite:false});let BLUR=.8,CAPY=62,NIGHT=0;
-let bgMeshes=null;const sharpRoots=[],OUTM2=OUTM.clone();const bothMats=new Set(),both=(...a)=>a.flat().forEach(o=>{sharpRoots.push(o);o.traverse(x=>{x.layers.enable(1);if(x.material){if(x.material===OUTM)x.material=OUTM2;bothMats.add(x.material);}});}),only=(...a)=>a.flat().forEach(o=>o.traverse(x=>x.layers.set(1)));
+let bgMeshes=null;const sharpRoots=[],olMap=new Map();const bothMats=new Set(),both=(...a)=>a.flat().forEach(o=>{sharpRoots.push(o);o.traverse(x=>{x.layers.enable(1);if(x.material){if(x.material.side===THREE.BackSide){if(!olMap.has(x.material))olMap.set(x.material,x.material.clone());x.material=olMap.get(x.material);}bothMats.add(x.material);}});}),only=(...a)=>a.flat().forEach(o=>o.traverse(x=>x.layers.set(1)));
 both(people.map(p=>p.g),cows.map(c=>c.g),leo.g,tg,puffs);
 only(dust,tb,spk,arr,xmark);
 renderer.shadowMap.autoUpdate=false;rA.shadowMap.autoUpdate=false;

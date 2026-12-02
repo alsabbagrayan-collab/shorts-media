@@ -15,6 +15,16 @@ Every Short starts from this folder so the look never changes. Do not rebuild th
 ## Replace per story
 Sets, props, characters' colours/hats, `S`/`T` timings, labels and the scene blocks inside `update(t)`; `script.txt` + `words.json`.
 
+## Start here: template + set kit (a new set is a 3-5 minute job, never a build)
+`cp template.js main.js` to start a story. `template.js` is the core engine plus the kit plus a 9 second demo; replace the demo blocks with the story's shots.
+`kit.js` has ready, fully dressed pieces. Never model a building, tree, prop or animal by hand if the kit has one.
+- Ready sets: `KIT.set(KIT.presets.farm)` and `savanna`, `market`, `town`, `desert`, `snow`. Preview any of them: `Q='src=template&set=market' OUT=pv python3 shot.py stills 0.2 4 7.5`.
+- A new place = copy the nearest preset and change a few lines: `KIT.set({ground:'grass'|'sand'|'dirt'|'cobble'|'snow', hills:'green'|'sand'|'dirt'|'snow'|'rock', far:'tree.pine', pieces:[['barn',x,z,{options}], ['fence',[x1,z1],[x2,z2]], ['ring',x,z,radius], ['tree.palm',x,z,scale], ['prop.sign',x,z,{text:'MILL'}]], scatter:{grass:40,flowers:50,rocks:14,bushes:5}})`. Keep every piece behind z = -4.5 so the acting area stays open. Hills, haze, clouds, birds, sun, pebbles, grass and flowers come with every set; call `SET.update(t)` each frame.
+- Buildings: `hut house barn stall silo windmill well tent` (options: `wall`, `roof`, `shutter`, `map:'plaster'|'brick'|'plank'`, `w h d`, `s` scale, `ry` turn). Trees: `acacia round pine palm bush cactus`. Props: `barrel crate sack hay trough can bucket rock mound sign cart lamp bench pot basket grass`.
+- Animals: `KIT.animal('cow'|'bull'|'zebra'|'horse'|'goat'|'sheep'|'pig'|'dog'|'deer'|'lion', {col, pc, pattern:'patch'|'stripes'|'spots'|'plain', size})`, moved with `KIT.bset(a,x,z,ry,{walk,ph,graze,look,brow,t})`. For a lion that needs expressions, copy `lion()`/`lset()` from `stories/cow-eyes.js`; rump eyes for cows are there too.
+- A story-specific prop (a clay pot, a bottle, a machine) is the only thing built by hand: one prop, simple shapes, 5 minutes at most.
+- `SHOT.wide / two / single / close / low` are camera setups that keep breathing room; start from them.
+
 ## Saved stories (sets and characters to reuse)
 Each past video is kept whole in `stories/`, with its script and word timings. Copy the set and character code you need from there; never rebuild something that is already in one of these files.
 - `stories/cow-eyes.js`: savanna cattle post `SV` (huts, kraal fence, acacias, termite mounds, trough, tall grass), `cow()` + `cset()`, `lion()` + `lset()`, `arrow()`, thought bubble, sparkles, dust puffs, night tint.
