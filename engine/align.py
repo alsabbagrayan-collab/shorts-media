@@ -6,7 +6,7 @@ def norm(w):
     w = w.lower().replace("’","'")
     w = re.sub(r"[^a-z0-9']", "", w)
     return w
-subs = {"2002":["two","thousand","two"], "moser's":["mozer's"], "capfuls":["cap","fulls"], "lightbulb":["light","bulb"]}
+subs = {"farmers'":["farmers"],"cow's":["cows"]}
 toks=[]; owner=[]
 for i,w in enumerate(disp):
     n=norm(w)
@@ -16,7 +16,7 @@ d = Decoder(samprate=16000, bestpath=False)
 # add missing words
 miss=[t for t in set(toks) if d.lookup_word(t) is None]
 print('missing',miss)
-pron={"scatters":"S K AE T ER Z","mozer's":"M OW Z ER Z","alfredo":"AE L F R EY D OW","fulls":"F UH L Z"}
+pron={"botswana":"B AA T S W AA N AH","biologist":"B AY AA L AH JH IH S T","rumps":"R AH M P S","butts":"B AH T S","neil":"N IY L","creeps":"K R IY P S","herds":"HH ER D Z","graze":"G R EY Z","ambush":"AE M B UH SH","prey":"P R EY","sneak":"S N IY K","grazed":"G R EY Z D","fences":"F EH N S IH Z"}
 for t in miss: d.add_word(t, pron[t], True)
 d.set_align_text(' '.join(toks))
 raw=open('voice.raw','rb').read()

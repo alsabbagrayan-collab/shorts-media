@@ -9,9 +9,9 @@ with sync_playwright() as p:
     pg.goto('http://127.0.0.1:8123/index.html')
     pg.wait_for_function('window.ready===true',timeout=60000)
     if mode=='stills':
-        os.makedirs('stills',exist_ok=True)
+        OUT=os.environ.get('OUT','stills');os.makedirs(OUT,exist_ok=True)
         for t in sys.argv[2:]:
-            pg.evaluate(f'renderAt({t})'); pg.screenshot(path=f'stills/{float(t):06.2f}.jpg',type='jpeg',quality=85)
+            pg.evaluate(f'renderAt({t})'); pg.screenshot(path=f'{OUT}/{float(t):06.2f}.jpg',type='jpeg',quality=85)
     else:
         a,b,out=float(sys.argv[2]),float(sys.argv[3]),sys.argv[4]
         ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-c:v','libx264','-pix_fmt','yuv420p','-crf','17','-preset','medium','-g','30',out],stdin=subprocess.PIPE)
