@@ -262,7 +262,7 @@ function update(t){
     cam([-.35,1.75,4.9,-.3,1.6,.5],[0,1.95,8.6,0,1.6,0],a,t);if(b>0)cam([0,1.95,8.6,0,1.6,0],[1.15,3.1,4.0,.8,3.3,-.4],b,t);
     fade.style.opacity=.2*bump(t,.46,.8);
   }else if(t<S.dark){ // ---- town blackout
-    BLUR=.5;EX.visible=true;stars.visible=moon.visible=moonG.visible=false;houses.forEach(h=>h.visible=true);const t0=ph('blackouts');
+    BLUR=0;EX.visible=true;stars.visible=moon.visible=moonG.visible=false;houses.forEach(h=>h.visible=true);const t0=ph('blackouts');
     houses.forEach(h=>{const off=t0+.08+((h.i*7)%10)*.085,f=t<off?1:(t<off+.16?(Math.sin(t*90)>0?1:.15):0);h.wm.color.setRGB(lerp(.1,1,f),lerp(.12,.86,f),lerp(.2,.35,f));h.gl.material.opacity=f*.75;h.b.visible=false;h.bg.material.opacity=0;});
     const cs=pop(t,t0+.05,.25);cWire.style.display=cs>0?'block':'none';cWire.style.left='50%';cWire.style.top='27.5%';cWire.style.transform=`translate(-50%,-50%) scale(${cs*.85}) rotate(${(4*Math.sin(t*9)).toFixed(1)}deg)`;
     cam(EXC,[0,3.2,13.2,0,2.95,-3],k(t,S.town,S.dark),t);
@@ -272,7 +272,7 @@ function update(t){
     pose(alf,gone?{aR:[.5,.9,.8],aL:[.6,.5,.9],hy:.6*Math.sin((t-f)*5),y:idle(t)}:{aR:[.1,.9+.12*Math.sin(t*9),.9],aL:[.14,.5,.6],lean:.12,hx:.15,y:idle(t)});
     const up=k(t,T.middle-.1,T.middle+.6);CAPY=62+20*up;cam(WIDE,[0,2.5,9.2,.35,2.75,0],up,t);sunS.scale.setScalar(3.2+1.8*up+.5*up*Math.sin(t*8));
   }else if(t<S.drill){ // ---- bench: fill + bleach
-    CAPY=74;BLUR=3;BEN.visible=true;BEN.deco.visible=true;fb2.visible=fb3.visible=xm.visible=ck.visible=false;spk.forEach(s=>s.material.opacity=0);fb.visible=true;
+    CAPY=74;BLUR=.9;BEN.visible=true;BEN.deco.visible=true;fb2.visible=fb3.visible=xm.visible=ck.visible=false;spk.forEach(s=>s.material.opacity=0);fb.visible=true;
     const bl_=t>=S.bleach,lv=k(t,S.fill+.5,S.bleach-.2);fb.level(lv);
     const fo=1-k(t,S.bleach,S.bleach+.25);fauc.visible=fo>0;fauc.position.x=.22+(1-fo)*1.4;stream.visible=inS(S.fill+.35,S.bleach-.15);const top=1.0+.42*lv;stream.scale.y=2.0-top;stream.position.y=(2.0+top)/2;
     put(alf,-.62,0,-.35,.25);expr(alf,'happy');pose(alf,{aR:[.2,.7,1.2],aL:[.3,.2,.4],hx:.1,hy:.25,y:idle(t)});
@@ -319,7 +319,7 @@ function update(t){
     const cu=k(t,S.water+.2,T.bends-.1)*(1-k(t,T.scat-.15,T.scat+.5));cam([0,1.7,7.4,0,1.45,0],[.25,3.1,3.9,.25,3.22,-.4],cu,t,.03);if(cu<.001)cam([0,1.7,7.4,0,1.45,0],WIDE,k(t,T.scat,T.scat+.6),t);
     const e=pop(t,T.like+.1,.3);eqb.visible=eqBulb.visible=e>0;eqb.scale.setScalar(1.6*Math.max(e,.001));eqBulb.scale.setScalar(2.1*Math.max(e,.001));eqG.material.opacity=.55*cl(e);
   }else if(t<S.eng){ // ---- bleach keeps it clear
-    CAPY=74;BLUR=3;BEN.visible=true;BEN.deco.visible=false;jArm.forEach(m=>m.visible=false);fHand.visible=bstream.visible=false;fb.visible=fauc.visible=stream.visible=jug.visible=false;blobs.forEach(b=>b.visible=false);fb2.visible=fb3.visible=true;
+    CAPY=74;BLUR=.9;BEN.visible=true;BEN.deco.visible=false;jArm.forEach(m=>m.visible=false);fHand.visible=bstream.visible=false;fb.visible=fauc.visible=stream.visible=jug.visible=false;blobs.forEach(b=>b.visible=false);fb2.visible=fb3.visible=true;
     const g=k(t,S.clear+.3,T.keeps+.5);fb2.wm.color.set(0x5cc0f7).lerp(new THREE.Color(0x4f8f2a),g);fb2.wm.emissive.copy(fb2.wm.color);algae.forEach((a,i)=>a.scale.setScalar(Math.max(k(t,S.clear+.4+i*.05,S.clear+.7+i*.05),.001)));
     xm.visible=ck.visible=true;xm.scale.setScalar(Math.max(pop(t,S.clear+.5,.25),.001));ck.scale.setScalar(Math.max(pop(t,S.clear+.75,.25),.001));
     spk.forEach((s,i)=>{s.material.opacity=.5+.5*Math.sin(t*9+i*2);s.scale.setScalar(.22*(1+.4*Math.sin(t*9+i*2)));});
@@ -332,7 +332,7 @@ function update(t){
     cam([0,2.05,7.6,.05,1.9,0],[0,2.05,7.0,.05,1.9,0],k(t,S.eng,S.neigh),t);
     const s1=pop(t,S.nowire+.05,.25),s2=pop(t,T.bill,.25);cWire.style.left='21%';cWire.style.top='17%';cWire.style.display=s1>0?'block':'none';cBill.style.display=s2>0?'block':'none';cWire.style.transform=`translate(-50%,-50%) scale(${s1*.8}) rotate(-6deg)`;cBill.style.transform=`translate(-50%,-50%) scale(${s2*.8}) rotate(6deg)`;
   }else if(t<S.globe){ // ---- neighbours want one
-    BLUR=1;EX.visible=true;stars.visible=moon.visible=moonG.visible=false;houses.forEach(h=>h.visible=h.i>1);
+    BLUR=.4;EX.visible=true;stars.visible=moon.visible=moonG.visible=false;houses.forEach(h=>h.visible=h.i>1);
     houses.forEach(h=>{const a=S.neigh+.12+((h.i*3)%10)*.07,s=pop(t,a,.28);h.b.visible=s>0;h.b.scale.setScalar(1.2*Math.max(s,.001));h.bg.material.opacity=cl(s)*(.8+.2*Math.sin(t*8+h.i));const f=cl(s);h.wm.color.setRGB(lerp(.25,1,f),lerp(.28,.9,f),lerp(.35,.5,f));h.gl.material.opacity=f*.5;});
     const j=x=>.05*Math.abs(Math.sin(t*9+x));put(wom,-.66,0,5.5,.15);put(guy,.66,0,5.5,-.15);put(alf,0,0,5.1,0);nb1.visible=nb2.visible=true;CAPY=71;
     expr(wom,'joy');expr(guy,'joy');expr(alf,'joy');pose(wom,{aL:[2.6,0,.1],aR:[.3,0,0],y:j(0)});pose(guy,{aR:[2.6,0,.1],aL:[.3,0,0],y:j(1.5)});pose(alf,{aR:[.5,0,0,-1.5],aL:[.5,0,0,-1.5],y:j(.7)});
@@ -359,5 +359,5 @@ function draw(){const bgS=scene.background;renderer.shadowMap.needsUpdate=true;c
   const hid=[];scene.traverse(o=>{if((o.isMesh||o.isSprite)&&o.visible&&o.material.transparent){hid.push(o);o.visible=false;}});
   scene.overrideMaterial=DEPTH;renderer.render(scene,camera);scene.overrideMaterial=null;hid.forEach(o=>o.visible=true);
   camera.layers.set(1);renderer.render(scene,camera);renderer.autoClear=true;scene.background=bgS;camera.layers.set(0);}
-window.renderAt=t=>{BLUR=2.2;CAPY=62;update(t);draw();};
+window.renderAt=t=>{BLUR=.6;CAPY=62;update(t);draw();};
 window.DBG={IN,scene,people,THREE,camera,rr:()=>renderer.render(scene,camera)};window.ready=true;
