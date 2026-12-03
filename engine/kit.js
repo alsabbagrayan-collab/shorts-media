@@ -139,12 +139,15 @@ export function makeKit(c){
     for(let i=0;i<12;i++){const p=sph(S,.04+rnd()*.06,M(0xb9a888,{map:T.rock}),[(rnd()-.5)*5,.02,-3.5+rnd()*7],0);p.scale.y=.6;}   // pebbles in the acting area keep the floor alive
     const hc=HILLS[hills];for(const[x,y,z,s,i]of[[-12,-3,-36,13,0],[9,-4,-40,15,1],[0,-6,-48,18,2],[-22,-2,-58,16,1],[26,-2,-57,15,0]]){const hm=add(S,new THREE.SphereGeometry(s,32,16),M(hc[i]),[x,y,z]);hm.scale.set(1.7,.6,1);hm.castShadow=false;}
     if(far)for(let i=0;i<9;i++){const t=get(far)(S);t.position.set(-16+i*4+rnd()*2,0,-26-rnd()*7);t.scale.setScalar(1.2+rnd()*.5);}
-    S.sunG=glow(S,0xfff3b0,7,[sun[0],sun[1],sun[2]],false);const sc=add(S,new THREE.CircleGeometry(.8,32),BM(0xfff6c8,{fog:false}),[sun[0],sun[1],sun[2]-.1]);sc.castShadow=false;
-    // big soft clouds: white on top, cool grey-blue underneath, at several depths
-    const cloudT=ctex(8,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#ffffff');g.addColorStop(.8,'#dfe8f6');g.addColorStop(1,'#b9c8e2');x.fillStyle=g;x.fillRect(0,0,w,h);}),cloudM=new THREE.MeshBasicMaterial({map:cloudT,fog:false});
-    const clouds=[];for(const[x,y,z,s]of[[-3.4,7.2,-18,1.5],[4.2,9.4,-22,1.9],[-6.5,11.5,-30,2.6],[1.2,12.5,-28,2.1],[8.5,7.6,-34,2.4],[-10,8.4,-40,3]]){const k=G(S,[x,y,z]);k.scale.setScalar(s);
-      for(const[dx,dy,dz,r]of[[0,0,0,.5],[.55,-.05,.05,.4],[-.55,-.06,0,.38],[.2,.26,-.05,.36],[-.22,.22,.05,.32],[1,-.12,0,.28],[-1,-.12,0,.26],[.75,.14,-.1,.26]]){const c2=add(k,new THREE.SphereGeometry(r,20,14),cloudM,[dx,dy,dz]);c2.castShadow=c2.receiveShadow=false;}
-      const fl=add(k,new THREE.SphereGeometry(.62,20,10),cloudM,[0,-.16,0]);fl.scale.set(2,.32,1);fl.castShadow=fl.receiveShadow=false;k.x0=x;clouds.push(k);}
+    S.sunG=glow(S,0xfff3b0,7,[sun[0],sun[1],sun[2]],false);glow(S,0x5a4a2c,26,[sun[0],sun[1],sun[2]-.3],false);glow(S,0xffffff,2.6,[sun[0],sun[1],sun[2]],false);
+    // far mountain ranges fading into blue haze, so the world reads as going on for miles
+    for(const[x,y,z,sx,sy,c2]of[[-30,-4,-95,34,17,0xa9c3e4],[18,-5,-100,40,20,0xb7cdea],[52,-4,-92,28,15,0xa3bee0],[-62,-4,-90,30,14,0xb0c8e8],[-8,-6,-118,60,22,0xcadcf2],[44,-6,-122,50,20,0xd2e2f5],[-52,-6,-120,46,19,0xcfdff3]]){const mm=add(S,new THREE.ConeGeometry(1,1,7,1),new THREE.MeshBasicMaterial({color:c2,fog:false}),[x,y+sy/2,z]);mm.scale.set(sx,sy,sx*.5);mm.rotation.y=rnd()*3;mm.castShadow=mm.receiveShadow=false;}
+    // real 3D clouds: lit by the sun (bright top and sun side, cool shaded belly), many sizes, shrinking toward the horizon for depth
+    const cloudM=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x93a9cc,emissiveIntensity:.62,fog:false});
+    const clouds=[];for(const[x,y,z,s]of[[-3.4,7.2,-18,1.5],[4.2,9.6,-22,2],[-7,12,-30,2.9],[1.5,13.5,-30,2.3],[9,8,-34,2.6],[-11,8.6,-40,3.2],[-20,10,-60,4.2],[16,12,-62,4.6],[-4,9,-70,3.6],[30,9,-75,4],[-34,8,-78,4.4],[6,7,-85,3.2]]){const k=G(S,[x,y,z]);k.scale.setScalar(s);
+      const n=9+Math.floor(rnd()*5);for(let i=0;i<n;i++){const a2=i/n*2*PI,rx=.25+rnd()*.75,r=.28+rnd()*.26*(1.2-rx),c2=add(k,new THREE.SphereGeometry(r,18,12),cloudM,[Math.cos(a2)*rx*1.1,(.12+rnd()*.28)*(1.1-rx)+r*.3,Math.sin(a2)*rx*.45]);c2.castShadow=c2.receiveShadow=false;}
+      for(const[dx,dy,r]of[[0,.3,.52],[.45,.18,.42],[-.5,.16,.4]]){const c2=add(k,new THREE.SphereGeometry(r,20,14),cloudM,[dx,dy,0]);c2.castShadow=c2.receiveShadow=false;}
+      for(const dx of[-.75,-.25,.25,.75]){const c2=add(k,new THREE.SphereGeometry(.34,18,12),cloudM,[dx,.02,0]);c2.scale.y=.7;c2.castShadow=c2.receiveShadow=false;}k.x0=x;clouds.push(k);}
     const birds=[0,1,2,3].map(i=>{const b=G(S,[0,0,-26]);for(const s of[-1,1]){const w=add(b,new THREE.BoxGeometry(.5,.05,.05),new THREE.MeshBasicMaterial({color:0x3a3530,fog:false}),[s*.22,0,0]);w.castShadow=false;b['w'+s]=w;}b.i=i;return b;});
     S.update=t=>{if(S.wind)S.wind.value=t;clouds.forEach((k,i)=>k.position.x=k.x0+t*.05*(i%2?1:-1));birds.forEach(b=>{b.position.set(-9+((t*.55+b.i*4.3)%18),9.5+b.i*.7+.3*Math.sin(t+b.i),-26-b.i);const f=.45+.35*Math.sin(t*7+b.i);b['w-1'].rotation.z=-f;b.w1.rotation.z=f;});S.sunG.scale.setScalar(7+.25*Math.sin(t*2));anim.forEach(f=>f(t));};
     return S;}
