@@ -109,7 +109,13 @@ export function makeKit(c){
       const pal=ground==='grass'?[0x8fca4a,0x7ab83e,0xa6d95a,0x6aa636,0xb9e06a]:ground==='sand'?[0xc9b24a,0xb7a544,0xd8c466]:[0x9aa53c,0x8a9a3a,0xb7b24a];
       for(let i=0;i<n;i++){const x=(rnd()-.5)*20,z=7-23*Math.pow(rnd(),1.7),act=Math.abs(x)<2.8&&z>-4.4,pat=.55+.45*Math.sin(x*1.7+z*.9)*Math.sin(z*1.3-x*.6),h=(act?.07+rnd()*.07:.1+rnd()*.2)*(.7+.6*pat)*(ground==='grass'?1:1.5);
         e.set((rnd()-.5)*.5,rnd()*PI,(rnd()-.5)*.5);q.setFromEuler(e);m.compose(new THREE.Vector3(x,0,z),q,new THREE.Vector3(.022+rnd()*.022,h,1));im.setMatrixAt(i,m);im.setColorAt(i,col.set(pal[Math.floor(rnd()*pal.length)]).multiplyScalar(.85+.3*rnd()));}
-      im.receiveShadow=true;im.castShadow=false;im.frustumCulled=false;S.add(im);S.blades=im;}}
+      im.receiveShadow=true;im.castShadow=false;im.frustumCulled=false;S.add(im);S.blades=im;
+      // wind: blade tips sway in slow waves that roll across the field
+      S.wind={value:0};im.material.onBeforeCompile=sh=>{sh.uniforms.uT=S.wind;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n float ph=instanceMatrix[3].x*1.1+instanceMatrix[3].z*.8;transformed.x+=position.y*(sin(uT*1.7+ph)*1.6+sin(uT*3.1+ph*2.3)*.6);');};}
+      // small ground life outside the acting area: wildflowers on grass, pebbles on sand and dirt
+      {const fl=ground==='grass',k=fl?420:260,g2=new THREE.IcosahedronGeometry(1,fl?0:1),m2=fl?new THREE.MeshBasicMaterial():new THREE.MeshLambertMaterial(),im2=new THREE.InstancedMesh(g2,m2,k),m=new THREE.Matrix4(),q=new THREE.Quaternion(),col=new THREE.Color(),pal=fl?[0xffffff,0xffe45c,0xff9ec4,0xfff3a0,0xc9b6ff]:[0xb9a98c,0x9c8f7a,0xcdbf9f,0x8a7f6c];
+        for(let i=0;i<k;i++){let x,z;do{x=(rnd()-.5)*19;z=7-22*Math.pow(rnd(),1.5);}while(Math.abs(x)<2.6&&z>-4.2);const r=fl?.045+rnd()*.03:.03+rnd()*.07;m.compose(new THREE.Vector3(x,fl?.13+rnd()*.1:r*.3,z),q,new THREE.Vector3(r,fl?r*.7:r*.55,r));im2.setMatrixAt(i,m);im2.setColorAt(i,col.set(pal[Math.floor(rnd()*pal.length)]));}
+        im2.castShadow=false;im2.receiveShadow=!fl;im2.frustumCulled=false;S.add(im2);}}
     const get=n=>{const s=n.replace(/^(tree|prop|build)\./,''),f=n.startsWith('tree.')?tree[s]:prop[s]||build[s]||tree[s];if(!f)throw new Error('kit: no piece called '+n);return f;};
     S.items={};
     for(const p of pieces){let o;if(p[0]==='fence')o=fence(S,p[1],p[2],p[3]);else if(p[0]==='ring')o=ring(S,p[1],p[2],p[3],p[4]);
@@ -131,7 +137,7 @@ export function makeKit(c){
       for(const[dx,dy,dz,r]of[[0,0,0,.5],[.55,-.05,.05,.4],[-.55,-.06,0,.38],[.2,.26,-.05,.36],[-.22,.22,.05,.32],[1,-.12,0,.28],[-1,-.12,0,.26],[.75,.14,-.1,.26]]){const c2=add(k,new THREE.SphereGeometry(r,20,14),cloudM,[dx,dy,dz]);c2.castShadow=c2.receiveShadow=false;}
       const fl=add(k,new THREE.SphereGeometry(.62,20,10),cloudM,[0,-.16,0]);fl.scale.set(2,.32,1);fl.castShadow=fl.receiveShadow=false;k.x0=x;clouds.push(k);}
     const birds=[0,1,2,3].map(i=>{const b=G(S,[0,0,-26]);for(const s of[-1,1]){const w=add(b,new THREE.BoxGeometry(.5,.05,.05),new THREE.MeshBasicMaterial({color:0x3a3530,fog:false}),[s*.22,0,0]);w.castShadow=false;b['w'+s]=w;}b.i=i;return b;});
-    S.update=t=>{clouds.forEach((k,i)=>k.position.x=k.x0+t*.05*(i%2?1:-1));birds.forEach(b=>{b.position.set(-9+((t*.55+b.i*4.3)%18),9.5+b.i*.7+.3*Math.sin(t+b.i),-26-b.i);const f=.45+.35*Math.sin(t*7+b.i);b['w-1'].rotation.z=-f;b.w1.rotation.z=f;});S.sunG.scale.setScalar(7+.25*Math.sin(t*2));anim.forEach(f=>f(t));};
+    S.update=t=>{if(S.wind)S.wind.value=t;clouds.forEach((k,i)=>k.position.x=k.x0+t*.05*(i%2?1:-1));birds.forEach(b=>{b.position.set(-9+((t*.55+b.i*4.3)%18),9.5+b.i*.7+.3*Math.sin(t+b.i),-26-b.i);const f=.45+.35*Math.sin(t*7+b.i);b['w-1'].rotation.z=-f;b.w1.rotation.z=f;});S.sunG.scale.setScalar(7+.25*Math.sin(t*2));anim.forEach(f=>f(t));};
     return S;}
 
   // ---------- any four-legged animal (head at +z, rump at -z). Returns parts for bset().
