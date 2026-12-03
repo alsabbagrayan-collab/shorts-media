@@ -5,10 +5,10 @@
 //   in update(t): SET.update(t);   animals: const z=KIT.beast({col:0xffffff,pc:0x1a1a1a,pattern:'stripes'}); KIT.bset(z,x,z,ry,{walk,ph,graze,look,t});
 // Rules baked in: scenery only behind z=-4 (acting area stays clear), every surface textured, far hills + haze + clouds + birds on every set.
 export function makeKit(c){
-  const {THREE,G,add,box,cyl,sph,M,BM,ctex,rnd,glow,TEX,speck,textPlane}=c,PI=Math.PI,KK=BM(0x141414),WW=BM(0xffffff);
+  const {THREE,G,add,box,cyl,sph,M,BM,ctex,rnd,glow,TEX,speck,textPlane}=c,FLAT=c.FLAT??true,PI=Math.PI,KK=BM(0x141414),WW=BM(0xffffff);
   const OL=new THREE.MeshBasicMaterial({color:0x1a1410,side:THREE.BackSide});
-  const addO=(P,geo,mat,p=[0,0,0],f=1.035)=>{const m=add(P,geo,mat,p);const o=new THREE.Mesh(geo,OL);o.scale.setScalar(f);m.add(o);return m;};
-  const blob=(P,r,col,p,s=[1,1,1],ol=1)=>{const m=add(P,new THREE.SphereGeometry(r,28,20),typeof col==='number'?BM(col):col,p,ol&&new THREE.SphereGeometry(r+.045,28,20));m.scale.set(...s);return m;};
+  const addO=(P,geo,mat,p=[0,0,0],f=FLAT?1.035:1.014)=>{const m=add(P,geo,mat,p);const o=new THREE.Mesh(geo,OL);o.scale.setScalar(f);m.add(o);return m;};
+  const blob=(P,r,col,p,s=[1,1,1],ol=1)=>{const m=add(P,new THREE.SphereGeometry(r,28,20),typeof col==='number'?BM(col):col,p,ol&&new THREE.SphereGeometry(r+(FLAT?.045:.016),28,20));m.scale.set(...s);return m;};
   const T={leaf:TEX.leaves(),bark:TEX.bark(),wood:TEX.wood(),rock:TEX.rock()};
   const tex={
     plank:ctex(256,256,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);for(let i=0;i<8;i++){x.fillStyle='rgba(60,35,15,.45)';x.fillRect(i*32,0,3,h);}for(let i=0;i<60;i++){x.fillStyle=`rgba(80,50,25,${.08+.15*rnd()})`;x.fillRect(rnd()*w,rnd()*h,2,20+rnd()*60);}},[2,1]),

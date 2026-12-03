@@ -1,7 +1,7 @@
 import * as THREE from './node_modules/three/build/three.module.js';
 import {makeKit} from './kit.js';
 // TEMPLATE: every new story starts as a copy of this file (cp template.js main.js). Core engine + set kit + a 9 second demo.
-const W=1080,H=1920,PI=Math.PI,QS=new URLSearchParams(location.search);
+const W=1080,H=1920,PI=Math.PI,QS=new URLSearchParams(location.search),FLAT=!!QS.get('flat');
 const words=await (await fetch('words.json')).json();
 await document.fonts.load('100px Anton');await document.fonts.load('900 100px Mont');
 const clean=w=>w.toLowerCase().replace(/[^a-z0-9']/g,'');
@@ -23,16 +23,20 @@ const hemi=new THREE.HemisphereLight(0xdcecff,0x9a7650,1.15);scene.add(hemi);hem
 const sun=new THREE.DirectionalLight(0xfff1d6,2.3);sun.position.set(-6.5,7.2,7.5);sun.shadow.radius=3;sun.castShadow=true;
 sun.shadow.mapSize.set(+(QS.get('sm')||1024),+(QS.get('sm')||1024));Object.assign(sun.shadow.camera,{left:-9,right:9,top:12,bottom:-6,near:1,far:40});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;scene.add(sun,sun.target);sun.layers.enableAll();
 
+// golden-hour rig: warm low key (sun), cool sky fill, warm rim from behind so every character has a bright edge
+const rim=new THREE.DirectionalLight(0xffc98a,FLAT?0:2.2);rim.position.set(5,5.5,-8);scene.add(rim);rim.layers.enableAll();
+const fill=new THREE.DirectionalLight(0x9fc4ff,FLAT?0:.55);fill.position.set(6,3,6);scene.add(fill);fill.layers.enableAll();
 function grad(stops,w=4,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,h);stops.forEach(([p,col])=>g.addColorStop(p,col));x.fillStyle=g;x.fillRect(0,0,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
-const SKY={day:grad([[0,'#2a82e4'],[.26,'#63b4f5'],[.42,'#bfe2fa'],[.54,'#ffe8c2'],[1,'#ffd9a6']]),dusk:grad([[0,'#141a44'],[.45,'#4a3672'],[.75,'#c8607a'],[1,'#f6a45c']]),space:grad([[0,'#060b24'],[1,'#12305e']])};
+const SKY={day:FLAT?grad([[0,'#2a82e4'],[.26,'#63b4f5'],[.42,'#bfe2fa'],[.54,'#ffe8c2'],[1,'#ffd9a6']]):grad([[0,'#3d76c8'],[.24,'#7fb0e6'],[.40,'#e8cfd0'],[.52,'#ffd3a4'],[1,'#ffc084']]),dusk:grad([[0,'#141a44'],[.45,'#4a3672'],[.75,'#c8607a'],[1,'#f6a45c']]),space:grad([[0,'#060b24'],[1,'#12305e']])};
 const FOG=new THREE.Fog(0xf3d8a8,22,80);
-function env(m){scene.background=SKY[m];scene.fog=m==='day'?FOG:null;if(m==='day'){hemi.intensity=.82;hemi.color.set(0xd4e8ff);hemi.groundColor.set(0xc9a066);sun.intensity=3.1;sun.color.set(0xffe2b0);}else if(m==='dusk'){hemi.intensity=.5;hemi.color.set(0x8f9bff);sun.intensity=.55;sun.color.set(0xff9a66);}else{hemi.intensity=1.2;hemi.color.set(0xffffff);sun.intensity=2;sun.color.set(0xffffff);}}
+function env(m){scene.background=SKY[m];scene.fog=m==='day'?FOG:null;if(m==='day'){hemi.intensity=.82;hemi.color.set(0xd4e8ff);hemi.groundColor.set(0xc9a066);sun.intensity=3.1;sun.color.set(0xffe2b0);if(!FLAT){sun.position.set(-7.5,5.2,6.5);sun.color.set(0xffd09a);sun.intensity=3.4;hemi.intensity=.7;}}else if(m==='dusk'){hemi.intensity=.5;hemi.color.set(0x8f9bff);sun.intensity=.55;sun.color.set(0xff9a66);}else{hemi.intensity=1.2;hemi.color.set(0xffffff);sun.intensity=2;sun.color.set(0xffffff);}}
 
 // ---------- helpers
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o});
-const BM=(c,o={})=>new THREE.MeshBasicMaterial({color:c,...o});
+// 3D look (default): characters, animals and props are lit and shaded. ?flat=1 gives the old flat 2D look.
+const BM=(c,o={})=>(FLAT||o.side||o.transparent||o.map||o.unlit)?(({unlit,...r})=>new THREE.MeshBasicMaterial({color:c,...r}))(o):new THREE.MeshStandardMaterial({color:c,roughness:.62,metalness:0,...o});
 const G=(P,p=[0,0,0])=>{const g=new THREE.Group();g.position.set(...p);P&&P.add(g);return g;};
-const OUTM=BM(0x1a1410,{side:THREE.BackSide}),OD=.016;
+const OUTM=BM(0x1a1410,{side:THREE.BackSide}),OD=FLAT?.016:.008;
 function add(P,geo,mat,p=[0,0,0],og){const m=new THREE.Mesh(geo,mat);m.position.set(...p);m.castShadow=m.receiveShadow=true;if(og)m.add(new THREE.Mesh(og,OUTM));P&&P.add(m);return m;}
 const box=(P,w,h,d,mat,p,ol=1)=>add(P,new THREE.BoxGeometry(w,h,d),mat,p,ol&&new THREE.BoxGeometry(w+2*OD,h+2*OD,d+2*OD));
 const cyl=(P,r,h,mat,p,ol=1,rt)=>add(P,new THREE.CylinderGeometry(rt??r,r,h,20),mat,p,ol&&new THREE.CylinderGeometry((rt??r)+OD,r+OD,h+2*OD,20));
@@ -55,7 +59,7 @@ const TEX={
   wood:()=>ctex(256,256,(x,w,h)=>{x.fillStyle='#ffffff';x.fillRect(0,0,w,h);for(let i=0;i<60;i++){x.fillStyle=`rgba(90,55,25,${.12+.2*rnd()})`;x.fillRect(0,rnd()*h,w,1+rnd()*3);}speck(x,w,h,8,['#6b4226'],4,9,.3,.5);},[1,1]),
   rock:()=>ctex(256,256,(x,w,h)=>{x.fillStyle='#ffffff';x.fillRect(0,0,w,h);speck(x,w,h,120,['#8f8475','#d9cfbd','#6f665a'],3,14,.2,.5);},[1,1])};
 // ---------- stickman
-function man(o){const g=G(scene),B={},W=BM(0xffffff),K=BM(0x141414),col=BM(o.shirt),OL=.05;
+function man(o){const g=G(scene),B={},W=BM(0xffffff),K=BM(0x141414),col=BM(o.shirt),OL=FLAT?.05:.017,LR=FLAT?.03:.04;
   B.body=G(g,[0,.78,0]);
   const bd=add(B.body,new THREE.SphereGeometry(.24,28,20),col,[0,.33,0],new THREE.SphereGeometry(.24+OL,28,20));bd.scale.set(1,1.5,.8);
   const dec=(geo,c,p)=>{const m=add(B.body,geo,BM(c),p);m.castShadow=false;return m;};
@@ -80,7 +84,7 @@ function man(o){const g=G(scene),B={},W=BM(0xffffff),K=BM(0x141414),col=BM(o.shi
   if(o.hat==='straw'){add(F,new THREE.CylinderGeometry(.38,.38,.03,24),hm,[0,.12,0],new THREE.CylinderGeometry(.402,.402,.074,24));add(F,new THREE.CylinderGeometry(.21,.21,.17,20),hm,[0,.2,0],new THREE.CylinderGeometry(.232,.232,.21,20));add(F,new THREE.CylinderGeometry(.215,.215,.04,20),BM(0x7a3b1d),[0,.15,0]);}
   if(o.hat==='hard'){add(F,hs(.245),hm,[0,.12,0],hs(.267));add(F,new THREE.CylinderGeometry(.3,.3,.028,24),hm,[0,.125,.03],new THREE.CylinderGeometry(.322,.322,.07,24));}
   if(o.hat==='bun'){add(F,hs(.268,PI*.42),hm,[0,.03,-.01]);add(F,new THREE.SphereGeometry(.13,16,12),hm,[0,.3,-.04],new THREE.SphereGeometry(.17,16,12));fa(new THREE.CircleGeometry(.03,10),BM(0xffd24a),[-.235,-.06,.1]);fa(new THREE.CircleGeometry(.03,10),BM(0xffd24a),[.235,-.06,.1]);}
-  const lim=(P,len)=>{add(P,new THREE.CylinderGeometry(.03,.03,len,10),K,[0,-len/2,0]);add(P,new THREE.SphereGeometry(.03,10,8),K,[0,-len,0]);};
+  const lim=(P,len)=>{add(P,new THREE.CylinderGeometry(LR,LR,len,14),K,[0,-len/2,0]);add(P,new THREE.SphereGeometry(LR,14,10),K,[0,-len,0]);};
   for(const[s,n]of[[-1,'L'],[1,'R']]){
     B['a'+n]=G(B.body,[s*.2,.56,0]);lim(B['a'+n],.3);B['f'+n]=G(B['a'+n],[0,-.3,0]);lim(B['f'+n],.3);B['h'+n]=G(B['f'+n],[0,-.32,0]);add(B['h'+n],new THREE.SphereGeometry(.052,12,10),K);
     B['l'+n]=G(B.body,[s*.09,.03,0]);lim(B['l'+n],.41);B['k'+n]=G(B['l'+n],[0,-.41,0]);lim(B['k'+n],.38);add(B['k'+n],new THREE.BoxGeometry(.06,.05,.17),K,[0,-.375,.05]);}
@@ -98,7 +102,7 @@ function reach(m,obj,ty,p,keys){let lo=-.2,hi=2.7;for(let i=0;i<14;i++){const mi
 function snap(m,obj,tx,tz){m.g.updateMatrixWorld(true);obj.getWorldPosition(V);m.g.position.x+=tx-V.x;m.g.position.z+=tz-V.z;}
 
 // =================== SET (pick a ready one from kit.js, or copy a preset and change a few pieces) ===================
-const KIT=makeKit({THREE,scene,G,add,box,cyl,sph,M,BM,ctex,rnd,glow,TEX,speck,textPlane});
+const KIT=makeKit({FLAT,THREE,scene,G,add,box,cyl,sph,M,BM,ctex,rnd,glow,TEX,speck,textPlane});
 const SETNAME=QS.get('set')||'farm';           // farm | savanna | market | town | desert | snow
 const SET=KIT.set(KIT.presets[SETNAME]);
 const dust=G(scene);for(let i=0;i<30;i++){const d=glow(dust,0xfff3d0,.05+rnd()*.07,[0,0,0],false);d.material.opacity=.25+rnd()*.3;d.u=[rnd(),rnd(),rnd(),rnd()];}
@@ -124,7 +128,9 @@ function labels(t){for(const o of L){const s=pop(t,o.a,.25)*(1-k(t,o.b-.12,o.b))
 // =================== timeline (S = scene starts, T = moments; always from word timings) ===================
 const FIN=words[words.length-1].e+.7,FOV=44;
 const S={},T={};   // e.g. S.hook2=ph('by painting')-.06
-function cam(a,b=a,x=0,t=0,dr=.04){const c=a.map((v,i)=>lerp(v,b[i],x));camera.position.set(c[0]+Math.sin(t*.7)*dr,c[1]+Math.cos(t*.55)*dr*.7,c[2]);camera.lookAt(c[3],c[4],c[5]);}
+// cam(from,to,progress,t,drift,shake): pass hit(t,momentTime) as shake on every impact; use pop(t,start,.3) as progress for a punch-in.
+function cam(a,b=a,x=0,t=0,dr=.04,sh=0){const c=a.map((v,i)=>lerp(v,b[i],x));camera.position.set(c[0]+Math.sin(t*.7)*dr+sh*Math.sin(t*71),c[1]+Math.cos(t*.55)*dr*.7+sh*Math.cos(t*83),c[2]);camera.lookAt(c[3]+sh*.6*Math.sin(t*67),c[4],c[5]);}
+const hit=(t,a,d=.35)=>t<a?0:.07*Math.exp(-(t-a)/d*4);        // camera shake that dies out
 const idle=(t,p=0)=>.012*Math.sin(t*3+p);
 // Shots that never feel cramped (frame is about 0.45 x distance wide; subject of the line near the middle, a gap between subjects):
 const SHOT={wide:[0,1.8,8.6,0,1.65,0],two:[0,1.5,6.6,0,1.4,0],single:[0,1.6,5.4,0,1.45,0],close:[0,1.75,4.2,0,1.75,0],low:[0,1.0,6.2,0,1.0,0]};
