@@ -176,9 +176,9 @@ export function makeKit(c){
   // ready sets: KIT.set(KIT.presets.farm). Copy one and change a few pieces for a new place.
   const presets={
     farm:{ground:'grass',far:'tree.round',pieces:[['barn',-3.3,-8.6],['silo',-6.1,-9.4],['house',3.6,-9.6,{wall:0xf2e3c2,roof:0x7a4a3a}],['windmill',.6,-14.5],['fence',[-7,-5.4],[-1.3,-5.4]],['fence',[1.5,-5.4],[7,-5.4]],
-      ['tree.round',6.2,-6.6,1.2],['tree.round',-7,-12,1.4],['tree.round',3,-18,1.5],['prop.hay',2.3,-6.3],['prop.hay',3.2,-6.8],['prop.trough',-2.4,-6.2,{ry:.2}],['prop.can',-.9,-5.9],['prop.can',-.55,-6.1],['prop.sign',1.1,-5.2,{text:'FARM',ry:-.15}],['prop.cart',5.2,-8.2,{ry:.5}],['prop.barrel',-4.6,-6.4]]},
+      ['tree.round',6.2,-6.6,1.2],['tree.round',-7,-12,1.4],['tree.round',3,-18,1.5],['prop.hay',2.3,-6.3],['prop.hay',3.2,-6.8],['prop.trough',-2.4,-6.2,{ry:.2}],['prop.can',-.9,-5.9],['prop.can',-.55,-6.1],['prop.cart',5.2,-8.2,{ry:.5}],['prop.barrel',-4.6,-6.4]]},
     savanna:{ground:'sand',far:'tree.acacia',pieces:[['hut',3.4,-8.8],['hut',.2,-14,{band:0x2f6f9f,s:1.15}],['hut',-6.2,-12.5],['ring',-2.6,-7.8,2.3,{gap:[.15,.75]}],['tree.acacia',-3.8,-11.4,1.25],['tree.acacia',5.6,-12,1.4],['tree.acacia',1.4,-18,1.5],['tree.acacia',4.2,-5.6,.95],
-      ['prop.mound',-.6,-10.2],['prop.mound',5.6,-7,{s:.8}],['prop.trough',1.3,-6.9,{ry:.25}],['prop.can',2.4,-6.6],['prop.sign',-.6,-5.3,{text:'CATTLE POST',ry:-.15}],['prop.rock',-3.2,-4.6]]},
+      ['prop.mound',-.6,-10.2],['prop.mound',5.6,-7,{s:.8}],['prop.trough',1.3,-6.9,{ry:.25}],['prop.can',2.4,-6.6],['prop.rock',-3.2,-4.6]]},
     market:{ground:'sand',far:'tree.palm',pieces:[['house',-3.6,-9.4,{wall:0xe3a06f,roof:0xb5553a,map:'plaster',shutter:0x1e88e5}],['house',3.4,-10.2,{wall:0x79b7c9,roof:0x8a4a3a,shutter:0xe53935}],['house',.2,-15,{wall:0xf0c36a,w:3.6,h:2.9,shutter:0x43a047}],
       ['stall',-3.3,-6],['stall',3.2,-6.3,{col:'#1e88e5',goods:[0xf4a261,0x8fbf4f,0xffd24a]}],['stall',0,-8.4,{col:'#43a047',goods:[0xe53935,0xe53935,0xffd24a]}],['tree.palm',-6,-7.5],['tree.palm',6.2,-9],['tree.palm',1.8,-12.5,.9],
       ['prop.barrel',-1.6,-5.4],['prop.barrel',-1.1,-5.8],['prop.crate',1.5,-5.3],['prop.crate',1.9,-5.9,{s:.45}],['prop.sack',5,-5.6],['prop.pot',-5,-5.4],['prop.basket',4.6,-5],['prop.well',6,-13],['prop.lamp',-.9,-11]]},
