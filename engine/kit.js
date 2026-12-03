@@ -25,7 +25,8 @@ export function makeKit(c){
   const HILLS={sand:[0xc9b06a,0xb7a85c,0xd6bd7a],green:[0x8fb85a,0x7aa64c,0xa5c96a],dirt:[0xb89a6a,0xa68a5c,0xc7ab7a],snow:[0xdfe9f5,0xcfdcee,0xeef4fb],rock:[0x9a9488,0x8a857a,0xaaa498]};
 
   // ---------- buildings (origin = centre of the footprint on the ground, front faces +z)
-  const win=(P,x,y,z,sh=0x1e88e5)=>{box(P,.5,.62,.05,M(0x23303a),[x,y,z],0);box(P,.04,.62,.06,WW,[x,y,z+.01],0);box(P,.5,.04,.06,WW,[x,y,z+.01],0);for(const s of[-1,1])box(P,.2,.66,.06,M(sh,{map:tex.plank}),[x+s*.36,y,z+.02]);box(P,.66,.06,.12,M(0x6b4226),[x,y-.36,z+.03],0);};
+  const win=(P,x,y,z,sh=0x1e88e5)=>{box(P,.6,.72,.04,WW,[x,y,z-.005]);box(P,.5,.62,.05,BM(0xffd98a),[x,y,z],0);box(P,.5,.3,.052,BM(0xfff0c4),[x,y+.16,z],0);
+    box(P,.62,.16,.16,M(0x7a4a22,{map:tex.plank}),[x,y-.46,z+.09]);for(let i=0;i<5;i++)sph(P,.06,BM([0xff5d73,0xffd24a,0xff9ec4,0xffffff,0xff5d73][i]),[x-.22+i*.11,y-.35+(i%2)*.03,z+.1],0);for(let i=0;i<4;i++)sph(P,.055,M(0x4f9a45),[x-.17+i*.11,y-.39,z+.13],0);box(P,.04,.62,.06,WW,[x,y,z+.01],0);box(P,.5,.04,.06,WW,[x,y,z+.01],0);for(const s of[-1,1])box(P,.2,.66,.06,M(sh,{map:tex.plank}),[x+s*.36,y,z+.02]);box(P,.66,.06,.12,M(0x6b4226),[x,y-.36,z+.03],0);};
   const prism=(w,rh,d)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,rh);s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});g.translate(0,-rh/3,-d/2);return g;};
   const roof=(P,w,rh,d,mat,y)=>addO(P,prism(w,rh,d),mat,[0,y+rh/3,0],1.04);
   const build={
@@ -35,11 +36,19 @@ export function makeKit(c){
       box(g,w,h,d,M(wall,{map:tex[map]}),[0,h/2,0]);box(g,w+.06,.3,d+.06,M(0x8a7a66,{map:T.rock}),[0,.15,0],0);
       roof(g,w+.6,w*.42,d+.5,M(roofC,{map:tex.shingle}),h);
       box(g,.62,1.2,.08,M(door,{map:tex.plank}),[-w*.22,.6,d/2+.03]);sph(g,.04,M(0xffd24a),[-w*.22+.2,.62,d/2+.09],0);box(g,.9,.1,.3,M(0x8a7a66,{map:T.rock}),[-w*.22,.05,d/2+.2],0);
-      win(g,w*.22,h*.6,d/2+.01,shutter);box(g,.34,.8,.34,M(0x9a5a44,{map:tex.brick}),[w*.28,h+w*.3,-.3]);return g;},
+      win(g,w*.22,h*.6,d/2+.01,shutter);box(g,.34,.8,.34,M(0x9a5a44,{map:tex.brick}),[w*.28,h+w*.3,-.3]);box(g,.42,.1,.42,M(0x6b4a3a),[w*.28,h+w*.3+.42,-.3]);
+      // trim and life: corner beams, eave board, door frame with a little awning, porch lamp, round attic window, ivy and bushes at the base
+      const beam=M(0x6b4226,{map:T.wood}),fz=d/2+.02;for(const s of[-1,1])box(g,.14,h,.14,beam,[s*(w/2-.04),h/2,fz-.03]);box(g,w+.1,.14,.14,beam,[0,h-.07,fz-.02]);
+      box(g,.78,.1,.1,WW,[-w*.22,1.25,fz+.04]);for(const s of[-1,1])box(g,.08,1.24,.1,WW,[-w*.22+s*.35,.62,fz+.04],0);const aw=box(g,.95,.05,.42,M(roofC,{map:tex.shingle}),[-w*.22,1.48,fz+.2]);aw.rotation.x=.35;
+      sph(g,.07,BM(0xffe08a),[-w*.22+.52,1.2,fz+.08]);add(g,new THREE.CylinderGeometry(.2,.2,.05,20),BM(0xffd98a),[0,h+w*.14,d/2+.26],new THREE.CylinderGeometry(.25,.25,.06,20)).rotation.x=PI/2;
+      {const l=[];for(let i=0;i<7;i++)l.push([w/2-.15-rnd()*.5,.3+i*h*.13,d/2+.06,.2+rnd()*.12]);canopy(g,l,[0x3f8a3a,0x57a548,0x6fbf5a],{dens:1.6,sz:.7});}
+      for(const[x,r]of[[w*.38,.3],[-w*.45,.26],[w*.12,.22]]){const l=[];for(let i=0;i<3;i++)l.push([x+(rnd()-.5)*.3,r*.8+rnd()*.1,d/2+.3+rnd()*.15,r]);canopy(g,l,[0x4f9a45,0x62b04f,0x43873b],{dens:1.8,sz:.75});}return g;},
     barn:(P,o={})=>{const g=G(P),{wall=0xc0392b,roof:roofC=0x5b5f66,w=3.6,h=2.6,d=3}=o;box(g,w,h,d,M(wall,{map:tex.plank}),[0,h/2,0]);
       roof(g,w+.5,w*.42,d+.5,M(roofC,{map:tex.shingle}),h);
       box(g,1.5,1.8,.08,M(0xa82f23,{map:tex.plank}),[0,.9,d/2+.03]);for(const s of[-1,1]){const b=box(g,.09,2.2,.1,WW,[0,.9,d/2+.09],0);b.rotation.z=s*.69;}box(g,1.66,.1,.1,WW,[0,1.85,d/2+.09],0);for(const s of[-1,1])box(g,.1,1.9,.1,WW,[s*.8,.92,d/2+.09],0);
-      box(g,.7,.6,.08,M(0x23303a),[0,h+.3,d/2+.27],0);box(g,.8,.08,.1,WW,[0,h-.02,d/2+.3],0);for(const s of[-1,1])box(g,.1,h,.1,WW,[s*(w/2-.05),h/2,d/2+.06],0);return g;},
+      box(g,.7,.6,.08,M(0x23303a),[0,h+.3,d/2+.27],0);box(g,.8,.08,.1,WW,[0,h-.02,d/2+.3],0);for(const s of[-1,1])box(g,.1,h,.1,WW,[s*(w/2-.05),h/2,d/2+.06],0);box(g,w+.12,.12,.12,WW,[0,h-.06,d/2+.05],0);box(g,w+.08,.3,d+.08,M(0x8a7a66,{map:T.rock}),[0,.15,0],0);
+      sph(g,.08,BM(0xffe08a),[1.05,1.75,d/2+.12]);for(let i=0;i<5;i++)sph(g,.13,M(0xe2c15a,{map:tex.thatch}),[-.25+i*.12,h+.08+(i%2)*.05,d/2+.3],0);
+      for(const[x,r]of[[w*.42,.3],[-w*.42,.28]]){const l=[];for(let i=0;i<3;i++)l.push([x+(rnd()-.5)*.3,r*.8+rnd()*.1,d/2+.3+rnd()*.15,r]);canopy(g,l,[0x4f9a45,0x62b04f,0x43873b],{dens:1.8,sz:.75});}return g;},
     stall:(P,o={})=>{const g=G(P),{col='#e53935',goods=[0xe53935,0xf4a261,0x8fbf4f]}=o;box(g,2.2,.8,.9,M(0x9b6a3c,{map:tex.plank}),[0,.4,0]);for(const x of[-1.05,1.05])cyl(g,.05,2.3,M(0x6b4226,{map:T.wood}),[x,1.15,.4],0);for(const x of[-1.05,1.05])cyl(g,.05,2.5,M(0x6b4226,{map:T.wood}),[x,1.25,-.4],0);
       const a=box(g,2.5,.06,1.3,M(0xffffff,{map:tex.stripe(col)}),[0,2.38,.05]);a.rotation.x=.22;goods.forEach((k,i)=>{const b=G(g,[-.7+i*.7,.8,.05]);cyl(b,.26,.16,M(0xc79a55,{map:tex.plank}),[0,.08,0],1,.3);for(let j=0;j<7;j++)sph(b,.09,M(k),[(rnd()-.5)*.3,.2+rnd()*.08,(rnd()-.5)*.3]);});return g;},
     silo:(P,o={})=>{const g=G(P),{h=4}=o;cyl(g,.9,h,M(0xd6dbe0,{metalness:.3,roughness:.5,map:tex.plank}),[0,h/2,0]);const d=add(g,new THREE.SphereGeometry(.9,24,12,0,2*PI,0,PI/2),M(0xb9c0c8,{metalness:.3,roughness:.5}),[0,h,0],new THREE.SphereGeometry(.94,24,12,0,2*PI,0,PI/2));for(let i=1;i<4;i++)cyl(g,.92,.06,M(0x8a9098),[0,i*h/4,0],0);return g;},
