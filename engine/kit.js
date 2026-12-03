@@ -141,18 +141,22 @@ export function makeKit(c){
     return S;}
 
   // ---------- any four-legged animal (head at +z, rump at -z). Returns parts for bset().
-  function beast(o={}){const{col=0xfff4e2,pc=0x7a4a26,pattern='patch',len=1.42,wid=.84,hgt=.8,leg=.62,headS=1,horns='cow',mane=null,ears='side',snout=0xffb3a6,tail='tuft',wool=false,size=1}=o;
+  function beast(o={}){const{col=0xfff4e2,pc=0x7a4a26,pattern='patch',len=1.42,wid=.84,hgt=.8,leg=.62,headS=1,horns='cow',mane=null,ears='side',snout=0xffb3a6,tail='tuft',wool=false,size=1,legC=null,legR=.036,udder=false,muzzle=1,neck=false,nose=null}=o;
     const g=G(c.scene),sc=G(g),b=G(sc,[0,leg+.36*hgt/.8,0]),A={g,b,legs:[],o};sc.scale.setScalar(size);
     const body=blob(b,.5,col,[0,0,0],[wid,hgt,len]);
     if(pattern==='patch')for(const[p,s]of[[[.34,.1,.22],[.5,.9,1.2]],[[-.34,.12,-.2],[.5,1,1.3]],[[.1,.33,-.3],[1.2,.4,1.2]],[[-.2,.3,.35],[1,.45,.9]]])blob(b,.2,pc,[p[0]*wid/.84,p[1]*hgt/.8,p[2]*len/1.42],s,0);
     if(pattern==='stripes')for(let i=-4;i<=4;i++){const z=i*.105,r=.5*Math.sqrt(1-(z/.5)**2);const t=add(body,new THREE.TorusGeometry(r+.004,.026,6,28),BM(pc),[0,0,z+(i%2?.01:0)]);t.castShadow=false;}
     if(pattern==='spots')for(let i=0;i<14;i++){const a=rnd()*2*PI,z=(rnd()-.5)*.8,r=.5*Math.sqrt(1-(z/.5)**2);const s=add(body,new THREE.SphereGeometry(.05+rnd()*.03,10,8),BM(pc),[Math.cos(a)*r,Math.abs(Math.sin(a))*r*.95,z]);s.castShadow=false;}
     if(wool)for(let i=0;i<16;i++){const a=rnd()*2*PI,z=(rnd()-.5)*.85,r=.47*Math.sqrt(1-(z/.5)**2);blob(body,.16,col,[Math.cos(a)*r,Math.sin(a)*r,z],[1/wid*.9,1/hgt*.9,1/len*.9]);}
-    for(const[x,z]of[[-.2,.42],[.2,.42],[-.2,-.42],[.2,-.42]]){const l=G(b,[x*wid/.84,-.28*hgt/.8,z*len/1.42]);add(l,new THREE.CylinderGeometry(.036,.036,leg,10),KK,[0,-leg/2,0]);add(l,new THREE.BoxGeometry(.11,.09,.14),KK,[0,-leg-.035,.02]);A.legs.push(l);}
+    for(const[x,z]of[[-.2,.42],[.2,.42],[-.2,-.42],[.2,-.42]]){const l=G(b,[x*wid/.84,-.28*hgt/.8,z*len/1.42]);if(legC!==null){add(l,new THREE.CylinderGeometry(legR*1.25,legR,leg+.12,14),BM(legC),[0,-leg/2+.06,0],new THREE.CylinderGeometry(legR*1.25+.04,legR+.04,leg+.12,14));add(l,new THREE.CylinderGeometry(legR+.012,legR+.03,.11,14),BM(0x2a2622),[0,-leg-.02,0],new THREE.CylinderGeometry(legR+.05,legR+.07,.13,14));}
+      else{add(l,new THREE.CylinderGeometry(.036,.036,leg,10),KK,[0,-leg/2,0]);add(l,new THREE.BoxGeometry(.11,.09,.14),KK,[0,-leg-.035,.02]);}A.legs.push(l);}
+    if(udder){blob(b,.15,0xffb3c0,[0,-.4*hgt/.8,-.2*len/1.42],[1.1,.8,1.2]);for(const[x,z]of[[-.06,-.14],[.06,-.14],[-.06,-.27],[.06,-.27]])blob(b,.03,0xff8fa6,[x,-.53*hgt/.8,z*len/1.42],[1,1.6,1],0);}
+    if(neck)blob(b,.24,col,[0,.2*hgt/.8,.42*len],[.95,1.05,1.3],0);
     const h=A.head=G(b,[0,.3*hgt/.8,.52*len+.0]);h.scale.setScalar(headS);A.hy=h.position.y;A.hz=h.position.z;
     if(mane)blob(h,.43,mane,[0,0,0],[1,1,.55]);blob(h,.26,col,[0,0,mane?.14:0],[1,1.05,1.05]);const fz=mane?.14:0;
-    if(snout!==null)blob(h,.17,snout,[0,-.12,.2+fz],[1.15,.75,.8],0);
-    for(const s of[-1,1]){blob(h,.022,KK,[s*.07,-.1,.335+fz],[1,1.4,.5],0);const e=blob(h,.045,KK,[s*.115,.07,.235+fz],[1,1.3,.6],0);blob(e,.014,WW,[.012,.016,.04],[1,1,1],0);
+    if(snout!==null){if(muzzle>1){blob(h,.2,snout,[0,-.15,.2+fz],[1.2,.8,.95*muzzle]);}else blob(h,.17,snout,[0,-.12,.2+fz],[1.15,.75,.8],0);}
+    if(nose){blob(h,.09,nose,[.12,.2,.12+fz],[1.3,1.5,.9],0);blob(h,.11,nose,[-.17,.02,.1+fz],[.9,1.4,.9],0);}
+    for(const s of[-1,1]){blob(h,muzzle>1?.03:.022,KK,[s*.07,muzzle>1?-.12:-.1,(muzzle>1?.2+.2*.95*muzzle-.012:.335)+fz],[1,1.4,.5],0);const e=blob(h,.045,KK,[s*.115,.07,.235+fz],[1,1.3,.6],0);blob(e,.014,WW,[.012,.016,.04],[1,1,1],0);
       if(ears==='side'){const er=blob(h,.1,pattern==='plain'?col:pc,[s*.31,.1,-.03+fz],[1.3,.55,.4]);er.rotation.z=-s*.35;}else{const er=addO(h,new THREE.ConeGeometry(.08,.22,8),BM(col),[s*.15,.3,fz],1.25);er.rotation.z=-s*.25;}
       if(horns==='cow'){const hn=add(h,new THREE.ConeGeometry(.045,.2,10),BM(0xfff1c8),[s*.15,.3,-.02+fz],new THREE.ConeGeometry(.075,.26,10));hn.rotation.z=-s*.5;}
       if(horns==='goat'){const hn=add(h,new THREE.ConeGeometry(.04,.34,10),BM(0xd9cfb8),[s*.1,.36,-.08+fz],new THREE.ConeGeometry(.07,.4,10));hn.rotation.set(-.5,0,-s*.2);}}
@@ -164,7 +168,8 @@ export function makeKit(c){
     return A;}
   function bset(A,x,z,ry,o={}){const{walk=0,ph=0,graze=0,look=0,sc=1,y=0,brow=0,t=0}=o;A.g.visible=true;A.g.position.set(x,y+(walk?.02*Math.abs(Math.sin(ph*2)):0),z);A.g.rotation.set(0,ry,0);A.g.scale.setScalar(sc);
     A.legs.forEach((l,i)=>l.rotation.x=walk*.5*Math.sin(ph+(i%3?PI:0)));A.head.rotation.set(graze*.95,look,0);A.head.position.y=A.hy-graze*.3;A.head.position.z=A.hz+graze*.06;A.tail.rotation.z=.35*Math.sin(t*4+x);A.brow.forEach(m=>m.visible=!!brow);}
-  const PRESET={cow:{},bull:{col:0x4a3a30,pc:0x2a2420,size:1.1},zebra:{col:0xffffff,pc:0x1a1a1a,pattern:'stripes',horns:'none',ears:'up',snout:0x3a3a3a,leg:.7,hgt:.74,headS:.9},horse:{col:0x9a5a2c,pattern:'plain',horns:'none',ears:'up',snout:0x7a4520,leg:.78,hgt:.72,tail:'bushy',pc:0x3a2414},
+  const COW={col:0xffffff,pc:0x26221f,legC:0xffffff,legR:.055,leg:.5,len:1.6,wid:.88,hgt:.86,udder:true,muzzle:1.35,neck:true,nose:0x26221f,snout:0xffb9ae,headS:1.05};
+  const PRESET={cow:COW,bull:{...COW,col:0x4a3a30,pc:0x2a2420,legC:0x4a3a30,nose:null,udder:false,size:1.1},zebra:{col:0xffffff,pc:0x1a1a1a,pattern:'stripes',horns:'none',ears:'up',snout:0x3a3a3a,leg:.7,hgt:.74,headS:.9},horse:{col:0x9a5a2c,pattern:'plain',horns:'none',ears:'up',snout:0x7a4520,leg:.78,hgt:.72,tail:'bushy',pc:0x3a2414},
     goat:{col:0xf2ead8,pattern:'plain',horns:'goat',size:.65,snout:0xffc9bd,tail:'short'},sheep:{col:0xf7f3ea,pattern:'plain',wool:true,horns:'none',size:.7,snout:0x3a3a3a,tail:'short'},pig:{col:0xffb3c0,pattern:'plain',horns:'none',ears:'up',snout:0xff8fa6,size:.6,leg:.4,tail:'short'},
     dog:{col:0xc98a4e,pattern:'plain',horns:'none',snout:0x3a2414,size:.55,len:1.2,tail:'bushy',pc:0xc98a4e},lion:{col:0xf2b24a,pattern:'plain',horns:'none',mane:0x9c5a22,ears:'up',snout:0xfff1d0,leg:.5,hgt:.82,wid:.85,len:1.5,size:.95,tail:'tuft',pc:0x9c5a22},
     deer:{col:0xc98a4e,pc:0xfff4e2,pattern:'spots',horns:'goat',ears:'up',snout:0x3a2414,leg:.75,hgt:.68,wid:.7,size:.85,tail:'short'}};
