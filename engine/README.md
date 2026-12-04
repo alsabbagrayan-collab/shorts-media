@@ -5,7 +5,7 @@ Gold standard: the clay pot video. Look at `reference/claypot_01..12.jpg` before
 Every Short starts from this folder so the look never changes. Do not rebuild these parts; only swap the story.
 
 ## Keep as is (the style)
-- `man()`, `pose()`, `expr()`, `put()`, `reach()`, `snap()`: flat 2D stickmen (white head, thick black outline, egg body, thin black limbs, blush, dot eyes).
+- `man()`, `pose()`, `expr()`, `put()`, `reach()`, `snap()`: cartoon people (white head with ears, thick black outline, egg body, blush, dot eyes) dressed by default: shirt with collar, buttons and sleeves, trousers with belt, shoes, white gloves, hair when there is no hat. Options: `shirt, pants, shoes, belt, hair, long:1` (long sleeves), plus the old `bib, vest, must, hat, hatC`. `plain:1` gives the old thin-limbed stickman.
 - `draw()`: soft background pass + sharp pass for characters and key props. `both(...)` = objects that must be sharp (characters, animals, held props, anything that passes in front of them). `only(...)` = effects drawn on top (glows, arrows, bubbles).
 - Captions: `.t` in index.html + `caption()`: one word at a time, written exactly as spoken (capital letters and punctuation kept), Montserrat 900, white, black outline, at `CAPY` (62% default; move per scene so it never covers a face or the key prop).
 - Cards: `label(text,x%,y%,size,start,end,colour)`; colour `'red'`/`'green'` text, `'badge'`/`'gbadge'` solid badge, `'ha'` floating yellow shout.
@@ -43,3 +43,11 @@ After posting, save the new story the same way: `cp main.js stories/<slug>.js` p
 ## Speed and quality
 `shot.py` renders at full quality by default: smooth edges on characters, soft background, about 0.4 s a frame, so roughly 11-12 minutes for a 65 s video in two parallel halves. `FAST=1` is a rough draft mode (jagged edges); never post a video rendered with it.
 Breathing room: the camera is `FOV` 44 (frame width about 0.45 x d). Keep scenery at least 4 units behind the acting area (the savanna set does this with `BACK`), at most two main subjects in a shot, a clear gap between them, and never two subjects overlapping. If a shot feels crowded, pull the camera back or stage one subject nearer and one further instead of side by side.
+
+## Look upgrade (Dec 2026)
+- Grounds grow real blades of grass that sway in the wind (dense on `grass`, dry tufts on `sand`/`dirt`), plus wildflowers or pebbles. `KIT.set({...,blades:'grass'|'dirt'|'sand'|'cobble'})` overrides the kind.
+- Trees and bushes are leaf-card canopies; `tree.autumn` and `tree.gold` are colour variants of `tree.round`.
+- Sky: sun-lit 3D clouds at many depths, soft sun glow, far blue mountains, sun rays. No text signs in the ready sets (the user does not want background text like FARM).
+- Houses and the barn have trim, awnings, glowing windows with flower boxes, ivy and bushes.
+- `KIT.animal('cow')` is a proper black-and-white cow (thick legs, hooves, muzzle, udder); `bull` shares the build. Other animals still use thin legs; pass `legC, legR, muzzle, neck, udder` to give one the same build.
+- Cost: a frame renders about 1.25x slower than before, so a 65 s video takes roughly 15 minutes in two halves instead of 12. The soft background pass now runs at `bg=0.55`.
