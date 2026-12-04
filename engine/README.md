@@ -7,6 +7,7 @@ Every Short starts from this folder so the look never changes. Do not rebuild th
 ## Keep as is (the style)
 - `man()`, `pose()`, `expr()`, `put()`, `reach()`, `snap()`: shaded 3D stickmen (round white head, egg body, rounded limbs, thin dark outline, blush, dot eyes), lit by a golden-hour rig (warm low sun, cool fill, warm rim light). Animals and props are shaded the same way. `?flat=1` gives the old flat 2D look; do not use it for new videos. Look reference: `reference/look3d_*.jpg`.
 - Pace: a new shot about every 1.5-2 seconds. `cam(from,to,x,t,drift,shake)` with `hit(t,moment)` for a shake on every impact and `pop(t,start,.3)` for a punch-in. `stories/pace-test.js` is the example (10 shots in 16 seconds).
+- `man()`, `pose()`, `expr()`, `put()`, `reach()`, `snap()`: cartoon people (white head with ears, thick black outline, egg body, blush, dot eyes) dressed by default: shirt with collar, buttons and sleeves, trousers with belt, shoes, white gloves, hair when there is no hat. Options: `shirt, pants, shoes, belt, hair, long:1` (long sleeves), plus the old `bib, vest, must, hat, hatC`. `plain:1` gives the old thin-limbed stickman.
 - `draw()`: soft background pass + sharp pass for characters and key props. `both(...)` = objects that must be sharp (characters, animals, held props, anything that passes in front of them). `only(...)` = effects drawn on top (glows, arrows, bubbles).
 - Captions: `.t` in index.html + `caption()`: one word at a time, written exactly as spoken (capital letters and punctuation kept), Montserrat 900, white, black outline, at `CAPY` (62% default; move per scene so it never covers a face or the key prop).
 - Cards: `label(text,x%,y%,size,start,end,colour)`; colour `'red'`/`'green'` text, `'badge'`/`'gbadge'` solid badge, `'ha'` floating yellow shout.
@@ -45,3 +46,11 @@ After posting, save the new story the same way: `cp main.js stories/<slug>.js` p
 `shot.py` renders at full quality by default: smooth edges on characters, soft background, about 0.4 s a frame, so roughly 11-12 minutes for a 65 s video in two parallel halves. `FAST=1` is a rough draft mode (jagged edges); never post a video rendered with it.
 Breathing room: the camera is `FOV` 44 (frame width about 0.45 x d). Keep scenery at least 4 units behind the acting area (the savanna set does this with `BACK`), at most two main subjects in a shot, a clear gap between them, and never two subjects overlapping. If a shot feels crowded, pull the camera back or stage one subject nearer and one further instead of side by side.
 - `stories/pace-test.js`: 16 second look and pace test (savanna, cow with painted rump `eyes`, lion, paintbrush prop). Copy its shot rhythm, punch-ins and shakes.
+
+## Look upgrade (Dec 2026)
+- Grounds grow real blades of grass that sway in the wind (dense on `grass`, dry tufts on `sand`/`dirt`), plus wildflowers or pebbles. `KIT.set({...,blades:'grass'|'dirt'|'sand'|'cobble'})` overrides the kind.
+- Trees and bushes are leaf-card canopies; `tree.autumn` and `tree.gold` are colour variants of `tree.round`.
+- Sky: sun-lit 3D clouds at many depths, soft sun glow, far blue mountains, sun rays. No text signs in the ready sets (the user does not want background text like FARM).
+- Houses and the barn have trim, awnings, glowing windows with flower boxes, ivy and bushes.
+- `KIT.animal('cow')` is a proper black-and-white cow (thick legs, hooves, muzzle, udder); `bull` shares the build. Other animals still use thin legs; pass `legC, legR, muzzle, neck, udder` to give one the same build.
+- Cost: a frame renders about 1.25x slower than before, so a 65 s video takes roughly 15 minutes in two halves instead of 12. The soft background pass now runs at `bg=0.55`.
