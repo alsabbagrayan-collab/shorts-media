@@ -53,6 +53,15 @@ Each line: title / cold-open action / source.
 15. Why Farmers Buy Llamas to Guard Sheep / a sheep farmer buys a llama to stop coyotes / https://en.wikipedia.org/wiki/Guard_llama  (kit: farm + sheep; llama needs building)
 16. Why Plane Windows Are Round / the first jet airliner had square windows / https://time.com/4728767/why-are-airplane-windows-round  (tragedy: tell it gently, no crash gore)
 
+## Best kind (user, Dec 4, second round)
+The user rejected well-known "why" trivia (plane windows, golf dimples, manhole covers feel "old") and asked for small everyday details people never noticed but get curious about the moment they hear them, each with a hidden human story behind it (like Rick's Clips' "Why Cashiers Keep Winning The Lottery" or "Why Old Walls Are Full Of Razor Blades"). Test: would most viewers say "I never even noticed that"? If they would say "oh, I know this one", drop it.
+17. Why Coins Have Tiny Lines on the Edge / Isaac Newton, running the Royal Mint, hunted clippers who shaved silver off coins; milled edges stopped it / https://newtonandthemint.history.ox.ac.uk/great-recoinage/the-great-recoinage , https://perthmint.com/news/collector/coin-collecting/how-isaac-newton-helped-shape-our-coins
+18. Why Old Buildings Have Bricked-Up Windows / England taxed windows (1696-1851), so people bricked up their own / https://en.wikipedia.org/wiki/Window_tax
+19. Why Amsterdam Houses Lean Forward / built tilted on purpose with a hoisting hook at the top so furniture clears the facade (the "taxed by width" part is often repeated; check before using) / https://dutchreview.com/culture/dutchness/amsterdam-canal-houses/
+20. Why Roads Have Cat's Eyes / Percy Shaw, 1934, a cat's eyes reflecting his headlights; the studs clean themselves when cars press them down / https://en.wikipedia.org/wiki/Percy_Shaw , https://www.jamesdysonfoundation.co.uk/resources/other-engineering-resources/design-icons/catseyes.html
+21. Why Sidewalks Have Bumpy Yellow Tiles / Seiichi Miyake, 1965, made them for a friend losing his sight; first laid in Okayama 1967 / https://en.wikipedia.org/wiki/Seiichi_Miyake
+22. Why Jeans Have Tiny Metal Dots / tailor Jacob Davis put horse-blanket rivets on work pants that kept tearing; patented with Levi Strauss 1873 / https://www.npr.org/2023/05/21/1177391804/blue-jeans-were-invented-150-years-ago-this-week
+
 Ideas offered earlier (users found "just things" without the formula): Vernal bank mailed by parcel post, Selbee lottery, AAirpass, pudding (done by Rick's), Agloe paper town, pigeon vs Telkom, Google goats, Texas lottery syndicate, Pet Rock, paperclip, Bitcoin pizza, Press Your Luck, Domino's tattoos, Hoover flights, Parmesan bank, yakhchal, kingfisher bullet train, whale-fin tubercles, Atacama fog nets. Some could still work if retold in the formula (weird action first), but do not re-offer them as plain facts.
 
 ## Top story reels in the sample (plays / account / title / first spoken words)
