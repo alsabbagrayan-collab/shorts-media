@@ -68,6 +68,21 @@ The user rejected well-known "why" trivia (plane windows, golf dimples, manhole 
 27. Why Sticky Notes Are Yellow / the lab next door only had yellow scrap paper / https://en.wikipedia.org/wiki/Post-it_Note
 (Checked and dropped: London cab tall roof "for bowler hats", no solid source.)
 
+## Measured from the videos themselves (Dec 4, 19 reels downloaded)
+Hard cuts counted with ffmpeg scene detection (score over 0.08) on the actual files:
+- Why Cashiers Keep Winning The Lottery (14.2M): 13 cuts in 58 s, many in two short bursts; mostly long continuous shots.
+- This Man Found a Real-Life Money Glitch… in Pudding (10.6M): 32 cuts in 60 s, a cut about every 1.8 s, 3 in the first 5 s.
+- The Window That Breaks Japan's Gambling Law (4.8M): 3 cuts in 45 s, all around 5 s.
+- Why Drivers Started Filming The Road (4.2M): 23 cuts in 62 s, 10 of them in the first 5 s (fast burst on the crash).
+- What the Grave Bell Really Meant (1.1M): 2 cuts in 60 s. The Town Built Around a Button (392K): 2 cuts in 66 s.
+- Why Don't Car Tyres Have A Smooth Surface? (570K): 46 cuts in 67 s. Segment Zero snow train (142K): 77 cuts in 64 s.
+- Why is the hook on a tape measure loose? (42M): 0 cuts in 18 s.
+Takeaway: views do not follow cut speed. Several of the biggest story reels are long continuous shots where the camera moves through one scene, and some of the fastest-cut ones have far fewer views. The story and its first line decide; fast cuts are a tool for the opening burst and for impacts, not a goal. Lengths of the winners: 45-67 s.
+Limit of this study: frames were not looked at by eye (no vision tool here); only cuts, length and spoken words were measured. A vidIQ connection in Composio (vidiq_watch_shortform_content) would give scene-by-scene visual breakdowns.
+
+28. Why Cash Registers Go "Ka-Ching" / a saloon owner whose bartenders kept stealing built a machine with a bell that rang on every sale (James Ritty, 1879) / https://en.wikipedia.org/wiki/James_Ritty
+29. The Man Who Rewrote His Bank's Fine Print / a bank mailed him a credit card form, he rewrote the terms (no fees, no limit), the bank signed it, and a court backed him (Russia, 2013) / https://themoscowtimes.com/2013/08/14/man-who-outwitted-bank-ends-700k-lawsuit-a26770  (note: @drew_carrell already posted it, 1.3M)
+
 Ideas offered earlier (users found "just things" without the formula): Vernal bank mailed by parcel post, Selbee lottery, AAirpass, pudding (done by Rick's), Agloe paper town, pigeon vs Telkom, Google goats, Texas lottery syndicate, Pet Rock, paperclip, Bitcoin pizza, Press Your Luck, Domino's tattoos, Hoover flights, Parmesan bank, yakhchal, kingfisher bullet train, whale-fin tubercles, Atacama fog nets. Some could still work if retold in the formula (weird action first), but do not re-offer them as plain facts.
 
 ## Top story reels in the sample (plays / account / title / first spoken words)
