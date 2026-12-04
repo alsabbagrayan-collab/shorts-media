@@ -35,6 +35,9 @@ Each past video is kept whole in `stories/`, with its script and word timings. C
 - The clay pot market street was never saved as code; only its reference frames exist.
 After posting, save the new story the same way: `cp main.js stories/<slug>.js` plus its script and words, and add a line here.
 
+## Hooks and story ideas
+Read `HOOKS.md` before offering stories or writing a script: the hook formula from the Dec 4 reel study (cold open on a weird action, a spoken reaction, "You see...", a rival who does the normal thing and loses, an everyday-object "Why..." title), stories competitors already made, and a sourced idea bank.
+
 ## Tools
 - `python3 align.py`: word timings from `script.txt` + `voice.raw` (16 kHz mono s16le). Works on any script; says so if the voice is not over 60 seconds.
 - `python3 -m http.server 8123 --bind 127.0.0.1`, then `OUT=st1 python3 shot.py stills 1 2 3` (stills into folder `st1`), `python3 shot.py video 0 32.8 a.mp4` and `... 32.8 65.6 b.mp4` in parallel, then concat.
