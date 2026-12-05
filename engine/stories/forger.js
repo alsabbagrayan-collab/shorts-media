@@ -75,6 +75,12 @@ function man(o){const BM=TBM;const g=G(scene),B={},W=BM(0xffffff),K=BM(0x141414)
       dec(new THREE.BoxGeometry(.09,.012,.01),dark(o.shirt),[.105,.47,.172]);}}
   else if(o.belt){dec(new THREE.BoxGeometry(.36,.05,.02),o.belt,[0,.16,.175]);}
   if(o.tie){dec(new THREE.BoxGeometry(.06,.05,.02),o.tie,[0,.6,.15]).rotation.x=-.4;const ti=dec(new THREE.CylinderGeometry(.045,.012,.26,4),o.tie,[0,.44,.19]);ti.rotation.set(-.12,PI/4,PI);}
+  // detail options (Dec 5): vshirt = suit jacket over a white shirt, badge = gold star, lanyard = ID card, pockets = chest pockets
+  if(o.vshirt){const v=dec(new THREE.CircleGeometry(.1,3),0xffffff,[0,.53,.188]);v.rotation.z=-PI/2;v.scale.set(1.9,1,1);for(const sd of[-1,1]){const l=dec(new THREE.BoxGeometry(.03,.24,.012),dark(o.shirt),[sd*.06,.52,.192]);l.rotation.z=sd*.42;}
+    for(const y of[.3,.2])dec(new THREE.CircleGeometry(.014,10),0x222222,[.035,y,.198]);}
+  if(o.badge){const sh=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?.022:.05,a2=i*PI/5-PI/2;i?sh.lineTo(Math.cos(a2)*r,-Math.sin(a2)*r):sh.moveTo(Math.cos(a2)*r,-Math.sin(a2)*r);}dec(new THREE.ShapeGeometry(sh),0xf2c84b,[-.1,.5,.186]);dec(new THREE.BoxGeometry(.07,.012,.01),0x222222,[.1,.53,.18]);}
+  if(o.lanyard){for(const sd of[-1,1]){const st=dec(new THREE.BoxGeometry(.016,.2,.01),o.lanyard,[sd*.05,.55,.19]);st.rotation.z=sd*.35;}const cd=dec(new THREE.BoxGeometry(.07,.09,.012),0xffffff,[0,.43,.198]);dec(new THREE.BoxGeometry(.05,.025,.006),o.lanyard,[0,.455,.206]);}
+  if(o.pockets){for(const sd of[-1,1])dec(new THREE.BoxGeometry(.075,.06,.012),dark(o.shirt),[sd*.1,.45,.183]);}
   if(o.collar){dec(new THREE.BoxGeometry(.075,.06,.02),0xffffff,[0,.63,.15]).rotation.x=-.45;}
   B.head=G(B.body,[0,.92,0]);add(B.head,new THREE.SphereGeometry(.3,32,24),W,[0,0,0],new THREE.SphereGeometry(.3+OL,32,24));
   const F=G(B.head);F.scale.setScalar(1.2);const fa=(geo,mat,p,P=F)=>{const m=add(P,geo,mat,p);m.castShadow=false;return m;};
@@ -94,6 +100,8 @@ function man(o){const BM=TBM;const g=G(scene),B={},W=BM(0xffffff),K=BM(0x141414)
     if(!o.hat||o.hair){const hc=BM(o.hair||0x4a2f1a);const hh=add(B.head,new THREE.SphereGeometry(.318,28,12,0,2*PI,0,PI*.36),hc,[0,.005,-.035]);hh.castShadow=false;for(const[x,y,r]of[[-.1,.27,.07],[.02,.3,.08],[.13,.26,.065]]){add(B.head,new THREE.SphereGeometry(r,12,10),hc,[x,y,.1]).castShadow=false;}}}
   const hm=BM(o.hatC||0xd62828),hs=(r,tl=PI/2)=>new THREE.SphereGeometry(r,24,12,0,2*PI,0,tl);
   if(o.hat==='cap'){const c=add(F,hs(.262),hm,[0,.1,0],hs(.262+.04));c.scale.y=.75;const br=add(F,new THREE.CylinderGeometry(.14,.14,.03,20),hm,[0,.115,.25]);br.scale.z=.7;}
+  if(o.hat==='police'){const c=add(F,new THREE.CylinderGeometry(.27,.24,.16,24),hm,[0,.2,0],new THREE.CylinderGeometry(.29,.26,.2,24));add(F,new THREE.CylinderGeometry(.3,.3,.04,24),hm,[0,.29,.01]);const vz=add(F,new THREE.CylinderGeometry(.2,.2,.02,20,1,false,-PI/2,PI),BM(0x111111),[0,.13,.13]);vz.rotation.y=PI;
+    add(F,new THREE.CylinderGeometry(.245,.245,.03,24),BM(0x111111),[0,.14,0]);const bs=add(F,new THREE.CircleGeometry(.04,6),BM(0xf2c84b),[0,.22,.265]);bs.castShadow=false;}
   if(o.hat==='straw'){add(F,new THREE.CylinderGeometry(.38,.38,.03,24),hm,[0,.12,0],new THREE.CylinderGeometry(.402,.402,.074,24));add(F,new THREE.CylinderGeometry(.21,.21,.17,20),hm,[0,.2,0],new THREE.CylinderGeometry(.232,.232,.21,20));add(F,new THREE.CylinderGeometry(.215,.215,.04,20),BM(0x7a3b1d),[0,.15,0]);}
   if(o.hat==='hard'){add(F,hs(.245),hm,[0,.12,0],hs(.267));add(F,new THREE.CylinderGeometry(.3,.3,.028,24),hm,[0,.125,.03],new THREE.CylinderGeometry(.322,.322,.07,24));}
   if(o.hat==='bun'){add(F,hs(.268,PI*.42),hm,[0,.03,-.01]);add(F,new THREE.SphereGeometry(.13,16,12),hm,[0,.3,-.04],new THREE.SphereGeometry(.17,16,12));fa(new THREE.CircleGeometry(.03,10),BM(0xffd24a),[-.235,-.06,.1]);fa(new THREE.CircleGeometry(.03,10),BM(0xffd24a),[.235,-.06,.1]);}
@@ -181,7 +189,7 @@ const LM=(c,map,r=[1,1])=>new THREE.MeshStandardMaterial({color:c,roughness:.85,
 function room(o={}){const g=G(scene),{w=12,d=12,h=7,wall=0xffffff,wallMap=TX.paper('#f3d9a4','#ecc98a'),floor=0xffffff,floorMap=TX.wood,fr=[6,6],wr=[4,1.5]}=o;
   const f=add(g,new THREE.PlaneGeometry(w,d),LM(floor,floorMap,fr),[0,0,-4+d/2]);f.rotation.x=-PI/2;f.castShadow=false;
   const wm=LM(wall,wallMap,wr),mk=(geo,p,ry)=>{const m=add(g,geo,wm,p);m.rotation.y=ry;m.castShadow=false;return m;};
-  mk(new THREE.PlaneGeometry(w,h),[0,h/2,-4],0);mk(new THREE.PlaneGeometry(d,h),[-w/2,h/2,-4+d/2],PI/2);mk(new THREE.PlaneGeometry(d,h),[w/2,h/2,-4+d/2],-PI/2);
+  mk(new THREE.PlaneGeometry(w,h),[0,h/2,-4],0);mk(new THREE.PlaneGeometry(d,h),[-w/2,h/2,-4+d/2],PI/2);mk(new THREE.PlaneGeometry(d,h),[w/2,h/2,-4+d/2],-PI/2);mk(new THREE.PlaneGeometry(w,h),[0,h/2,-4+d],PI);const ce=add(g,new THREE.PlaneGeometry(w,d),M(0xf5efe0),[0,h,-4+d/2]);ce.rotation.x=PI/2;ce.castShadow=false;   // closed room: back, sides, front and ceiling
   const bm=M(0x5a3a22);box(g,w,.22,.06,bm,[0,.11,-3.97],0);for(const s of[-1,1]){const b=box(g,.06,.22,d,bm,[s*(w/2-.03),.11,-4+d/2],0);}
   box(g,w,.14,.08,M(0xf5efe0),[0,h-.07,-3.96],0);g.visible=false;return g;}
 const win=(P,x,y,z,w=1.3,hh=1.5,ry=0)=>{const g=G(P,[x,y,z]);g.rotation.y=ry;box(g,w+.16,hh+.16,.08,TBM(0xf5efe0),[0,0,0]);const gl=new THREE.Mesh(new THREE.PlaneGeometry(w,hh),new THREE.MeshBasicMaterial({map:SKY.day,toneMapped:false}));gl.position.z=.05;g.add(gl);box(g,.05,hh,.1,TBM(0xf5efe0),[0,0,.05],0);box(g,w,.05,.1,TBM(0xf5efe0),[0,0,.05],0);return g;};
@@ -250,7 +258,7 @@ PL.off=room({wallMap:TX.paper('#dfe9f5','#d3e0ef'),floorMap:TX.carpet,floor:0x9f
   for(let i=0;i<4;i++)bundle(g,[-1.5+i*1,.9,-2.2],.9);}
 
 // ---- MAP (land shapes from Natural Earth via world-atlas / us-atlas)
-const MK=.25,mx=l=>l*MK,mz=b=>-b*MK;
+const MK=.25,mx=l=>l*MK,mz=b=>{const c=Math.max(-80,Math.min(80,b));return -MK*(180/Math.PI)*Math.log(Math.tan(Math.PI/4+c*Math.PI/360));};   // Mercator, so places keep their real shape
 PL.map=G(scene);PL.map.visible=false;{const g=PL.map;
   const oT=ctex(512,512,(x,w,h)=>{x.fillStyle='#4aa3d8';x.fillRect(0,0,w,h);x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=3;for(let i=0;i<24;i++){const y=rnd()*h,x0=rnd()*w;x.beginPath();x.moveTo(x0,y);x.quadraticCurveTo(x0+20,y-8,x0+40,y);x.stroke();}});
   const oc=add(g,new THREE.PlaneGeometry(420,260),LM(0xffffff,oT,[40,25]),[0,-.02,0]);oc.rotation.x=-PI/2;oc.castShadow=false;
@@ -300,6 +308,109 @@ const VAN=G(scene);{const g=VAN;box(g,2.6,1.5,1.4,TBM(0xffffff),[-.2,1.05,0]);bo
   for(const x of[-1,1.4])for(const z of[-.72,.72]){const w2=cyl(g,.32,.2,TBM(0x1c1c1c),[x,.32,z]);w2.rotation.x=PI/2;cyl(g,.15,.22,TBM(0xcfcfcf),[x,.32,z],0).rotation.x=PI/2;}
   for(let i=0;i<4;i++)KIT.prop.crate(g,{s:.45}).position.set(-1.6+i*.5,.3,.9);}
 const KI2=kiosk(scene);
+// =================== ACTION LIBRARY (Dec 5 rebuild) ===================
+// Every action returns a pose for pose(). Characters move like people: anticipation, follow-through, overlap,
+// weight shift, blinks, and real two-hand holds. Use act(m,name,t,o) to pose + face a character; grip() puts a prop in the hands.
+const AX={};const EZ=x=>x<0?0:x>1?1:x*x*(3-2*x),BK=x=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
+function mix(a,b,w){const o={};for(const k2 of new Set([...Object.keys(a),...Object.keys(b)])){const A=a[k2]??(Array.isArray(b[k2])?b[k2].map(()=>0):0),B=b[k2]??(Array.isArray(a[k2])?a[k2].map(()=>0):0);
+  o[k2]=Array.isArray(A)||Array.isArray(B)?[0,1,2,3].slice(0,Math.max((A||[]).length,(B||[]).length)).map(i=>lerp((A||[])[i]||0,(B||[])[i]||0,w)):lerp(A,B,w);}return o;}
+const REST={aL:[.12,.02,.12,0],aR:[.12,.02,.12,0],lL:[0,0],lR:[0,0],lean:0,tw:0,hx:0,hy:0,hz:0,y:0};
+// small life on top of any pose: breathing, weight shift, a little arm sway
+function life(t,ph=0){const b=Math.sin(t*2.1+ph);return{y:.004*b,lean:.012*Math.sin(t*.9+ph),hz:.03*Math.sin(t*.7+ph*2),hy:.06*Math.sin(t*.45+ph)};}
+function add2(p,q){const o={...p};for(const k2 in q){if(Array.isArray(q[k2]))o[k2]=(o[k2]||[0,0,0,0]).map((v,i)=>v+(q[k2][i]||0));else o[k2]=(o[k2]||0)+q[k2];}return o;}
+AX.idle=(t)=>REST;
+AX.walk=(t,o={})=>{const sp=o.sp||1,w=o.dist!=null?o.dist*5.2:t*5.6*sp,s=Math.sin(w),c=Math.cos(w),kn=x=>.5*Math.pow(Math.max(0,x),1.5);   // smooth stride: soft knees, small bob, arms follow
+  return{lL:[.42*s,kn(-s)+.08],lR:[-.42*s,kn(s)+.08],aL:[.12,-.32*s,.3+.12*Math.max(0,s)],aR:[.12,.32*s,.3+.12*Math.max(0,-s)],y:.022*c*c-.012,lean:.05,tw:.05*s,hz:.02*s};};
+AX.run=(t)=>{const w=t*11,s=Math.sin(w),c=Math.cos(w);return{lL:[.9*s,1.3*Math.max(0,-s)+.3],lR:[-.9*s,1.3*Math.max(0,s)+.3],aL:[.2,-.8*s,1.4],aR:[.2,.8*s,1.4],y:.09*Math.abs(c)-.03,lean:.2,tw:.12*s};};
+// two hands together in front of the chest (holding a painting, a box, a mug)
+AX.hold=(t)=>({aL:[.42,.85,.85,-.45],aR:[.42,.85,.85,-.45],lean:.02});
+AX.holdWalk=(t,o)=>{const w=AX.walk(t,o);return{...w,aL:AX.hold(t).aL,aR:AX.hold(t).aR};};
+// give: hold, then push both arms out with a small lean (offer)
+AX.give=(t)=>{const g=EZ(t/.6);return mix(AX.hold(t),{aL:[.42,1.25,.35,-.3],aR:[.42,1.25,.35,-.3],lean:.1,hx:.06},g);};
+// receive: hands come up and forward, open, surprised
+AX.receive=(t)=>{const g=EZ((t-.1)/.5);return mix(REST,{aL:[.42,1.15,.45,-.3],aR:[.42,1.15,.45,-.3],lean:-.03,hx:-.05},g);};
+AX.point=(t,o={})=>{const g=BK(t/.4),side=o.left?'aL':'aR',other=o.left?'aR':'aL',sp=o.spread??1.25;const p={...REST,[side]:[sp,1.5-sp*.55,.05,0],[other]:[.55,-.3,1.55,-.9],lean:.04,tw:(o.left?1:-1)*.25,hy:(o.left?1:-1)*.5};return mix(REST,p,g);};
+AX.shrug=(t)=>{const g=BK(t/.35);return mix(REST,{aL:[.5,.35,1.45,-.9],aR:[.5,.35,1.45,-.9],y:.035,hz:.16,hx:-.05},g);};
+AX.clap=(t)=>{const s=.5+.5*Math.sin(t*14);return{aL:[lerp(.06,.32,s),1.0,1.2,-.3],aR:[lerp(.06,.32,s),1.0,1.2,-.3],lean:.03};};
+AX.cross=(t)=>{const g=BK(t/.45);return mix(REST,{aL:[-.05,.95,1.75,-1.2],aR:[-.05,.85,1.75,-1.2],lean:-.06,hx:-.06},g);};
+AX.think=(t)=>{const g=BK(t/.45);return mix(REST,{aR:[-.2,1.25,2.3,-.5],aL:[-.05,.7,1.6,-1.1],hz:.14,hy:-.2,hx:-.1},g);};
+AX.facepalmOld=(t)=>{const g=BK(t/.35);return mix(REST,{aR:[-.25,1.55,2.45,-.6],lean:.08,hx:.32,hy:.15,y:-.02},g);};
+AX.cheer=(t)=>{const g=BK(t/.35),s=Math.sin(t*6);return mix(REST,{aR:[.35,2.4+.25*s,1.0+.4*s,-.3],aL:[.3,.3,1.4,-.5],tw:-.12,hx:-.1,lean:-.03},g);};   // one fist pump, feet stay down
+AX.wave=(t)=>{const g=BK(t/.3);return mix(REST,{aR:[2.3,.25,.35,.5*Math.sin(t*12)],tw:-.08,hz:.08},g);};
+AX.laugh=(t)=>{const s=Math.sin(t*14);return{aL:[.35,.45,1.6,-.5],aR:[.35,.45,1.6,-.5],lean:-.12+.04*s,hx:-.22+.05*s};};
+AX.shock=(t)=>{const j=Math.exp(-t*4)*Math.sin(Math.min(t*9,PI));return{aL:[.9,.8,.6,0],aR:[.9,.8,.6,0],lean:-.12,y:.15*j,hx:-.18,lL:[-.15,.2],lR:[.2,.3]};};
+AX.sad=(t)=>({aL:[.05,0,.1,0],aR:[.05,0,.1,0],lean:.1,hx:.25,y:-.02});
+AX.sit=(t)=>({lL:[1.55,1.55],lR:[1.55,1.55],y:-.34,aL:[.1,.6,.9,.2],aR:[.1,.6,.9,.2]});
+AX.type=(t)=>{const a=Math.sin(t*23),b=Math.cos(t*19);return{...AX.sit(t),aL:[.22,1.0,1.0+.06*a,-.25],aR:[.22,1.0,1.0+.06*b,-.25],lean:.08,hx:.12};};
+AX.talk=(t)=>{const k2=Math.floor(t/1.1)%3,g=EZ((t%1.1)/.3);const P=[{aR:[.3,.7,1.3,-.4]},{aL:[.3,.7,1.3,-.4]},{aR:[.35,.6,1.2,-.6],aL:[.35,.6,1.2,-.6]}][k2];return mix(REST,{...REST,...P,hz:.08*Math.sin(t*2)},g);};
+AX.reachUp=(t)=>{const g=BK(t/.5);return mix(REST,{aL:[.1,2.5,.35,.1],aR:[.1,2.5,.35,.1],hx:-.3,y:.03},g);};
+AX.dig=(t)=>{const s=Math.sin(t*14);return{aL:[.1,1.0+.35*s,1.1-.3*s,.2],aR:[.1,1.0-.35*s,1.1+.3*s,.2],lean:.45,hx:.25,y:-.04};};
+AX.pour=(t)=>{const g=BK(t/.6);return mix(AX.hold(0),{aR:[.25,1.8,.5,.2],aL:[.35,-.1,.2,0],lean:.06,hx:.12},g);};
+AX.paint=(t)=>{const s=Math.sin(t*9),c=Math.cos(t*6);return{aR:[.25,1.25+.15*c,.55+.25*s,.25*s],aL:[.4,.6,1.6,-.4],lean:.08,hz:.06*s,hy:-.1};};
+// smooth switch between two actions: from an earlier action to this one over dur seconds
+function act(m,name,t,o={}){const p=AX[name](t,o);let q=p;if(o.from){q=mix(AX[o.from](o.fromT??t,o),p,BK(t/(o.dur||.3)));}
+  if(o.life!==false)q=add2(q,life(NOW,(m.seedPh||(m.seedPh=Math.random()*9))));
+  if(o.y)q.y=(q.y||0)+o.y;q={...REST,...q};pose(m,q);noClip(m,q);blink(m,NOW);return q;}
+// hands never go inside the head: if a hand ends up in it, straighten that elbow a little at a time until it rests on the surface
+const _hc=new THREE.Vector3(),_hh=new THREE.Vector3();
+function noClip(m,q){for(const sd of['L','R']){const key='a'+sd;for(let i=0;i<14;i++){m.g.updateMatrixWorld(true);m.B.head.getWorldPosition(_hc);m.B['h'+sd].getWorldPosition(_hh);const R=.43*m.g.scale.y;
+  if(_hc.distanceTo(_hh)>=R)break;q[key]=[...q[key]];q[key][2]=Math.max(0,q[key][2]-.09);q[key][1]=q[key][1]-.03;pose(m,q);}}}
+// blinks: eyes squash shut for a moment every few seconds
+function blink(m,t){const ph=m.seedPh||0,per=3.1+(ph%1.3),x=(t+ph)%per,cl2=x<.12?.12:1;if(m.B.eL.visible){m.B.eL.scale.y*=cl2;m.B.eR.scale.y*=cl2;}}
+// hand positions in the world, and holding a prop in both hands (or one)
+const _hl=new THREE.Vector3(),_hr=new THREE.Vector3();
+function hands(m){m.g.updateMatrixWorld(true);m.B.hL.getWorldPosition(_hl);m.B.hR.getWorldPosition(_hr);return[_hl,_hr];}
+function grip(m,prop,o={}){const[l,r]=hands(m);prop.visible=true;if(o.one==='R'){prop.position.copy(r);prop.position.y-=o.drop??.25;}else if(o.one==='L'){prop.position.copy(l);prop.position.y-=o.drop??.25;}
+  else{prop.position.set((l.x+r.x)/2,(l.y+r.y)/2+(o.up??.12),(l.z+r.z)/2);if(prop.baseW){const d=Math.hypot(l.x-r.x,l.z-r.z);prop.scale.set(cl((d-.02)/prop.baseW,.55,1.6),1,1);}}   // frame width matches the hands, so the hands sit on its edges
+  const ry=m.g.rotation.y;prop.rotation.set(o.tilt||0,ry+(o.ry||0),0);
+  const f=(o.fwd??0)-.05;prop.position.x+=Math.sin(ry)*f;prop.position.z+=Math.cos(ry)*f;}
+// turn the head toward a point
+function look(m,x,z,amt=1){const ry=m.g.rotation.y,a=Math.atan2(x-m.g.position.x,z-m.g.position.z)-ry;m.B.head.rotation.y=cl(Math.atan2(Math.sin(a),Math.cos(a)),-1,1)*amt;}
+
+// hand-off: a prop moves smoothly from one person's hands to another's while both hold it, then the giver lets go
+function handoff(a,b,prop,u,o={}){const s=o.start??.55,e=o.end??1.25,w=EZ((u-s)/(e-s));
+  act(a,'give',u,{life:o.life});act(b,'receive',u);if(u>e){act(a,'idle',0,{life:false});pose(a,{...mix(AX.give(9),REST,EZ((u-e)/.45))});act(b,'hold',u-e,{from:'receive',fromT:9,dur:.45});}
+  const pa=new THREE.Vector3(),pb=new THREE.Vector3();grip(a,prop,{up:.05});pa.copy(prop.position);const sa=prop.scale.x;grip(b,prop,{up:.05});pb.copy(prop.position);const sb=prop.scale.x;prop.position.lerpVectors(pa,pb,w);prop.scale.x=lerp(sa,sb,w);
+  prop.rotation.y=lerp(a.g.rotation.y,0,.4);}   // the picture keeps facing the viewer the whole way
+
+// =================== HAND TARGETS (IK) ===================
+// reachTo(m,'L'|'R',worldPoint,w): bends that arm so the hand lands on the point (w = how much, for smooth blends).
+// The body is solid: a hand that would end up inside the torso or head costs extra, so arms go around, not through.
+const _ht=new THREE.Vector3(),_hw=new THREE.Vector3(),_bc=new THREE.Vector3(),_hd=new THREE.Vector3();
+function armSet(m,sd,p){const B=m.B;if(sd==='L'){B.aL.rotation.set(-p[1],0,-p[0]);B.fL.rotation.set(-p[2],0,-p[3]);}else{B.aR.rotation.set(-p[1],0,p[0]);B.fR.rotation.set(-p[2],0,p[3]);}}
+function handAt(m,sd,out){m.g.updateMatrixWorld(true);m.B['h'+sd].getWorldPosition(out);return out;}
+function reachTo(m,sd,target,w=1,q){if(w<=0)return;const key='a'+sd;let p=[...(q&&q[key]||[.12,.02,.12,0])];while(p.length<4)p.push(0);
+  m.g.updateMatrixWorld(true);handAt(m,sd,_hw);_ht.copy(_hw).lerp(target,cl(w));m.B.body.getWorldPosition(_bc);m.B.head.getWorldPosition(_hd);const s=m.g.scale.y;
+  const cost=()=>{armSet(m,sd,p);m.B['a'+sd].updateMatrixWorld(true);handAt(m,sd,_hw);let c=_hw.distanceTo(_ht);
+    const dx=_hw.x-_bc.x,dz=_hw.z-_bc.z,dy=_hw.y-(_bc.y+.4*s);const inBody=Math.hypot(dx,dz)/(.27*s)+Math.abs(dy)/(.5*s);if(inBody<1.15)c+=(1.15-inBody)*.6;
+    const dh=_hw.distanceTo(_hd);if(dh<.42*s)c+=(.42*s-dh)*2;if(p[2]<0)c+=-p[2];if(p[2]>2.6)c+=p[2]-2.6;return c;};
+  let best=cost();for(const st of[.4,.2,.1,.05,.025,.012]){for(let rep=0;rep<3;rep++){let moved=false;for(let i=0;i<4;i++){for(const dv of[st,-st]){p[i]+=dv;const c=cost();if(c<best-1e-5){best=c;moved=true;}else p[i]-=dv;}}if(!moved)break;}}
+  armSet(m,sd,p);if(q)q[key]=p;return best;}
+// a point in a character's own space (x right, y up, z forward), in the world
+function local(m,x,y,z){m.g.updateMatrixWorld(true);return m.g.localToWorld(new THREE.Vector3(x,y,z));}
+// a prop held in front of the chest, both hands on its side edges
+function holdProp(m,prop,o={}){const h=prop.baseW?prop.baseW/2:.35;prop.visible=true;const P=local(m,o.x||0,o.y??.95,o.z??.42);prop.position.copy(P);prop.rotation.set(o.tilt||0,m.g.rotation.y+(o.ry||0),0);prop.scale.setScalar(1);
+  prop.updateMatrixWorld(true);holdEdges(m,prop,o.w??1,o.q);}
+// hands wrap the frame's side edges, just in front of it, so they are always seen holding it
+function holdEdges(m,prop,w=1,q,y=-.05){const h=prop.baseW?prop.baseW/2:.35;prop.updateMatrixWorld(true);reachTo(m,'L',prop.localToWorld(new THREE.Vector3(-h+.02,y,.07)),w,q);reachTo(m,'R',prop.localToWorld(new THREE.Vector3(h-.02,y,.07)),w,q);}
+// two people pass a prop: it glides from A's hold point to B's; both hold it in the middle; A lets go after
+function pass(a,b,prop,u,o={}){const s=o.start??.3,e=o.end??1.3,w=EZ((u-s)/(e-s));const h=prop.baseW?prop.baseW/2:.35;
+  const PA=local(a,0,.95,.45),PB=local(b,0,.95,.45);prop.visible=true;prop.position.lerpVectors(PA,PB,w);prop.rotation.set(0,o.ry0??0,0);prop.scale.setScalar(1);
+  const qa=act(a,'idle',u,{noFace:1}),qb=act(b,'idle',u,{noFace:1});const aHold=1-EZ((u-e)/.5),bHold=EZ((u-s)/.45);
+  a.B.body.rotation.x=.08*Math.sin(PI*cl(w));b.B.body.rotation.x=.06*Math.sin(PI*cl(w));holdEdges(a,prop,aHold,qa,-.28);holdEdges(b,prop,bHold,qb,.12);}
+// talking: mouth opens and closes, head nods, hands gesture
+function talkFace(m,t,on=true){if(!on){expr(m,'happy');return;}const s=Math.sin(t*17)+Math.sin(t*11);expr(m,s>.3?'wow':'happy');m.B.eL.scale.y=1.35;m.B.eR.scale.y=1.35;}
+AX.sitDown=(t)=>{const g=EZ(t/.7);return mix(REST,{...AX.sit(0),lean:.12*Math.sin(PI*cl(t/.7))},g);};
+AX.standUp=(t)=>{const g=EZ(t/.7);return mix(AX.sit(0),{...REST,lean:.15*Math.sin(PI*cl(t/.7))},g);};
+AX.turn=(t,o={})=>{const s=Math.sin(t*12);return{lL:[.25*Math.max(0,s),.4*Math.max(0,s)],lR:[.25*Math.max(0,-s),.4*Math.max(0,-s)],y:.01*Math.abs(s)};};
+AX.windup=(t)=>{const g=EZ(t/.35);return mix(REST,{aR:[.4,-.9,1.6,-.3],aL:[.4,.9,.4,0],tw:.4,lean:-.08,lL:[.2,.1]},g);};
+AX.throw=(t)=>{const g=EZ(t/.18);return mix(AX.windup(1),{aR:[.25,1.6,.15,0],aL:[.3,-.3,.3,0],tw:-.35,lean:.15,lR:[.3,.1]},g);};
+AX.catch=(t)=>{const g=EZ(t/.25);return mix(REST,{aL:[.35,1.3,.6,-.3],aR:[.35,1.3,.6,-.3],lean:.06,hx:-.05},g);};
+AX.grab=(t)=>{const b=Math.sin(PI*cl(t/.85)),h=.75*b;return{...REST,lean:.5*b,lL:[h,2*h],lR:[h,2*h],y:-.79*(1-Math.cos(h))-.02*b,hx:-.25*b,aL:[.2,.4*b,.3,0]};};   // squat and bend to pick something up, then rise
+
+AX.facepalm=(t)=>({...REST,lean:.06,hx:.3,hy:.12,y:-.01});   // the hand is placed on the forehead with reachTo in facepalmAt
+function facepalmAt(m,t,q){m.g.updateMatrixWorld(true);const f=m.B.head.localToWorld(new THREE.Vector3(.02,.3,.3));reachTo(m,'R',f,EZ(t/.35),q);}
+function lookSafe(m,x,z,amt=.5){look(m,x,z,amt);m.B.head.rotation.y=cl(m.B.head.rotation.y,-.6,.6);}
 // =================== THE FREE PAINTINGS (forger story) ===================
 // palette: museum gold, deep red, cream
 const FGOLD=0xd4a017,FRED=0xa61e2d,CREAM=0xf3e9d2;
@@ -321,7 +432,7 @@ function painting(P,tex,w=.9,h=1.12,p=[0,0,0]){const g=G(P,p);box(g,w+.16,h+.16,
   const c=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tex,roughness:.7}));c.position.z=.036;g.add(c);g.canvas=c;return g;}
 const marble=ctex(256,256,(x,w,h)=>{x.fillStyle='#ece6dc';x.fillRect(0,0,w,h);x.strokeStyle='rgba(120,110,100,.25)';x.lineWidth=2;for(let i=0;i<12;i++){x.beginPath();x.moveTo(rnd()*w,0);x.bezierCurveTo(rnd()*w,h*.3,rnd()*w,h*.6,rnd()*w,h);x.stroke();}x.strokeStyle='rgba(0,0,0,.12)';x.strokeRect(0,0,w,h);});
 function museum(wall,list){const r=room({wall:0xffffff,wallMap:TX.paper(wall,wall),floorMap:marble,fr:[6,6]});
-  list.forEach((k,i)=>{const p=painting(r,PT[k],.95,1.18,[-3+i*3,2.2,-3.9]);glow(r,0xfff0c8,.7,[-3+i*3,3.15,-3.75],false);box(r,.35,.12,.02,TBM(CREAM),[-3+i*3,1.35,-3.93],0);});
+  r.pts=[];list.forEach((k,i)=>{const p=painting(r,PT[k],.95,1.18,[-3+i*3,2.2,-3.9]);r.pts.push(p);glow(r,0xfff0c8,.7,[-3+i*3,3.15,-3.75],false);box(r,.35,.12,.02,TBM(CREAM),[-3+i*3,1.35,-3.93],0);});
   for(const s of[-1,1]){const p=painting(r,PT[list[1]==='lady'?'vase':'lady'],.8,1,[s*5.96,2.2,-1]);p.rotation.y=-s*PI/2;}
   const bench=G(r,[0,0,-1.8]);box(bench,2,.12,.5,TBM(0x6b4226),[0,.45,0]);for(const x of[-.85,.85])box(bench,.1,.45,.45,TBM(0x3a2414),[x,.22,0]);
   for(let i=0;i<4;i++){const px=-4.5+i*3;cyl(r,.05,.9,M(FGOLD,{metalness:.6,roughness:.3}),[px,.45,-3.2]);sph(r,.08,M(FGOLD,{metalness:.6,roughness:.3}),[px,.92,-3.2]);if(i<3){const rope=new THREE.Mesh(new THREE.TorusGeometry(1.5,.035,8,24,PI),TBM(FRED));rope.position.set(px+1.5,.86,-3.2);rope.rotation.z=PI;rope.scale.y=.25;r.add(rope);}}
@@ -357,31 +468,39 @@ const CORK=G(scene);{const g=CORK;const ck=ctex(256,256,(x,w,h)=>{x.fillStyle='#
   const pins=[[-.9,.45],[-.1,.5],[.8,.4],[-.6,-.35],[.3,-.3],[.95,-.45]];pins.forEach(([x,y],i)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(.38,.46),new THREE.MeshBasicMaterial({map:PT[['lady','land','lady','vase','lady','abs'][i]]}));p.position.set(x,y,.045);p.rotation.z=(rnd()-.5)*.2;g.add(p);sph(g,.025,TBM(FRED),[x,y+.2,.06],0);});
   for(let i=0;i<pins.length-1;i++){const A=new THREE.Vector3(pins[i][0],pins[i][1]+.2,.065),B=new THREE.Vector3(pins[i+1][0],pins[i+1][1]+.2,.065);const L=A.distanceTo(B);const m=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,L,6),new THREE.MeshBasicMaterial({color:0xd62828}));m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());g.add(m);}}
 // red Cadillac and museum front (in the town set)
-const CAR=G(scene);{const g=CAR,rm=new THREE.MeshStandardMaterial({color:0xc8102e,metalness:.45,roughness:.25}),ch=new THREE.MeshStandardMaterial({color:0xdfe6ee,metalness:.9,roughness:.15});
-  box(g,3.6,.5,1.5,rm,[0,.55,0]);box(g,1.7,.45,1.36,rm,[-.2,1.02,0]);box(g,1.5,.38,1.38,BM(0x9fd4ff),[-.2,1.02,0],0);for(const s of[-1,1]){const f=box(g,.9,.18,.08,rm,[-1.5,.9,s*.7]);f.rotation.z=.25;}
-  box(g,.1,.22,1.52,ch,[1.82,.45,0],0);box(g,.1,.22,1.52,ch,[-1.82,.45,0],0);for(const s of[-1,1])glow(g,0xfff6d0,.6,[1.85,.62,s*.5],false);
-  for(const x of[-1.15,1.15])for(const z of[-.76,.76]){const w2=cyl(g,.32,.2,TBM(0x151515),[x,.32,z]);w2.rotation.x=PI/2;cyl(g,.18,.22,ch,[x,.32,z],0).rotation.x=PI/2;}}
+const CAR=G(scene);{const g=CAR,rm=new THREE.MeshStandardMaterial({color:0xc8102e,metalness:.5,roughness:.22}),ch=new THREE.MeshStandardMaterial({color:0xe8eef4,metalness:.95,roughness:.12}),gl=new THREE.MeshStandardMaterial({color:0x8cc4e6,metalness:.3,roughness:.05});
+  const body=add(g,new THREE.CapsuleGeometry(.32,3.7,8,20),rm,[0,.58,0],new THREE.CapsuleGeometry(.33,3.7,8,20));body.rotation.z=PI/2;body.scale.set(1,1,2.55);
+  box(g,4.3,.16,1.66,rm,[0,.42,0],0);const cab=add(g,new THREE.CapsuleGeometry(.3,1.2,6,16),gl,[-.25,1.02,0]);cab.rotation.z=PI/2;cab.scale.set(1,1,2.1);const roof=add(g,new THREE.CapsuleGeometry(.12,1.05,6,16),rm,[-.25,1.28,0]);roof.rotation.z=PI/2;roof.scale.set(1,1,5.4);
+  for(const sd of[-1,1]){const fin=add(g,new THREE.ConeGeometry(.16,.9,4),rm,[-1.95,.92,sd*.7]);fin.rotation.z=PI/2+.25;fin.scale.set(1,1,.35);glow(g,0xff2a2a,.35,[-2.25,.86,sd*.7],false);
+    const st=box(g,4.0,.035,.02,ch,[0,.62,sd*.83],0);}
+  for(const x of[2.22,-2.22]){const bp=add(g,new THREE.CapsuleGeometry(.07,1.5,6,12),ch,[x,.42,0]);bp.rotation.x=PI/2;}
+  box(g,.06,.22,1.0,ch,[2.2,.62,0],0);for(let i=0;i<5;i++)box(g,.07,.02,.95,new THREE.MeshBasicMaterial({color:0x333333}),[2.21,.54+i*.04,0],0);for(const sd of[-1,1]){cyl(g,.09,.05,ch,[2.18,.7,sd*.6],0).rotation.z=PI/2;glow(g,0xfff6d0,.55,[2.25,.7,sd*.6],false);}
+  for(const x of[-1.35,1.35])for(const z of[-.8,.8]){const t2=new THREE.Mesh(new THREE.TorusGeometry(.24,.1,10,24),TBM(0x111111));t2.position.set(x,.33,z);g.add(t2);const ww=new THREE.Mesh(new THREE.RingGeometry(.13,.2,24),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));ww.position.set(x,.33,z+Math.sign(z)*.105);g.add(ww);const hb=cyl(g,.12,.06,ch,[x,.33,z+Math.sign(z)*.1],0);hb.rotation.x=PI/2;}}
 const FRONT=G(SETS.ro);{const g=FRONT;g.position.set(0,0,-7.5);box(g,9,4.6,1.2,M(0xf1e8d6,{map:KIT.tex.plaster}),[0,2.3+.6,-.4]);for(let i=0;i<6;i++){cyl(g,.25,4.2,M(0xfaf6ee),[-3.6+i*1.44,2.7,.55]);}
   const ped=new THREE.Mesh(new THREE.CylinderGeometry(5.4,5.4,1.2,3,1,false),M(0xf6efe2));ped.rotation.set(PI/2,0,PI/2);ped.scale.set(.32,1,1);ped.position.set(0,5.4,.3);g.add(ped);
   for(let i=0;i<3;i++)box(g,9.6-i*.3,.2,.6,M(0xe6dccb),[0,.1+i*.2,1.6-i*.3]);box(g,1.6,2.6,.1,TBM(0x5a3a22),[0,1.9,.21]);}
 // thought bubble with the 'sister' portrait
 const BUB=G(scene);{const g=BUB;const wm=new THREE.MeshBasicMaterial({color:0xffffff});const b=new THREE.Mesh(new THREE.CircleGeometry(.7,32),wm);g.add(b);for(const[x,y,r]of[[-.55,-.75,.14],[-.75,-1.0,.08]]){const c=new THREE.Mesh(new THREE.CircleGeometry(r,16),wm);c.position.set(x,y,0);g.add(c);}
-  const sisT=ctex(256,320,(x,w,h)=>{x.fillStyle='#d8c39a';x.fillRect(0,0,w,h);x.fillStyle='#e7c4a3';x.beginPath();x.ellipse(w/2,h*.42,50,60,0,0,7);x.fill();x.fillStyle='#8a5a2b';x.beginPath();x.ellipse(w/2,h*.33,62,46,0,PI,0);x.fill();x.fillRect(w/2-62,h*.33,22,90);x.fillRect(w/2+40,h*.33,22,90);x.fillStyle='#2a1a12';x.fillRect(w/2-24,h*.4,10,6);x.fillRect(w/2+14,h*.4,10,6);x.fillStyle='#b24a5a';x.fillRect(w/2-14,h*.5,28,5);x.fillStyle='#4f7a9a';x.beginPath();x.ellipse(w/2,h*.95,90,70,0,0,7);x.fill();});
+  const sisT=ctex(256,320,(x,w,h)=>{x.fillStyle='#ffffff';x.fillRect(0,0,w,h);x.lineWidth=7;x.strokeStyle='#1a1410';x.fillStyle='#e85d9a';x.beginPath();x.ellipse(w/2,h*.98,82,78,0,0,7);x.fill();x.stroke();x.fillStyle='#7a3b1d';x.beginPath();x.ellipse(w/2,h*.42,86,92,0,0,7);x.fill();x.stroke();x.fillStyle='#fffaf4';x.beginPath();x.arc(w/2,h*.43,66,0,7);x.fill();x.stroke();x.fillStyle='#7a3b1d';x.beginPath();x.ellipse(w/2,h*.27,70,30,0,PI,0);x.fill();x.fillStyle='#1a1410';for(const sd of[-1,1]){x.beginPath();x.arc(w/2+sd*24,h*.43,9,0,7);x.fill();}x.fillStyle='#fff';for(const sd of[-1,1]){x.beginPath();x.arc(w/2+sd*24+3,h*.42,3,0,7);x.fill();}x.fillStyle='#ff8fa3';for(const sd of[-1,1]){x.beginPath();x.arc(w/2+sd*44,h*.5,9,0,7);x.fill();}x.strokeStyle='#1a1410';x.lineWidth=6;x.beginPath();x.arc(w/2,h*.5,18,.2,PI-.2);x.stroke();});
   const p=new THREE.Mesh(new THREE.PlaneGeometry(.6,.75),new THREE.MeshBasicMaterial({map:sisT}));p.position.z=.01;g.add(p);const fr=new THREE.Mesh(new THREE.RingGeometry(.34,.4,4),new THREE.MeshBasicMaterial({color:FGOLD}));fr.rotation.z=PI/4;fr.scale.set(1.05,1.3,1);fr.position.z=.012;g.add(fr);}
 // held / carried paintings
-const forger=man({shirt:0x8a5a3a,long:1,glasses:1,tie:FRED,hair:0x9c9c9c,pants:0x4a3a2a,shoes:0x3a2414});
+const forger=man({shirt:0x8a5a3a,long:1,glasses:1,tie:FRED,vshirt:1,pockets:1,hair:0x9c9c9c,pants:0x4a3a2a,shoes:0x3a2414});
 const priest=man({shirt:0x1c1c1c,long:1,collar:1,glasses:1,hair:0x9c9c9c,pants:0x1c1c1c,shoes:0x111111});
-const rich=man({shirt:0xf3e9d2,long:1,glasses:1,tie:FRED,hat:'straw',hatC:0xf3e9d2,pants:0xf3e9d2,shoes:0x8a4b2a});
-const dirA=man({shirt:0x5b3a8a,tie:FGOLD,hair:0x2a1a12,pants:0x2b2f3e,must:1});
-const reg=man({shirt:0x1e63c9,glasses:1,tie:0x112244,hair:0x6b3e1f,pants:0x2b3346});
-const cop=man({shirt:0x1b2a55,long:1,hat:'cap',hatC:0x1b2a55,pants:0x1b2a55,shoes:0x111111});
-const staff1=man({shirt:0xf39c12,hair:0x1a1a1a}),staff2=man({shirt:0x16a085,hat:'bun',hatC:0x5a3a1a});
+const rich=man({shirt:0xf3e9d2,long:1,glasses:1,tie:FRED,vshirt:1,hat:'straw',hatC:0xf3e9d2,pants:0xf3e9d2,shoes:0x8a4b2a});
+const dirA=man({shirt:0x5b3a8a,long:1,tie:FGOLD,vshirt:1,pockets:1,hair:0x2a1a12,pants:0x2b2f3e,must:1});
+const reg=man({shirt:0x1e63c9,glasses:1,tie:0x112244,lanyard:0xd62828,pockets:1,hair:0x6b3e1f,pants:0x2b3346});
+const cop=man({shirt:0x1b2a55,long:1,hat:'police',hatC:0x1b2a55,badge:1,pockets:1,belt:0x111111,pants:0x1b2a55,shoes:0x111111});
+const staff1=man({shirt:0xf39c12,hair:0x1a1a1a,lanyard:0x1e63c9}),staff2=man({shirt:0x16a085,hat:'bun',hatC:0x5a3a1a,lanyard:0x1e63c9});
 const fpeople=[forger,priest,rich,dirA,reg,cop,staff1,staff2];
-function carry(m,tex){const p=painting(scene,tex,.62,.78,[0,0,0]);p.who=m;return p;}
+function carry(m,tex){const p=painting(scene,tex,.62,.78,[0,0,0]);p.who=m;p.baseW=.78;return p;}
+const setPT=(p,tex)=>{p.canvas.material.map=tex;p.canvas.material.needsUpdate=true;};
 function holdAt(p){const m=p.who,ry=m.g.rotation.y,s=m.g.scale.y;p.position.set(m.g.position.x+Math.sin(ry)*.45*s,.98*s,m.g.position.z+Math.cos(ry)*.42*s);p.rotation.set(0,ry,0);p.scale.setScalar(s);}
 const cF=carry(forger,PT.lady),cP=carry(priest,PT.land),cR=carry(rich,PT.vase),cS=carry(staff1,PT.lady);const CARRY=[cF,cP,cR,cS];
 const cuffs=G(cop.B.hR);for(const x of[-.06,.06]){const t=new THREE.Mesh(new THREE.TorusGeometry(.06,.014,8,18),M(0xcfd6de,{metalness:.8,roughness:.2}));t.position.set(x,-.1,.05);cuffs.add(t);}
-const fHeld=[cF,cP,cR,cS,cuffs];const fProps=[EASEL,MUG,SIX,BIGSCR,CORK,CAR,BUB];
+const CHAIR=G(scene);box(CHAIR,.5,.07,.5,TBM(0x2a2e35),[0,.5,0]);box(CHAIR,.5,.55,.06,TBM(0x2a2e35),[0,.8,.24]);cyl(CHAIR,.03,.48,TBM(0x555a60),[0,.25,0]);
+const STREAM=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,1,12),new THREE.MeshStandardMaterial({color:0x5a3214,roughness:.2,metalness:.1}));scene.add(STREAM);
+const DRIPS=[];for(let j=0;j<4;j++){const d=new THREE.Mesh(new THREE.CylinderGeometry(.012,.02,.35,8),new THREE.MeshBasicMaterial({color:0x5a3214}));d.geometry.translate(0,-.175,0);d.position.set(-.12+j*.09,1.86-(j%2)*.05,.14);EASEL.add(d);DRIPS.push(d);}
+const fHeld=[cF,cP,cR,cS,cuffs];const fProps=[EASEL,MUG,SIX,BIGSCR,CORK,CAR,BUB,CHAIR,STREAM];
 // =================== UI ===================
 const ui=document.getElementById('ui'),fade=document.getElementById('fade');
 const capEl=document.createElement('div');capEl.className='t';capEl.style.cssText+='left:50%;top:62%;font-size:108px;';ui.appendChild(capEl);
@@ -400,7 +519,10 @@ const FIN=words[words.length-1].e+.9,FOV=44;const S={},T={};const P=s=>ph(s)-.06
 function cam(a,b=a,x=0,t=0,dr=.04,sh=0){const c=a.map((v,i)=>lerp(v,b[i],x));camera.position.set(c[0]+Math.sin(t*.7)*dr+sh*Math.sin(t*71),c[1]+Math.cos(t*.55)*dr*.7+sh*Math.cos(t*83),c[2]);camera.lookAt(c[3]+sh*.6*Math.sin(t*67),c[4],c[5]);}
 const hit=(t,a,d=.35)=>t<a?0:.07*Math.exp(-(t-a)/d*4);const idle=(t,p=0)=>.012*Math.sin(t*3+p);
 const SH=['he walked','for free','then he did','at another','and another','sometimes he dressed','sometimes he pulled','he told one','he never had','you see','he painted them','to make them','and the museums','they hung','and threw him','for nearly','he even gave','that was his','in 2008','and found copies','he spent years','but when they','nobody could','because he never','no money','no tax','nothing','and giving away','today'].map((p,i)=>[i===0?0:P(p),p]);
-SH.forEach(([s],i)=>{if(i)S['s'+i]=s;});const SEnd=i=>i+1<SH.length?SH[i+1][0]:FIN;const sv=i=>SH[i][0];const SI=p=>sv(SH.findIndex(x=>x[1]===p));
+const PLMAP={'he walked':'m1','for free':'m1','then he did':'m2','at another':'m3','and another':'m4','sometimes he dressed':'m2','sometimes he pulled':'ro','he told one':'m3','he never had':'m3','you see':'m1','he painted them':'stu','to make them':'stu',
+   'and the museums':'m4','they hung':'m2','and threw him':'din','for nearly':'map','he even gave':'six','that was his':'m1','in 2008':'off','and found copies':'off','he spent years':'off','but when they':'m1','nobody could':'m1','because he never':'m1','no money':'m1','no tax':'m1','nothing':'m1','and giving away':'m1','today':'m4'};
+SH.forEach(([s,p],i)=>{if(i&&PLMAP[p]!==PLMAP[SH[i-1][1]])S['s'+i]=s;});   
+const SEnd=i=>i+1<SH.length?SH[i+1][0]:FIN;const sv=i=>SH[i][0];const SI=p=>sv(SH.findIndex(x=>x[1]===p));
 T.free=ph('free');T.fake=ph('fake');T.coffee=ph('instant coffee');T.mist=ph('mistake');T.found=ph('found copies');T.caught=ph('caught him');T.crime=ph('not a crime');T.nosis=ph('never had a sister');
 // cards (numbers match the sources)
 label('FREE',50,15,230,T.free,SI('then he did'),'gbadge',-6);label('PRIEST',50,15,150,ph('priest')-.1,SI('sometimes he pulled'));
@@ -415,7 +537,7 @@ const XC=[[T.free,'ding'],[T.fake,'thud'],[T.nosis+.2,'thud'],[T.mist,'thud'],[T
 // staging helpers
 let NOW=0,SHOT0=0,FV=44;
 function wordBeat(t){let ws=-9;for(const w of words){if(w.s<=t)ws=w.s;else break;}const d=t-ws;return d<0||d>.5?0:Math.exp(-d*9)*Math.min(1,d*25);}
-function on(m,x,z,ry,e,p={}){put(m,x,0,z,ry);expr(m,e);const wb=wordBeat(NOW),ph2=(x*3.1+z*1.7);pose(m,{...p,y:(p.y||0)+.03*wb,hx:(p.hx||0)-.09*wb*Math.cos(ph2),lean:(p.lean||0)+.04*wb});
+function on(m,x,z,ry,e,p={}){put(m,x,0,z,ry);expr(m,e);const wb=0,ph2=(x*3.1+z*1.7);pose(m,{...p,y:(p.y||0)+.03*wb,hx:(p.hx||0)-.09*wb*Math.cos(ph2),lean:(p.lean||0)+.04*wb});
   const st=cl((p.y||0)/.22),en=pop(NOW,SHOT0,.3);const e2=lerp(.82,1,Math.min(en,1.15));m.g.scale.set(e2*(1-.07*st),e2*(1+.13*st),e2*(1-.07*st));}
 const walkP=(t,sp=9,a=.5)=>{const w=Math.sin(t*sp);return{lL:[a*w,.45*Math.max(0,-w)],lR:[-a*w,.45*Math.max(0,w)],aL:[.15,-.5*w,.2],aR:[.15,.5*w,.2],y:.03*Math.abs(Math.cos(t*sp))};};
 const jumpY=(t,sp=7)=>.22*Math.abs(Math.sin(t*sp));
@@ -432,62 +554,70 @@ const STM=[];{const g=PL.map;const mat=TBM(FRED);MAPD.states.forEach((rs,i)=>{co
 const LIT=[];{const pick=[4,9,31,42,13,22,45,33,35,38,46,2,17,24,29,10,36,40,6,14];pick.forEach(i=>{if(STM[i%STM.length])LIT.push(STM[i%STM.length]);});}
 const PINS=[];for(let i=0;i<20;i++){const p=G(PL.map);sph(p,.12,TBM(FGOLD),[0,.45,0]);const cn=add(p,new THREE.ConeGeometry(.06,.32,12),TBM(FGOLD),[0,.22,0]);cn.rotation.x=PI;p.visible=false;PINS.push(p);}
 
-function update(t){
+function A(m,x,z,ry,e,name,tt,o){put(m,x,0,z,ry);const q=act(m,name,Math.max(0,tt),o||{});if(e)expr(m,e);return q;}
+function clapR(m,u,q){const s2=.06+.1*(.5+.5*Math.sin(u*15+m.g.position.x*3));reachTo(m,'L',local(m,-s2,1.38,.32),1,q);reachTo(m,'R',local(m,s2,1.38,.32),1,q);}
+function walkIn(m,u,D,x0,z0,x1,z1,ry0,ry1,e,hold){const w=cl(u/D),px=lerp(x0,x1,EZ(w)),pz=lerp(z0,z1,EZ(w));const wn=hold?'holdWalk':'walk';
+  const q=u<D?A(m,px,pz,ry0,e,wn,u,{dist:Math.hypot(px-x0,pz-z0)}):A(m,px,pz,lerp(ry0,ry1,EZ((u-D)/.4)),e,'idle',u-D,{from:wn,fromT:D,dur:.3});if(hold){holdProp(m,hold,{q,ry:-.15});hold.held=1;}return q;}
+function update(t){CARRY.forEach(p=>p.held=0);
   people.forEach(p=>{p.g.visible=false;});fpeople.forEach(p=>{p.g.visible=false;p.g.scale.setScalar(1);});hide();fHeld.forEach(o=>o.visible=false);fProps.forEach(o=>o.visible=false);rainM.visible=false;mtn.visible=false;SCL.visible=false;VAN.visible=false;KI2.visible=false;sparks.visible=false;
   for(const k in PL.map.hi)PL.map.hi[k].visible=false;PL.map.pin.visible=false;PL.map.plane.visible=false;PL.map.trail.visible=false;FRONT.visible=false;
   env('day');FV=FOV;BLUR=.8;CAPY=62;
   let i=0;while(i+1<SH.length&&t>=SH[i+1][0])i++;const a=SH[i][0],b=SEnd(i),u=t-a,x=k(t,a,b),key=SH[i][1];NOW=t;SHOT0=a;
-  const PLACE={'he walked':'m1','for free':'m1','then he did':'m2','at another':'m3','and another':'m4','sometimes he dressed':'m2','sometimes he pulled':'ro','he told one':'m3','he never had':'m3','you see':'m1','he painted them':'stu','to make them':'stu',
-   'and the museums':'m4','they hung':'m2','and threw him':'din','for nearly':'map','he even gave':'six','that was his':'m1','in 2008':'off','and found copies':'off','he spent years':'off','but when they':'m1','nobody could':'m1','because he never':'m1','no money':'m1','no tax':'m1','nothing':'m1','and giving away':'m1','today':'m4'}[key];
+  const PLACE=PLMAP[key];
   useSet(PLACE==='six'?'none':PLACE);const ID=idle(t);
   switch(key){
-  case 'he walked':{show(cF);on(forger,-.75,.2,.55,'happy',{aR:[.35,1.2,.4],aL:[.35,1.2,.4],y:ID});on(dirA,.95,-.3,-.55,t>1.4?'wow':'happy',{aL:[.4,.9,.3],aR:[.4,.9,.3],y:ID});
+  case 'he walked':{show(cF);setPT(cF,PT.lady);const D=Math.min(1.4,(b-a)*.6);walkIn(forger,u,D,-1.25,-.3,-.75,.2,.9,.55,'happy',cF);if(u>D)A(dirA,.95,-.3,-.55,'wow','shock',u-D);else A(dirA,.95,-.3,-.55,'happy','idle',u);lookSafe(dirA,forger.g.position.x,forger.g.position.z,.5);
     cam([-.5,1.15,2.0,-.45,1.05,.6],[0,1.6,5.0,0,1.5,-.3],ez(k(t,a+.3,b)),t,.02,hit(t,a+.05));FV=lerp(56,44,ez(k(t,a+.3,b)));CAPY=84;break;}
-  case 'for free':{cF.visible=true;cF.who=dirA;on(dirA,.35,.3,-.25,'wow',{aL:[.35,1.3,.4],aR:[.35,1.3,.4],hx:-.1,y:jumpY(t,9)*.15});on(forger,-1.0,.1,.5,'joy',{aR:[.3,.3],y:ID});cam([-.2,1.6,3.6,0,1.5,.2],[-.2,1.65,3.2,0,1.5,.2],x,t,.01,hit(t,T.free));CAPY=86;break;}
-  case 'then he did':{show(cF);on(forger,-.7,.2,.5,'happy',{aR:[.35,1.3,.4],aL:[.35,1.3,.4],y:ID});on(staff2,.85,-.2,-.5,'wow',{aL:[.4,1.0,.3],aR:[.4,1.0,.3],y:ID});cam([.8,1.6,5.0,0,1.5,-.4],[.6,1.6,4.6,0,1.5,-.4],x,t);CAPY=84;break;}
-  case 'at another':{show(cF);on(forger,.7,.2,-.5,'happy',{aR:[.35,1.3,.4],aL:[.35,1.3,.4],y:ID});on(staff1,-.85,-.2,.5,'wow',{aL:[.4,1.0,.3],aR:[.4,1.0,.3],y:ID});cam([-.8,1.6,5.0,0,1.5,-.4],[-.6,1.6,4.6,0,1.5,-.4],x,t);CAPY=84;break;}
-  case 'and another':{show(cF);on(forger,0,.3,0,'joy',{aR:[.35,1.3,.4],aL:[.35,1.3,.4],y:jumpY(t,6)*.3});cam([0,1.3,4.2,0,1.5,-.4],[0,1.9,6.0,0,1.6,-1],ez(x),t,.02);CAPY=84;break;}
-  case 'sometimes he dressed':{show(cP);on(priest,0,.3,.1,'happy',{aR:[.35,1.3,.4],aL:[.35,1.3,.4],y:ID});sparkle(t,0,2.4,.3,.5);cam([.3,1.95,2.5,0,1.85,.3],[.25,1.9,2.2,0,1.82,.3],x,t);CAPY=84;break;}
+  case 'for free':{setPT(cF,PT.lady);put(forger,-.5,0,.25,.6);put(dirA,.5,0,.1,-.6);pass(forger,dirA,cF,u,{start:0,end:Math.min(.9,(b-a)*.5),ry0:0});cF.held=1;expr(dirA,'wow');expr(forger,'joy');cam([-.2,1.6,3.6,0,1.5,.2],[-.2,1.65,3.2,0,1.5,.2],x,t,.01,hit(t,T.free));CAPY=86;break;}
+  case 'then he did':{show(cF);setPT(cF,PT.land);const D=Math.min(1.2,(b-a)*.55);walkIn(forger,u,D,-1.2,-.4,-.7,.2,.9,.5,'happy',cF);A(staff2,.85,-.2,-.5,u>D?'wow':'happy',u>D?'clap':'idle',u>D?u-D:u);lookSafe(staff2,forger.g.position.x,.2,.5);cam([.8,1.6,5.0,0,1.5,-.4],[.6,1.6,4.6,0,1.5,-.4],x,t);CAPY=84;break;}
+  case 'at another':{show(cF);setPT(cF,PT.vase);const D=Math.min(1.2,(b-a)*.55);walkIn(forger,u,D,1.2,-.4,.7,.2,-.9,-.5,'happy',cF);A(staff1,-.85,-.2,.5,u>D?'wow':'happy',u>D?'shock':'idle',u>D?u-D:u);lookSafe(staff1,forger.g.position.x,.2,.5);cam([-.8,1.6,5.0,0,1.5,-.4],[-.6,1.6,4.6,0,1.5,-.4],x,t);CAPY=84;break;}
+  case 'and another':{show(cF);setPT(cF,PT.abs);{const q=A(forger,0,.3,0,'joy','idle',u);holdProp(forger,cF,{q});cF.held=1;}cam([0,1.3,4.2,0,1.5,-.4],[0,1.9,6.0,0,1.6,-1],ez(x),t,.02);CAPY=84;break;}
+  case 'sometimes he dressed':{show(cP);{const q=A(priest,0,.3,.1,'happy','idle',u);holdProp(priest,cP,{q});cP.held=1;}sparkle(t,0,2.4,.3,.5);cam([.3,1.95,2.5,0,1.85,.3],[.25,1.9,2.2,0,1.82,.3],x,t);CAPY=84;break;}
   case 'sometimes he pulled':{FRONT.visible=true;CAR.visible=true;const cx=lerp(-1.9,-.3,ez(k(t,a,a+1.4)));CAR.position.set(cx,0,-2.6);CAR.rotation.y=0;
-    if(t>a+1.5){show(cR);on(rich,1.2,-1.2,-.3,'joy',{...(t<a+2.2?walkP(t,8,.4):{}),aR:[.35,1.3,.4],aL:[.35,1.3,.4]});}cam([1.2,1.6,7.2,0,1.2,-2.6],[.8,1.6,6.6,.3,1.3,-2.6],x,t,.02);CAPY=88;break;}
-  case 'he told one':{on(forger,-.6,.2,.5,'happy',{aR:[.6,.9,1.2,.6*Math.sin(t*6)],y:ID});on(dirA,.75,-.3,-.55,'happy',{y:ID});BUB.visible=true;BUB.position.set(-.6,2.95,.2);BUB.scale.setScalar(pop(t,ph('late sister')-.4,.35));
+    if(t>a+1.5){show(cR);walkIn(rich,t-a-1.5,.8,.3,-1.6,1.2,-1.2,1.2,-.3,'joy',cR);}cam([1.2,1.6,7.2,0,1.2,-2.6],[.8,1.6,6.6,.3,1.3,-2.6],x,t,.02);CAPY=88;break;}
+  case 'he told one':{A(forger,-.6,.2,.5,'','talk',u);talkFace(forger,t);A(dirA,.75,-.3,-.55,'happy','idle',u);lookSafe(dirA,-.6,.2,.5);BUB.visible=true;BUB.position.set(-.6,2.95,.2);BUB.scale.setScalar(pop(t,ph('late sister')-.4,.35));
     cam([0,1.9,6.2,0,2.0,-.4],[0,1.9,5.8,0,2.0,-.4],x,t);CAPY=86;break;}
-  case 'he never had':{on(forger,-.6,.2,.5,'focus',{y:ID});on(dirA,.75,-.3,-.55,'happy',{y:ID});BUB.visible=t<T.nosis+.25;BUB.position.set(-.6,2.95,.2);BUB.scale.setScalar(1+.4*k(t,T.nosis,T.nosis+.25));
+  case 'he never had':{A(forger,-.6,.2,.5,t>T.nosis?'happy':'focus',t>T.nosis?'shrug':'idle',t>T.nosis?t-T.nosis:u);A(dirA,.75,-.3,-.55,'happy','idle',u);lookSafe(dirA,-.6,.2,.5);BUB.visible=t<T.nosis+.25;BUB.position.set(-.6,2.95,.2);BUB.scale.setScalar(1+.4*k(t,T.nosis,T.nosis+.25));
     if(t>T.nosis+.2)sparkle(t,-.6,3,.2,.6);cam([0,1.9,5.8,0,2.0,-.4],[0,1.9,5.6,0,2.0,-.4],x,t,.02,hit(t,T.nosis+.2));CAPY=86;break;}
   case 'you see':{cam([0,2.2,1.8,0,2.2,-3.9],[0,2.2,1.2,0,2.2,-3.9],ez(x),t,.01,hit(t,T.fake));FV=lerp(40,52,ez(k(t,T.fake-.3,T.fake+.2)));CAPY=88;break;}
-  case 'he painted them':{EASEL.visible=true;EASEL.position.set(.4,0,-1.2);EASEL.rotation.y=-.35;EASEL.stain.visible=false;on(forger,-.55,-.7,.7,'focus',{aR:[.3,1.6,.4+.4*Math.sin(t*12),.3*Math.cos(t*9)],aL:[.3,.3],lean:.05,y:ID});
+  case 'he painted them':{EASEL.visible=true;EASEL.position.set(.4,0,-1.2);EASEL.rotation.y=-.35;EASEL.stain.visible=false;A(forger,-.55,-.7,.7,'focus','paint',u);
     cam([-.4,1.6,3.6,0,1.4,-1],[-.2,1.65,3.1,0,1.45,-1],x,t);CAPY=84;break;}
-  case 'to make them':{EASEL.visible=true;EASEL.position.set(0,0,-1.2);EASEL.rotation.y=0;EASEL.stain.visible=true;const sp=k(t,T.coffee+.2,b-.3);EASEL.stain.scale.setScalar(Math.max(.01,sp));EASEL.stain.material.opacity=.9*Math.min(1,sp*2);
-    MUG.visible=true;const tl=k(t,a+.3,T.coffee+.3);MUG.position.set(.12,2.0,-1.0);MUG.rotation.z=lerp(0,2.0,tl);MUG.pour.visible=false;
-    cam([0,1.8,1.4,0,1.6,-1.2],[0,1.7,1.1,0,1.5,-1.2],x,t);FV=50;CAPY=86;break;}
-  case 'and the museums':{on(forger,0,.3,0,'joy',{aR:[.3,.3],y:ID});[[dirA,-1.1,-.6,.4],[staff1,1.1,-.6,-.4],[staff2,0,-1.9,0]].forEach(([m,px,pz,ry],j)=>on(m,px,pz,ry,'joy',{aR:[.6,1.2,1.4+.5*Math.sin(t*18+j)],aL:[.6,1.2,1.4+.5*Math.cos(t*18+j)],y:ID}));sparkle(t,0,2.4,.3,.8);
+  case 'to make them':{EASEL.visible=true;EASEL.position.set(.25,0,-1.2);EASEL.rotation.y=-.25;EASEL.stain.visible=true;const sp=k(t,T.coffee+.1,b-.2);EASEL.stain.scale.set(Math.max(.01,.35+.65*sp),Math.max(.01,.25+.75*sp),1);EASEL.stain.material.opacity=Math.min(.95,sp*2.2);
+    const tl=k(t,a+.2,T.coffee);on(forger,-.55,-.8,.9,'focus',{aR:[.35,lerp(1.4,2.35,tl),lerp(.5,.1,tl)],aL:[.14,0],lean:.06,y:ID});
+    MUG.visible=true;forger.g.updateMatrixWorld(true);forger.B.hR.getWorldPosition(V);MUG.position.set(V.x+.06,V.y+.1,V.z);MUG.rotation.set(0,0,-lerp(0,1.9,tl));
+    STREAM.visible=tl>.95&&t<b-.25;if(STREAM.visible){const top=new THREE.Vector3(V.x+.16,V.y+.08,V.z),bot=new THREE.Vector3(V.x+.16,1.9,-1.05);STREAM.position.copy(top).add(bot).multiplyScalar(.5);STREAM.scale.y=top.distanceTo(bot);STREAM.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),top.clone().sub(bot).normalize());}
+    DRIPS.forEach((d,j)=>{const g2=k(t,T.coffee+.3+j*.15,b);d.visible=g2>0;d.scale.y=Math.max(.01,g2);});
+    cam([.9,1.7,1.9,0,1.5,-1.1],[.8,1.65,1.6,0,1.45,-1.1],x,t);FV=52;CAPY=86;break;}
+  case 'and the museums':{A(forger,0,.3,0,'joy','cheer',u);[[dirA,-1.1,-.6,.4],[staff1,1.1,-.6,-.4],[staff2,0,-1.9,0]].forEach(([m,px,pz,ry])=>{const q=A(m,px,pz,ry,'joy','idle',u);clapR(m,u,q);});sparkle(t,0,2.4,.3,.8);
     cam([0,1.8,5.4,0,1.5,-.8],[0,1.8,4.9,0,1.5,-.8],x,t);CAPY=86;break;}
-  case 'they hung':{show(cS);const up=ez(k(t,a,b-.4));on(staff1,-.9,-2.4,.4,'focus',{aR:[.3,lerp(1.2,2.4,up),.2],aL:[.3,lerp(1.2,2.4,up),.2]});cS.position.set(-.35,lerp(1.4,2.3,up),-3.6);cS.rotation.set(0,0,0);cS.scale.setScalar(1.2);on(forger,.85,-.6,-.5,'joy',{y:ID});
+  case 'they hung':{PL.m2.pts[1].visible=false;show(cS);setPT(cS,PT.lady);const up=ez(k(t,a,b-.4));on(staff1,-.75,-2.6,.35,'focus',{aR:[.3,lerp(1.2,2.4,up),.2],aL:[.3,lerp(1.2,2.4,up),.2]});cS.position.set(0,lerp(1.5,2.2,up),-3.82);cS.rotation.set(0,0,0);cS.scale.setScalar(1.2);on(forger,.85,-.6,-.5,'joy',{y:ID});
     cam([.4,2.2,4.4,0,2.0,-3],[.2,2.3,3.9,0,2.1,-3],x,t);CAPY=88;break;}
-  case 'and threw him':{on(forger,-.6,-.8,.2,'joy',{aR:[.3,1.5,.4],y:ID});on(dirA,.9,-.8,-.2,'laugh',{aR:[.3,2.2,.3],y:ID});on(staff2,-1.8,-2.6,.3,'happy',{y:ID});on(staff1,1.9,-2.6,-.3,'happy',{aL:[.3,2.0,.4],y:ID});
+  case 'and threw him':{A(forger,-.6,-.8,.2,'joy','wave',u);A(dirA,.9,-.8,-.2,'laugh','laugh',u);{const q=A(staff2,-1.8,-2.6,.3,'joy','idle',u);clapR(staff2,u,q);}{const q=A(staff1,1.9,-2.6,-.3,'joy','idle',u);clapR(staff1,u,q);}
     cam([0,2.1,4.6,0,1.4,-1.6],[0,2.0,4.1,0,1.4,-1.6],x,t,.02);CAPY=86;break;}
   case 'for nearly':{BLUR=0;const f=k(t,a+.3,b-.6);LIT.forEach((s,j)=>{s.visible=j<Math.ceil(f*20);s.scale.y=1+.6*bump(t,a+.3+j*(b-a-.9)/20,a+.6+j*(b-a-.9)/20);});
     PINS.forEach((p,j)=>{const s=LIT[j];if(!s)return;const ta=a+.5+j*(b-a-1.1)/20;p.visible=t>ta;p.position.set(s.c[0],Math.max(0,1.2*(1-pop(t,ta,.3))),s.c[1]);p.scale.setScalar(1.2);});
     const h=lerp(30,22,ez(x));camera.position.set(mx(-96),h,mz(38)+h*.62);camera.lookAt(mx(-96),0,mz(38));FV=44;CAPY=86;break;}
-  case 'he even gave':{SIX.visible=true;SIX.position.set(0,0,0);const px=lerp(0,11.5,ez(x));show(cF);cF.who=forger;on(forger,px-.6,-.6,PI/2-.4,'happy',walkP(t,8,.4));cam([px,2.0,3.6,px,1.8,-2.2],undefined,0,t,.01);FV=48;CAPY=84;
+  case 'he even gave':{SIX.visible=true;SIX.position.set(0,0,0);const px=lerp(0,11.5,ez(x));show(cF);cF.who=forger;setPT(cF,PT.lady);{const q=A(forger,px,-1.8,PI/2-.4,'happy','holdWalk',u,{dist:px});holdProp(forger,cF,{q,ry:-.15});cF.held=1;}cam([px,2.0,3.6,px,1.8,-2.2],undefined,0,t,.01);FV=48;CAPY=84;
     if(t>ph('six different')){camera.position.set(5.75,2.3,lerp(8,13,ez(k(t,ph('six different'),b)))+0);camera.lookAt(5.75,2.0,-2.2);}break;}
-  case 'that was his':{on(forger,0,.5,0,t<T.mist?'happy':'wow',{aL:[.3,.2],aR:[.3,.2],hx:-.05,y:ID});cam([0,1.8,3.4,0,1.75,.5],[0,1.8,2.3,0,1.75,.5],ez(x),t,.01,hit(t,T.mist));FV=lerp(40,56,ez(x));CAPY=82;break;}
-  case 'in 2008':{pcSet(1);on(reg,.9,.2,-.6,'focus',{aR:[.3,1.2,.6+.2*Math.sin(t*20)],aL:[.3,1.2,.6+.2*Math.cos(t*20)],lean:.08,y:0});reg.g.position.y=0;cam([-.6,1.8,3.8,1.1,1.3,-.5],[-.4,1.8,3.3,1.1,1.3,-.5],x,t);CAPY=84;break;}
-  case 'and found copies':{pcSet(Math.min(6,1+Math.floor(6*k(t,a+.1,a+1.2))));BIGSCR.visible=true;BIGSCR.position.set(1.4,1.45,1.6);BIGSCR.rotation.y=-.5;on(reg,.45,2.2,.4,t>T.found+.4?'wow':'focus',{aL:[.6,1.2,.6],aR:[.6,1.2,.6],y:ID});
+  case 'that was his':{A(forger,0,.5,0,t<T.mist?'happy':'wow',t<T.mist?'idle':'shock',t<T.mist?u:t-T.mist);cam([0,1.8,3.4,0,1.75,.5],[0,1.8,2.3,0,1.75,.5],ez(x),t,.01,hit(t,T.mist));FV=lerp(40,56,ez(x));CAPY=82;break;}
+  case 'in 2008':{pcSet(1);CHAIR.visible=true;const ry=PC.rotation.y,sx2=PC.position.x+Math.sin(ry)*.66,sz=PC.position.z+Math.cos(ry)*.66;CHAIR.position.set(sx2,0,sz);CHAIR.rotation.y=ry;
+    {const q=A(reg,sx2,sz,ry+PI,'focus','sit',u);PC.updateMatrixWorld(true);const tap=x2=>.02*Math.max(0,Math.sin(u*18+x2));reachTo(reg,'L',PC.localToWorld(new THREE.Vector3(-.1,.86+tap(0),.12)),1,q);reachTo(reg,'R',PC.localToWorld(new THREE.Vector3(.1,.86+tap(2),.12)),1,q);}
+    const dx=Math.sin(ry),dz=Math.cos(ry),lx=Math.cos(ry),lz=-Math.sin(ry),cxp=PC.position.x-dx*1.5+lx*1.1,czp=PC.position.z-dz*1.5+lz*1.1;cam([cxp,1.7,czp,sx2,1.4,sz],[cxp+lx*.2,1.7,czp+lz*.2,sx2,1.4,sz],x,t);FV=46;CAPY=86;break;}
+  case 'and found copies':{pcSet(Math.min(6,1+Math.floor(6*k(t,a+.1,a+1.2))));BIGSCR.visible=true;BIGSCR.position.set(1.4,1.45,1.6);BIGSCR.rotation.y=-.5;A(reg,.45,2.2,.4,t>T.found+.4?'wow':'focus',t>T.found+.4?'shock':'idle',t>T.found+.4?t-T.found-.4:u);
     cam([.3,1.7,4.8,.75,1.55,1.4],[.35,1.7,4.4,.75,1.55,1.4],x,t,.02,hit(t,T.found+.5));CAPY=86;break;}
-  case 'he spent years':{CORK.visible=true;CORK.position.set(-1.6,2.0,-3.85);on(reg,-.4,-2.3,-.6,'focus',{aR:[.4,1.9,.5],aL:[.14,0],y:ID});cam([-.9,2.0,1.6,-1.2,1.95,-3.8],[-1.1,2.0,1.1,-1.3,1.95,-3.8],x,t);CAPY=86;break;}
-  case 'but when they':{on(forger,0,.3,0,t<T.caught?'happy':'wow',{aL:[t>T.caught?2.4:.3,0,.2],aR:[t>T.caught?2.4:.3,0,.2],y:ID});on(reg,-.95,.6,.5,'focus',{aR:[.4,1.6,.1],y:ID});on(cop,.95,.6,-.5,'focus',{y:ID});
-    cam([0,1.7,6.4,0,1.5,.2],[0,1.7,5.9,0,1.5,.2],x,t,.02,hit(t,T.caught));CAPY=86;break;}
-  case 'nobody could':{show(cuffs);on(cop,.2,.4,-.1,'sad',{aR:[.9,.6,.8],aL:[.9,.6,.8],y:.04*Math.abs(Math.sin(t*5))});on(forger,-.75,-.4,.4,'happy',{y:ID});cam([.1,1.8,3.8,-.1,1.65,.2],[.2,1.8,3.2,0,1.65,.2],x,t);CAPY=84;break;}
-  case 'because he never':{on(forger,0,.4,0,'happy',{aL:[.7,.2,.3],aR:[.7,.2,.3],y:ID});cam([0,1.5,3.4,0,1.45,.4],[0,1.55,3.0,0,1.5,.4],x,t);CAPY=84;break;}
-  case 'no money':{on(forger,0,.4,0,'happy',{aL:[.9,.4],aR:[.9,.4],hy:.3*Math.sin(t*8),y:ID});cam([.9,1.7,3.6,0,1.6,.4],undefined,0,t);CAPY=84;break;}
-  case 'no tax':{on(forger,0,.4,0,'happy',{aL:[.9,.4],aR:[.9,.4],hy:.3*Math.sin(t*8),y:ID});cam([-.9,1.7,3.6,0,1.6,.4],undefined,0,t);CAPY=84;break;}
-  case 'nothing':{on(forger,0,.4,0,'joy',{aL:[1.1,.6,.9],aR:[1.1,.6,.9],y:.08*bump(t,a,b)});cam([0,1.85,2.6,0,1.8,.4],undefined,0,t,.01,hit(t,a+.1));FV=52;CAPY=84;break;}
-  case 'and giving away':{on(forger,0,.3,0,'joy',{aR:[2.7,0,.2],aL:[2.7,0,.2],y:ID});on(reg,-.95,-.4,.4,'sad',{y:ID});on(cop,.95,-.4,-.4,'sad',{aL:[.9,.6,.8],aR:[.9,.6,.8],y:ID});cam([0,1.8,6.4,0,1.5,-.2],[0,1.8,5.9,0,1.5,-.2],x,t,.02,hit(t,T.crime));CAPY=86;break;}
-  case 'today':{on(forger,-.9,-.9,.3,'joy',{aR:[.6,.4],y:ID});[[staff1,.5,-2.0,-.2],[staff2,1.5,-1.7,-.4],[reg,2.1,-.6,-.6]].forEach(([m,px,pz,ry],j)=>on(m,px,pz,ry+PI*.72,'happy',{y:ID}));sparkle(t,0,2.2,-3.6,1.0);
+  case 'he spent years':{CORK.visible=true;CORK.position.set(-1.6,2.0,-3.85);A(reg,-.4,-2.3,-.6,'focus','point',u);cam([-.9,2.0,1.6,-1.2,1.95,-3.8],[-1.1,2.0,1.1,-1.3,1.95,-3.8],x,t);CAPY=86;break;}
+  case 'but when they':{A(forger,0,.3,0,t<T.caught?'happy':'wow',t<T.caught?'idle':'shock',t<T.caught?u:t-T.caught);A(reg,-1.2,.6,.5,'focus','cross',u);walkIn(cop,u,.8,2.1,.9,1.15,.6,-1.2,-.5,'focus');
+    cam([0,1.7,7.6,0,1.45,.2],[0,1.7,7.1,0,1.45,.2],x,t,.02,hit(t,T.caught));CAPY=86;break;}
+  case 'nobody could':{show(cuffs);A(cop,.2,.4,-.1,'sad','shrug',u);A(forger,-.75,-.4,.4,'happy','idle',u);lookSafe(forger,.2,.4,.5);cam([.1,1.8,3.8,-.1,1.65,.2],[.2,1.8,3.2,0,1.65,.2],x,t);CAPY=84;break;}
+  case 'because he never':{A(forger,0,.4,0,'','talk',u);talkFace(forger,t);cam([0,1.5,3.4,0,1.45,.4],[0,1.55,3.0,0,1.5,.4],x,t);CAPY=84;break;}
+  case 'no money':{A(forger,0,.4,0,'happy','shrug',u);cam([.9,1.7,3.6,0,1.6,.4],undefined,0,t);CAPY=84;break;}
+  case 'no tax':{A(forger,0,.4,0,'happy','shrug',u);cam([-.9,1.7,3.6,0,1.6,.4],undefined,0,t);CAPY=84;break;}
+  case 'nothing':{A(forger,0,.4,0,'joy','cheer',u);cam([0,1.85,2.6,0,1.8,.4],undefined,0,t,.01,hit(t,a+.1));FV=52;CAPY=84;break;}
+  case 'and giving away':{A(forger,0,.3,0,'joy','cheer',u);A(reg,-.95,-.4,.4,'sad','cross',u);{const q=A(cop,.95,-.4,-.4,'sad','facepalm',u);facepalmAt(cop,u,q);}cam([0,1.8,6.4,0,1.5,-.2],[0,1.8,5.9,0,1.5,-.2],x,t,.02,hit(t,T.crime));CAPY=86;break;}
+  case 'today':{A(forger,-.9,-.9,.3,'joy','idle',u);[[staff1,.5,-2.0,-.2],[staff2,1.5,-1.7,-.4],[reg,2.1,-.6,-.6]].forEach(([m,px,pz,ry])=>A(m,px,pz,ry+PI*.72,'happy','idle',u));sparkle(t,0,2.2,-3.6,1.0);
     const e2=k(t,b-1.0,b-.1);cam([0,2.2,5.6,0,2.0,-2],[0,2.2,3.0,0,2.2,-3.9],ez(e2),t,.02);CAPY=86;break;}
   }
-  CARRY.forEach(p=>{if(p.visible&&p!==cS)holdAt(p);});bills.visible=false;
+  CARRY.forEach(p=>{if(p.visible&&p!==cS&&!p.held)holdAt(p);});cF.who=key==='for free'?dirA:forger;for(const k2 of['m1','m2','m3','m4'])PL[k2].pts.forEach(p=>p.visible=!(key==='they hung'&&k2==='m2'&&p===PL.m2.pts[1]));bills.visible=false;
   if(PLACE==='six'){scene.fog=null;}
   camera.fov=FV;camera.updateProjectionMatrix();if(SETS[PLACE])SET.update(t);if(PLACE==='map'||!SETS[PLACE])scene.fog=null;
   const fr=x2=>x2-Math.floor(x2);dust.visible=PLACE!=='map';dust.children.forEach((d,j)=>{d.position.set(camera.position.x-2.6+5.2*fr(d.u[0]+t*.012*(j%2?1:-1)),.2+4.6*fr(d.u[1]+t*.02),camera.position.z-6+4*d.u[2]);});
@@ -512,7 +642,7 @@ function draw(){const bgS=scene.background;camera.layers.set(0);
   // glow: bright parts of the frame bleed soft light (sun, sky, highlights, glowing windows), done at quarter size so it costs almost nothing
   if(GLOW>0&&gl2){gl2.globalCompositeOperation='copy';gl2.filter='brightness(.75) contrast(2.2) saturate(1.4)';gl2.drawImage(document.getElementById('bg'),0,0,GW,GH);gl2.globalCompositeOperation='source-over';gl2.drawImage(renderer.domElement,0,0,GW,GH);
     gl2.globalCompositeOperation='copy';gl2.filter='blur(5px)';gl2.drawImage(glc,0,0);gl2.filter='none';gl2.globalCompositeOperation='source-over';glc.style.opacity=GLOW;}}
-both(fpeople.map(p=>p.g),EASEL,MUG,CAR,BUB,SIX,CORK,BIGSCR,PC,rainM,mtn,CARRY);
+both(fpeople.map(p=>p.g),EASEL,MUG,CAR,BUB,SIX,CORK,BIGSCR,PC,rainM,mtn,CARRY,CHAIR,STREAM,typeof BALL2!=='undefined'?BALL2:[]);
 only(dust,sparks);
 window.renderAt=t=>{update(t);draw();};
 window.CUES=[...L.map(o=>[+o.a.toFixed(2),'pop']),...Object.values(S).map(v=>[+v.toFixed(2),'whoosh']),...XC.map(([v,n])=>[+v.toFixed(2),n])];
