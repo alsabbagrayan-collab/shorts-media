@@ -3,12 +3,13 @@ from playwright.sync_api import sync_playwright
 mode=sys.argv[1]
 # start the local file server ourselves if it is not already running
 import socket,threading,http.server,functools
+PORT=int(os.environ.get('PORT','8123'))   # give each parallel worker its own port
 _s=socket.socket()
-if _s.connect_ex(('127.0.0.1',8123))!=0:
+if _s.connect_ex(('127.0.0.1',PORT))!=0:
     h=functools.partial(http.server.SimpleHTTPRequestHandler,directory='.');h.log_message=lambda *a:None
     class Q(http.server.SimpleHTTPRequestHandler):
         def log_message(self,*a):pass
-    threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1',8123),Q).serve_forever,daemon=True).start()
+    threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1',PORT),Q).serve_forever,daemon=True).start()
 _s.close()
 with sync_playwright() as p:
     br=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-proxy-server','--disable-dev-shm-usage'])
@@ -16,7 +17,7 @@ with sync_playwright() as p:
     pg.on('console',lambda m:print('JS:',m.text) if m.type in('error','warning') and 'GPU stall' not in m.text else None)
     pg.on('pageerror',lambda e:print('ERR:',e,getattr(e,'stack','')))
     q=[x for x in [os.environ.get('Q'),'bg=0.5&noaa=1' if os.environ.get('FAST') else None] if x]   # Q='src=template&set=farm' picks another story file / options
-    pg.goto('http://127.0.0.1:8123/index.html'+('?'+'&'.join(q) if q else ''))
+    pg.goto(f'http://127.0.0.1:{PORT}/index.html'+('?'+'&'.join(q) if q else ''))
     pg.wait_for_function('window.ready===true',timeout=60000)
     if mode=='cues':
         import json; json.dump(pg.evaluate('window.CUES||[]'),open('cues.json','w')); print('cues.json written')
