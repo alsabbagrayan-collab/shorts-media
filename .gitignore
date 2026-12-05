@@ -5,7 +5,7 @@ engine/*.m4a
 engine/voice*
 engine/cues.json
 engine/list.txt
-engine/st*/
+engine/st[0-9]*/
 engine/pv/
 engine/review/
 engine/sh*.jpg
