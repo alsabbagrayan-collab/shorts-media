@@ -2,7 +2,7 @@
 const people=[],pets=[];const dust=G(scene);
 const NAMES=['street','office','diner','museum','lab','farm','beach','night','classroom','hospital','trench','snow'];
 const SG=NAMES.map(n=>{const g=G(scene);const r=SCN[n](g);r.g=g;r.n=n;return r;});
-SG.forEach((S,i)=>{const n=NAMES[i],F=G(S.g);if(['street','farm','beach','trench'].includes(n))for(const sx of[-1,1]){LIB.poppies(F,sx*.5,1.55,.35,.25,7,1.3);LIB.tufts(F,sx*.5,1.6,.4,.3,5,1.2);}});
+SG.forEach((S,i)=>{const n=NAMES[i],F=G(S.g);if(['street','farm','beach','trench'].includes(n))for(const sx of[-1,1]){LIB.poppies(F,sx*.62,1.5,.3,.25,6,.95);LIB.tufts(F,sx*.6,1.55,.4,.3,6,1.1);}});
 const C={};for(const k2 of['kid','police','scientist','worker','chef','forger','captain','woman','doctor','farmer','hoodie','soldier','nurse','pilot','grandma','businesswoman'])if(OUTFIT[k2])C[k2]=pup(OUTFIT[k2]);
 const ALL=Object.values(C);
 ALL.forEach(P=>{P.pl.castShadow=true;P.pl.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:P.tex,alphaTest:.35,side:THREE.DoubleSide});});
@@ -33,9 +33,9 @@ function update(t){
   const c0=S.cam||[0,.8,2.4,0,1.15,.2],sw=i%2?1:-1;camera.fov=S.fov||50;CAPY=74;
   SK.move([c0[0]+.12*sw,c0[1]-.04,c0[2]+.45,c0[3],c0[4],c0[5]],[c0[0]-.06*sw,c0[1],c0[2]+.2,c0[3],c0[4],c0[5]],u/D,t);SK.focus(1.8);
   const [a,b,ba,bb,walkR]=CAST[i];for(const k2 of[a,b])C[k2].pl.material.color.set(S.tint||0xffffff);
-  if(!['office','diner','museum','lab','classroom','hospital'].includes(NAMES[i])){pext(EX[i%3],u,-2.2,-1.6,2.2,-1.9,{sp:.9});pext(EX[(i+1)%3],u+1,2.4,-2.4,-2.4,-2.2,{sp:.8});}
+  if(!['office','diner','museum','lab','classroom','hospital'].includes(NAMES[i])){pext(EX[i%3],u,-2.6,-3.2,2.6,-3.4,{sp:.9,s:.9});pext(EX[(i+1)%3],u+1,2.8,-3.9,-2.8,-3.7,{sp:.8,s:.9});}
   pput(C[a],-.17,.35);prun(C[a],u,ba,{talk:u<1.2});
-  const bx=walkR?lerp(1.3,.42,ez(cl(u/1.3))):.42;pput(C[b],bx,-.55,{s:b==='kid'?.82:1});prun(C[b],u,bb,{ph:2,talk:u>1.8});
+  const bx=walkR?lerp(1.3,.36,ez(cl(u/1.3))):.36;pput(C[b],bx,-.6,{s:b==='kid'?.82:1});prun(C[b],u,bb,{ph:2,talk:u>1.8});
   camera.updateProjectionMatrix();SK.whip(t,NAMES.map((_,k)=>k*D).slice(1),.16);
   SK.cap(t,WORDS);labels(t);
 }
