@@ -199,4 +199,82 @@ SCN.lab=P=>{room(P,{w:6,h:2.7,back:-3.9,floor:LIB.T.tile,floorCol:0xaec2cc,fs:.9
   for(let i=0;i<5;i++)LIB.cable(P,[R(-2.5,2.5),R(-3.4,-1.6)],[R(-2.5,2.5),R(-1.6,-.4)]);
   SCN.fg(P,'indoor',{n:.6});
   return{cam:HERO,fov:50};};
+
+// ---------------- NIGHT: wet city street, neon, lit windows, glowing lamps, puddles, stars and moon (use env 'dusk')
+SCN.night=P=>{const K=KIT.set({ground:'cobble',far:'',scatter:{grass:0,flowers:0,rocks:0,bushes:0}});P.add(K);K.position.y=-.16;K.traverse(o=>{if(o.isSprite)o.visible=false;});
+  LIB.skyDome(P,{});
+  add(P,new THREE.BoxGeometry(40,.3,6),LIB.mat(0x8a8fa0,rep(LIB.T.slab,20,3)),[0,-.15,1.4]).castShadow=false;LIB.box(P,40,.16,.24,0x9a9fb0,[0,-.08,-1.66],LIB.T.grime,.012).castShadow=false;
+  plane(P,40,6,LIB.mat(0x5a6070,rep(LIB.T.asph,8,1.2)),[0,-.14,-4.75]);for(let i=-10;i<10;i++)plane(P,1.1,.12,LIB.mat(0xd9b54a),[i*2.2+.5,-.135,-4.75]);LIB.box(P,40,.16,.24,0x9a9fb0,[0,-.08,-7.86],LIB.T.grime,.012).castShadow=false;
+  add(P,new THREE.BoxGeometry(40,.3,3),LIB.mat(0x8a8fa0,rep(LIB.T.slab,20,1.5)),[0,-.15,-9.5]).castShadow=false;
+  const F=[[-8.3,{w:4,fl:3,col:0x5a4658,brick:1,shop:{sign:'NOODLES',a:'#d8322a',b:'#2a2c33',signBg:'#1c1d24',ink:'#ff6b8b'},lit:.7}],[-4.2,{w:4.2,fl:3,col:0x3a4a6a,shop:{sign:'ARCADE',a:'#7a3fa0',b:'#2a2c33',signBg:'#1c1d24',ink:'#4fd8ff'},lit:.6,fireEscape:0}],
+    [0,{w:3.8,fl:4,col:0x5a3a4a,shop:{sign:'DINER',a:'#2aa1a8',b:'#fff6e6',signBg:'#1c1d24',ink:'#ffd24a'},lit:.7,ac:1}],[4,{w:4.2,fl:3,col:0x34405a,brick:1,shop:{sign:'BAR',a:'#d8322a',b:'#fff6e6',signBg:'#1c1d24',ink:'#ff4fd8'},lit:.6}],[8.2,{w:4.2,fl:3,col:0x4a3a6a,shop:{sign:'HOTEL',a:'#f2c230',b:'#2a2c33',signBg:'#1c1d24',ink:'#ffd24a'},lit:.8}]];
+  for(const[x,o]of F)LIB.facade(P,x,-10.95,o);for(const[x,z,fl,c]of[[-6,-17,6,0x4a5070],[-1.5,-19,8,0x3a4060],[3.5,-17.5,6,0x504a6a],[8,-19,7,0x3a4a6a],[-10.5,-18,5,0x4a4a6a]])LIB.facade(P,x,z,{w:4.4,fl,col:c,shop:false,lit:.55,roof:rnd()<.5});
+  LIB.neon(P,-.2,3.3,-10.5,{text:'OPEN 24/7',col:'#ff4fd8',w:1.8,h:.55});LIB.neon(P,-4.6,3.0,-10.5,{text:'GAMES',col:'#4fd8ff',w:1.4,h:.5});LIB.neon(P,4.2,2.9,-10.5,{text:'BAR',col:'#ff6b3a',w:1.0,h:.5});LIB.neon(P,-8.2,3.2,-10.5,{text:'RAMEN',col:'#7ee081',w:1.4,h:.5});LIB.neon(P,8.3,4.2,-10.5,{text:'HOTEL',col:'#ffd24a',w:1.6,h:.5});
+  LIB.neon(P,-1.9,2.5,-1.6,{text:'PIZZA',col:'#ff6b3a',w:1.0,h:.38,ry:.25});LIB.neon(P,2.3,2.4,-1.8,{text:'★ CAFE ★',col:'#4fd8ff',w:1.2,h:.38,ry:-.25});
+  for(const x of[-6.2,-2.1,2.1,6.2]){LIB.lampPost(P,x,-8.4,{arm:false});LIB.lampLight(P,x,3.8,-8.4,{i:4,d:6});}LIB.trafficLight(P,1.6,-8.2,{on:0});
+  LIB.lampPost(P,-1.35,-1.3,{});LIB.lampLight(P,-1.35,3.75,-1.3,{i:9,d:9,gs:2.2});LIB.lampPost(P,1.6,-1.4,{});LIB.lampLight(P,1.6,3.75,-1.4,{i:7,d:8,gs:2.2});
+  LIB.car(P,-2.6,-3.0,{y:-.14,col:0xd8322a});LIB.car(P,3.6,-6.1,{y:-.14,col:0x2f6fbf,ry:PI});LIB.car(P,-7.5,-6.2,{y:-.14,col:0xf2c230,ry:PI});for(const[x,z]of[[-1.6,-2.6],[-1.6,-3.4]])LIB.lampLight(P,x,.55,z,{col:0xfff4c0,i:1.5,d:3,gs:.6});
+  LIB.bench(P,.2,-1.2,{w:1.4});LIB.trashCan(P,-1.1,-1.25,{});LIB.trashBag(P,-1.55,-.6,{});LIB.hydrant(P,1.25,-1.0,{});LIB.newsStand(P,-2.3,-1.0,{ry:.3});LIB.bicycle(P,2.3,-1.4,{ry:.5});
+  LIB.stringLights(P,[-1.35,3.1,-1.3],[1.6,3.1,-1.4],{sag:.5,cols:[0xffd27a,0xff8a7a,0x9ef0ff]});LIB.stringLights(P,[-6.2,4,-8.4],[6.2,4,-8.4],{sag:.8});
+  for(const[x,z,w,d]of[[-.9,-.95,1.0,.5],[1.4,-.6,.9,.45],[-2.0,.3,1.3,.6],[2.1,.6,1.2,.6],[.2,1.3,1.4,.5],[-.3,-3.2,2.2,1],[2.2,-4.5,1.8,.8],[-3,-5.8,2,.8]])LIB.puddle(P,x,z,{w,d,y:z<-1.6?-.13:0});
+  SCN.fg(P,'street',{n:.7});
+  const amb=new THREE.HemisphereLight(0x4a5ab8,0x1a1830,.35);P.add(amb);const key=new THREE.PointLight(0xffb36a,5,6,1.5);key.position.set(.3,2.4,1.6);P.add(key);
+  // night grade: dim the template's day rim/fill lights while this set is shown (scenetest restores them)
+  return{cam:HERO,fov:50,env:'dusk',tint:0xffd0a0,night:1,update:t=>{K.update(t);hemi.intensity=.18;sun.intensity=.15;rim.intensity=.5;rim.color.set(0x8fa8ff);fill.intensity=.15;}};};
+// ---------------- CLASSROOM
+SCN.classroom=P=>{room(P,{w:6.4,h:2.9,back:-3.9,floor:LIB.T.floor,floorCol:0xd9a870,fs:2,wallCol:0xf6e7b8,holes:[{x:-2.3,w:1.0,y0:1.0,y1:2.4},{x:2.35,w:1.0,y0:1.0,y1:2.4}],view:'trees'});
+  LIB.wainscot(P,-3.2,3.2,-3.88,{h:.85,col:0x4f8a6a});for(const x of[-2.3,2.35])LIB.window(P,x,1.7,-3.9,{w:1.0,h:1.4,frame:0xf3efe4,curtain:0xf2c230,streak:false});
+  LIB.chalkboard(P,0,1.65,-3.86,{w:2.5,h:1.1});for(let i=0;i<10;i++){const c=LIB.decal(P,.22,.26,LIB.text(64,80,PK(['#ff8a7a','#ffd36b','#9ef0a0','#9ecbff','#d6a8ff']),[[String.fromCharCode(65+i),48,60,'#2a2c33']]),[-1.1+i*.245,2.5,-3.85]);c.rotation.z=R(-.05,.05);}
+  LIB.wallClock(P,-1.6,2.55,-3.86,{r:.17});LIB.poster(P,1.55,2.55,-3.86,{w:.3});LIB.poster(P,-2.9,2.6,-3.86,{w:.26});LIB.poster(P,2.95,2.6,-3.86,{w:.26});
+  LIB.cubbies(P,-2.3,-3.6,{w:1.4});LIB.cubbies(P,2.3,-3.6,{w:1.4,top:false});LIB.globe(P,2.6,-3.6,{y:.9});LIB.bookshelf(P,1.75,-3.7,{w:.6,h:1.2,n:3});
+  // teacher desk + student desks (rows behind the actors)
+  LIB.desk(P,-1.3,-2.7,{w:1.3,lamp:false,col:0x9a6a3c});LIB.globe(P,-1.8,-2.75,{y:.76});LIB.sph(P,.05,0xd8322a,[-.75,.81,-2.55],null,.008);LIB.officeChair(P,-1.3,-3.3,{ry:0,col:0x2a2c33});
+  for(const[x,z]of[[-1.55,-1.55],[-.35,-1.6],[.85,-1.55],[2.05,-1.6],[.25,-2.65],[1.45,-2.7],[2.65,-2.6]])LIB.schoolDesk(P,x,z,{ry:PI});
+  LIB.backpack(P,-1.3,-.95,{ry:.4});LIB.backpack(P,1.4,-1.0,{ry:-.6,lean:-.2});LIB.binSmall(P,2.7,-1.3,{col:0x2f6fbf});LIB.plantTall(P,-2.8,-1.2,{});
+  LIB.bunting(P,[-3.1,2.75,-1.5],[3.1,2.75,-1.5],{sag:.3});for(const x of[-1.5,1.5])LIB.ceilingLight(P,x,2.9,-1.8,{w:1.0});LIB.hangingSign(P,.8,2.9,-2.2,{text:'CLASS 4B',w:.8,col:0xd8322a,bg:'#d8322a',ink:'#fff',l:.3});
+  for(let i=0;i<5;i++){const a=LIB.decal(P,.22,.28,null,[-2.9+i*.1,1.5+(i%2)*.32,-3.85]);a.position.set(-3.1+.05,1.1+i*.3,-1.8+i*.35);a.rotation.y=PI/2;a.material=LIB.mat(PK([0xfff17a,0xff9ec4,0x9ef0ff,0xffffff]),LIB.T.board);}
+  SCN.fg(P,'indoor');
+  return{cam:HERO,fov:50};};
+// ---------------- HOSPITAL ward
+SCN.hospital=P=>{room(P,{w:6.4,h:2.85,back:-3.9,floor:LIB.T.tile,floorCol:0xb8d8d0,fs:.8,wallCol:0xe6f2ee,holes:[{x:0,w:1.3,y0:1.1,y1:2.3}],view:'city'});
+  LIB.window(P,0,1.7,-3.9,{w:1.3,h:1.2,frame:0xf3efe4,curtain:0x9ed8d0,streak:false});LIB.wainscot(P,-3.2,3.2,-3.88,{h:.9,col:0x6fb8b0});LIB.box(P,6.4,.06,.08,0xd9dde3,[0,.95,-3.84],LIB.T.metal,.006);
+  LIB.bed(P,-1.9,-2.7,{});LIB.bed(P,1.9,-2.7,{blanket:0xf2c230,head:0x2f6fbf});LIB.curtain(P,-.7,-2.7,{w:.1});{const c1=LIB.curtain(P,-.75,-2.6,{w:1.8,top:2.6});c1.rotation.y=PI/2;const c2=LIB.curtain(P,.8,-2.7,{w:1.8,top:2.6,col:0xf2d8a8});c2.rotation.y=PI/2;}
+  LIB.vitalMonitor(P,-2.75,-3.4,{});LIB.ivStand(P,-1.1,-3.3,{});LIB.vitalMonitor(P,2.75,-3.4,{});LIB.ivStand(P,1.1,-3.3,{});LIB.medCart(P,.0,-2.9,{});LIB.wheelchair(P,-1.55,-1.2,{ry:.6});LIB.binSmall(P,1.3,-1.2,{col:0xf2c230});
+  {const sk=G(P,[2.75,0,-1.4]);sk.rotation.y=-PI/2;LIB.box(sk,.6,.85,.45,0xe6e8eb,[0,.425,0],LIB.T.metal);LIB.box(sk,.5,.08,.36,0xd9dde3,[0,.88,0],LIB.T.metal);LIB.rod(sk,[0,.9,-.15],[0,1.1,-.1],.015,0xd9dde3);LIB.box(sk,.14,.24,.08,0xffffff,[.2,1.3,-.2]);LIB.decal(sk,.12,.1,LIB.T.label,[.2,1.3,-.159]);}
+  LIB.wallClock(P,-1.35,2.4,-3.86,{r:.17});for(const[x,t,c]of[[1.4,'WARD 3','#2f6fbf'],[-2.3,'QUIET','#2aa1a8']]){LIB.box(P,.7,.26,.03,0xffffff,[x,2.3,-3.86]);LIB.decal(P,.66,.22,LIB.text(256,96,c,[[t,52,62,'#fff']]),[x,2.3,-3.84]);}
+  LIB.poster(P,2.6,1.75,-3.86,{w:.36,map:LIB.text(192,256,'#f6f1e4',[['WASH',60,52,'#2f6fbf'],['YOUR',120,52,'#2f6fbf'],['HANDS',180,52,'#d8322a']])});
+  {const ex=G(P,[-.2,2.6,-1.6]);LIB.rod(ex,[0,.25,0],[0,.12,0],.006,0x333,0);LIB.box(ex,.5,.2,.06,0x1c1d24,[0,0,0]);LIB.decal(ex,.46,.16,LIB.text(256,80,'#1f9a4a',[['EXIT ➜',44,54,'#ffffff']]),[0,0,.032],0,0);}
+  for(const x of[-1.6,1.6])LIB.ceilingLight(P,x,2.85,-1.6,{w:1.0});for(const x of[-1.9,1.9])LIB.ceilingLight(P,x,2.85,-2.9,{w:.8});
+  SCN.fg(P,'indoor',{n:.4});
+  return{cam:HERO,fov:50};};
+// ---------------- TRENCH: muddy trench floor with duckboards, sandbag parapet, revetments, wire and craters beyond
+SCN.trench=P=>{const K=KIT.set({ground:'dirt',hills:'rock',far:'',scatter:{grass:0,flowers:0,rocks:0,bushes:0}});P.add(K);
+  const mud=LIB.paintOver(ctex(256,256,(x,w,h)=>{x.fillStyle='#6b4a32';x.fillRect(0,0,w,h);speck(x,w,h,40,['#5a3a26','#7a5a3a','#4a3020'],20,60,.3,.6);speck(x,w,h,300,['#3a2618','#8a6a48'],1,4,.3,.6);},[6,6]),1.2);
+  plane(P,60,40,LIB.mat(0x8a6e5e,mud),[0,.006,-8]);mud.repeat.set(18,12);
+  // trench walls: back wall (behind actors) with revetment + sandbag parapet, side banks
+  LIB.revetment(P,0,-1.55,{l:6,h:1.35});LIB.bank(P,0,-1.3,9,1.4);LIB.bagWall(P,-1.3,-1.75,3,3,.03).position.y=1.32;LIB.bagWall(P,1.4,-1.8,3,3,-.04).position.y=1.32;
+  for(const x of[-2.6,-.2,2.2]){LIB.box(P,.14,2.1,.14,0x5a3a22,[x,1.05,-1.35],LIB.T.grain,.012);}LIB.box(P,3.0,.16,.18,0x5a3a22,[-1.4,2.12,-1.35],LIB.T.grain,.012);
+  LIB.duckboard(P,0,.2,{l:6,y:-.085});LIB.duckboard(P,0,-.8,{l:6,y:-.085});LIB.ladder(P,1.7,-1.25,{h:2.1,tilt:.22});
+  LIB.helmet(P,-1.6,-1.5,{y:1.38});LIB.helmet(P,-1.9,-.9,{});LIB.lantern(P,-.9,-1.42,{y:1.38});LIB.crate(P,-1.6,-1.0,{label:'AMMO',col:0x7a6a3a});LIB.crate(P,-1.6,-1.0,{y:.42,s:.8,ry:.3});
+  LIB.sandbag(P,1.4,.1,-1.0,.2);LIB.sandbag(P,1.8,.1,-.9,-.3);LIB.sandbag(P,1.6,.27,-.95,0);LIB.bucket(P,2.0,-.5,{col:0x6a6f76,spade:false});
+  {const dg=G(P,[2.6,0,-1.5]);for(const s of[-1,1])LIB.box(dg,.16,1.8,.16,0x5a3a22,[s*.5,.9,0],LIB.T.grain,.012);LIB.box(dg,1.3,.2,.2,0x5a3a22,[0,1.85,0],LIB.T.grain,.012);LIB.box(dg,.86,1.7,.05,0x1a1410,[0,.85,-.15],null,0);LIB.bagWall(dg,0,-.1,1.3,1,0).position.y=1.95;}
+  // beyond the parapet: wire, craters, dead trees, poppies, smoke
+  LIB.wire(P,-5,-3.2,5,-3.4,9);LIB.wire(P,-5,-5.5,5,-5.2,9);for(const[x,z,r]of[[-2.2,-4.4,1.3],[2.4,-4.8,1.6],[0,-7,2],[-4.5,-7.5,1.5],[4.8,-8,1.8]])LIB.crater(P,x,z,{r});
+  LIB.deadTree(P,-3.4,-6.2,1.2);LIB.deadTree(P,3.1,-9,1.5);LIB.deadTree(P,-.6,-12,1.3);LIB.deadTree(P,5.5,-5,1.0);LIB.poppies(P,0,-2.6,9,1.4,80,1.0);LIB.poppies(P,0,-6,12,4,90,1.0);LIB.tufts(P,0,-3,10,2,40,1);
+  for(const[x,y,z,s]of[[-3,1.5,-9,2.5],[2.5,2.5,-12,3.5],[6,1.8,-10,3]]){const sm=glow(P,0xb8a890,s,[x,y,z],false);sm.material.blending=THREE.NormalBlending;sm.material.opacity=.5;}
+  LIB.flag(P,4,-3.4,LIB.stripeFlag,.7);
+  SCN.fg(P,'street',{n:.4});LIB.poppies(P,0,1.2,5,2,24,.45);LIB.rubble(P,0,.2,50,2.6,.5,[0x6b4a2a,0x8a6a48,0x4a3a2a]);
+  return{cam:HERO,fov:50,update:t=>{K.update(t);LIB.wave(t);}};};
+// ---------------- SNOW: mountain village with pines, cabins, drifts, snowman, sled and falling snow
+SCN.snow=P=>{const K=KIT.set({ground:'snow',hills:'snow',far:'',scatter:{grass:0,flowers:0,rocks:0,bushes:0}});P.add(K);
+  LIB.cabin(P,-2.6,-4.6,{ry:.35});LIB.cabin(P,2.9,-5.2,{ry:-.4,col:0x9a4a32,w:2.6});LIB.cabin(P,.4,-9.5,{w:3.4,col:0x7a4a2a});LIB.cabin(P,-5.5,-9,{w:2.6});LIB.cabin(P,5.6,-10.5,{w:2.8,col:0x8a3a2a});
+  for(const[x,z,s]of[[-1.2,-2.6,1.0],[1.4,-2.9,.9],[-4.2,-3.0,1.3],[4.3,-3.2,1.2],[-.8,-6.4,1.3],[2.1,-7.4,1.5],[-3.6,-7.2,1.4],[-7,-6,1.6],[7,-7,1.6],[-2,-13,2],[3,-14,2.2],[-6,-14,2],[8,-15,2.4],[0,-17,2.4],[-9,-16,2.3]])LIB.pine(P,x,z,{ts:s});
+  LIB.snowman(P,1.5,-1.4,{ry:-.3});LIB.sled(P,-1.35,-1.2,{ry:.6});LIB.sled(P,2.1,-.8,{ry:-.4,col:0x2f6fbf});for(const[x,z,s]of[[-2.0,-1.6,1.2],[2.6,-2.0,1.0],[-.3,-2.3,.8],[-3,-1,1],[3.2,-.6,.9],[0,-4.4,1.2]])LIB.drift(P,x,z,{ds:s});
+  LIB.fence(P,[-3.5,-3.6],[-1.4,-3.3],{base:false});LIB.fence(P,[1.0,-3.6],[3.5,-3.8],{base:false});for(let i=0;i<10;i++)LIB.sph(P,R(.12,.22),0xf4f8ff,[R(-3.5,3.5),.06,-3.55+R(-.1,.1)],LIB.T.plaster,.01,[1.5,.5,1]);
+  LIB.lampPost(P,-2.2,-3.0,{arm:false,col:0x2a2c33});LIB.lampPost(P,2.3,-4.0,{arm:false,col:0x2a2c33});LIB.stringLights(P,[-2.2,3.3,-3.0],[2.3,3.3,-4.0],{sag:.5,cols:[0xffd27a,0xff8a7a,0x9ef0a0]});LIB.stringLights(P,[-2.6,2.9,-3.6],[-2.2,3.3,-3.0],{sag:.4,cols:[0xffd27a,0xd8322a]});
+  for(let i=0;i<5;i++){const w=LIB.box(P,.3,.08,.2,0x8a5a2b,[-1.9+i*.06,.04+i*.08,-1.95],LIB.T.grain,.006);}
+  for(let i=0;i<40;i++){const fp=add(P,new THREE.CircleGeometry(.05,8),new THREE.MeshBasicMaterial({color:0xc8d4e4,transparent:true,opacity:.35,depthWrite:false}),[R(-3,3),.012,R(-3,2)]);fp.rotation.x=-PI/2;fp.scale.set(.7,1.3,1);}
+  {const g=G(P);for(let i=0;i<90;i++){const x=R(-2.6,2.6),z=R(-1.8,2.2);if(x>-.75&&x<.95&&z>-.8&&z<.7)continue;LIB.sph(g,R(.05,.12),0xf4f8ff,[x,.0,z],LIB.T.plaster,0,[1.6,.35,1]);}for(let i=0;i<30;i++){const x=R(-2.6,2.6),z=R(-1.8,2.2);LIB.sph(g,R(.015,.03),PK([0x6b4a2a,0x2f6a4a,0x8a8f96]),[x,.02,z],null,.004,[1,.5,1]);}}
+  const fall=LIB.snowfall(P,1100,[8,5,6],[0,0,-2.6]);
+  return{cam:HERO,fov:50,update:t=>{K.update(t);fall.update(t);}};};
 }
