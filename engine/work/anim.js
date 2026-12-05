@@ -9,10 +9,10 @@ const REST={aL:[.12,.02,.12,0],aR:[.12,.02,.12,0],lL:[0,0],lR:[0,0],lean:0,tw:0,
 function life(t,ph=0){const b=Math.sin(t*2.1+ph);return{y:.004*b,lean:.012*Math.sin(t*.9+ph),hz:.03*Math.sin(t*.7+ph*2),hy:.06*Math.sin(t*.45+ph)};}
 function add2(p,q){const o={...p};for(const k2 in q){if(Array.isArray(q[k2]))o[k2]=(o[k2]||[0,0,0,0]).map((v,i)=>v+(q[k2][i]||0));else o[k2]=(o[k2]||0)+q[k2];}return o;}
 AX.idle=(t)=>REST;
-AX.walk=(t,o={})=>{const sp=o.sp||1,w=t*7.2*sp,s=Math.sin(w),c=Math.cos(w);return{lL:[.55*s,.75*Math.max(0,-s)+.1],lR:[-.55*s,.75*Math.max(0,s)+.1],aL:[.12,-.42*s,.35+.2*Math.max(0,s)],aR:[.12,.42*s,.35+.2*Math.max(0,-s)],y:.045*Math.abs(c)-.02,lean:.07,tw:.08*s,hx:-.03,hz:.03*s};};
+AX.walk=(t,o={})=>{const sp=o.sp||1,w=o.dist!=null?o.dist*7.6:t*7.2*sp,s=Math.sin(w),c=Math.cos(w);return{lL:[.55*s,.75*Math.max(0,-s)+.1],lR:[-.55*s,.75*Math.max(0,s)+.1],aL:[.12,-.42*s,.35+.2*Math.max(0,s)],aR:[.12,.42*s,.35+.2*Math.max(0,-s)],y:.045*Math.abs(c)-.02,lean:.07,tw:.08*s,hx:-.03,hz:.03*s};};
 AX.run=(t)=>{const w=t*11,s=Math.sin(w),c=Math.cos(w);return{lL:[.9*s,1.3*Math.max(0,-s)+.3],lR:[-.9*s,1.3*Math.max(0,s)+.3],aL:[.2,-.8*s,1.4],aR:[.2,.8*s,1.4],y:.09*Math.abs(c)-.03,lean:.2,tw:.12*s};};
 // two hands together in front of the chest (holding a painting, a box, a mug)
-AX.hold=(t)=>({aL:[-.05,.75,1.05,-.25],aR:[-.05,.75,1.05,-.25],lean:.02});
+AX.hold=(t)=>({aL:[.42,.85,.85,-.45],aR:[.42,.85,.85,-.45],lean:.02});
 AX.holdWalk=(t,o)=>{const w=AX.walk(t,o);return{...w,aL:AX.hold(t).aL,aR:AX.hold(t).aR};};
 // give: hold, then push both arms out with a small lean (offer)
 AX.give=(t)=>{const g=BK(t/.55);return mix(AX.hold(t),{aL:[-.12,1.35,.2,.1],aR:[-.12,1.35,.2,.1],lean:.12,hx:.08},g);};
@@ -46,13 +46,14 @@ function blink(m,t){const ph=m.seedPh||0,per=3.1+(ph%1.3),x=(t+ph)%per,cl2=x<.12
 const _hl=new THREE.Vector3(),_hr=new THREE.Vector3();
 function hands(m){m.g.updateMatrixWorld(true);m.B.hL.getWorldPosition(_hl);m.B.hR.getWorldPosition(_hr);return[_hl,_hr];}
 function grip(m,prop,o={}){const[l,r]=hands(m);prop.visible=true;if(o.one==='R'){prop.position.copy(r);prop.position.y-=o.drop??.25;}else if(o.one==='L'){prop.position.copy(l);prop.position.y-=o.drop??.25;}
-  else{prop.position.set((l.x+r.x)/2,(l.y+r.y)/2+(o.up??.12),(l.z+r.z)/2);}const ry=m.g.rotation.y;prop.rotation.set(o.tilt||0,ry+(o.ry||0),0);
-  if(o.fwd){prop.position.x+=Math.sin(ry)*o.fwd;prop.position.z+=Math.cos(ry)*o.fwd;}}
+  else{prop.position.set((l.x+r.x)/2,(l.y+r.y)/2+(o.up??.12),(l.z+r.z)/2);if(prop.baseW){const d=Math.hypot(l.x-r.x,l.z-r.z);prop.scale.set(cl((d-.02)/prop.baseW,.55,1.6),1,1);}}   // frame width matches the hands, so the hands sit on its edges
+  const ry=m.g.rotation.y;prop.rotation.set(o.tilt||0,ry+(o.ry||0),0);
+  const f=(o.fwd??0)-.05;prop.position.x+=Math.sin(ry)*f;prop.position.z+=Math.cos(ry)*f;}
 // turn the head toward a point
 function look(m,x,z,amt=1){const ry=m.g.rotation.y,a=Math.atan2(x-m.g.position.x,z-m.g.position.z)-ry;m.B.head.rotation.y=cl(Math.atan2(Math.sin(a),Math.cos(a)),-1,1)*amt;}
 
 // hand-off: a prop moves smoothly from one person's hands to another's while both hold it, then the giver lets go
 function handoff(a,b,prop,u,o={}){const s=o.start??.55,e=o.end??1.25,w=EZ((u-s)/(e-s));
   act(a,'give',u,{life:o.life});act(b,'receive',u);if(u>e){act(a,'idle',0,{life:false});pose(a,{...mix(AX.give(9),REST,EZ((u-e)/.45))});act(b,'hold',u-e,{from:'receive',fromT:9,dur:.45});}
-  const pa=new THREE.Vector3(),pb=new THREE.Vector3();grip(a,prop,{up:.05,fwd:.1});pa.copy(prop.position);grip(b,prop,{up:.05,fwd:.02});pb.copy(prop.position);prop.position.lerpVectors(pa,pb,w);
+  const pa=new THREE.Vector3(),pb=new THREE.Vector3();grip(a,prop,{up:.05});pa.copy(prop.position);const sa=prop.scale.x;grip(b,prop,{up:.05});pb.copy(prop.position);const sb=prop.scale.x;prop.position.lerpVectors(pa,pb,w);prop.scale.x=lerp(sa,sb,w);
   prop.rotation.y=lerp(a.g.rotation.y,0,.4);}   // the picture keeps facing the viewer the whole way

@@ -3,7 +3,7 @@ L.forEach(o=>o.e.remove());L.length=0;capEl.style.display='none';
 function update(t){
   people.forEach(p=>{p.g.visible=false;});fpeople.forEach(p=>{p.g.visible=false;p.g.scale.setScalar(1);});fHeld.forEach(o=>o.visible=false);fProps.forEach(o=>o.visible=false);rainM.visible=false;mtn.visible=false;SCL.visible=false;VAN.visible=false;KI2.visible=false;sparks.visible=false;bills.visible=false;
   env('day');FV=44;BLUR=.8;NOW=t;SHOT0=-9;let place='m1';
-  if(t<3){const x=lerp(-2.2,-.8,EZ(t/2.6));put(forger,x,0,.2,PI/2-.25);act(forger,t<2.6?'holdWalk':'hold',t);grip(forger,cF,{up:.05,fwd:.18});put(dirA,1.0,0,-.3,-.6);act(dirA,'idle',t);look(dirA,x,.2,.8);
+  if(t<3){const wk=cl(t/2.2),x=lerp(-2.2,-.8,wk);put(forger,x,0,.2,PI/2-.25);if(t<2.2)act(forger,'holdWalk',t,{dist:x+2.2});else act(forger,'hold',t-2.2,{from:'holdWalk',fromT:0,dur:.25});grip(forger,cF,{up:.05});put(dirA,1.0,0,-.3,-.6);act(dirA,'idle',t);look(dirA,x,.2,.8);
     cam([0,1.6,5.6,0,1.4,-.2],[0,1.6,5.2,0,1.4,-.2],t/3,t);}
   else if(t<5.5){const u=t-3;put(forger,-.6,0,.2,.6);put(dirA,.65,0,-.1,-.7);handoff(forger,dirA,cF,u+.3);expr(dirA,u>.6?'wow':'happy');expr(forger,'happy');cam([0,1.6,4.2,0,1.45,0],[0,1.6,3.9,0,1.45,0],u/2.5,t);}
   else if(t<7.5){const u=t-5.5;put(dirA,0,0,.3,0);act(dirA,u<.9?'shrug':'clap',u<.9?u:u-.9);expr(dirA,'laugh');put(staff1,-1.2,0,-.8,.4);act(staff1,'clap',u+.3);expr(staff1,'happy');put(staff2,1.2,0,-.8,-.4);act(staff2,'cheer',u);expr(staff2,'joy');

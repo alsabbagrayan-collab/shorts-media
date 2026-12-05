@@ -79,7 +79,7 @@ const reg=man({shirt:0x1e63c9,glasses:1,tie:0x112244,lanyard:0xd62828,pockets:1,
 const cop=man({shirt:0x1b2a55,long:1,hat:'police',hatC:0x1b2a55,badge:1,pockets:1,belt:0x111111,pants:0x1b2a55,shoes:0x111111});
 const staff1=man({shirt:0xf39c12,hair:0x1a1a1a,lanyard:0x1e63c9}),staff2=man({shirt:0x16a085,hat:'bun',hatC:0x5a3a1a,lanyard:0x1e63c9});
 const fpeople=[forger,priest,rich,dirA,reg,cop,staff1,staff2];
-function carry(m,tex){const p=painting(scene,tex,.62,.78,[0,0,0]);p.who=m;return p;}
+function carry(m,tex){const p=painting(scene,tex,.62,.78,[0,0,0]);p.who=m;p.baseW=.78;return p;}
 const setPT=(p,tex)=>{p.canvas.material.map=tex;p.canvas.material.needsUpdate=true;};
 function holdAt(p){const m=p.who,ry=m.g.rotation.y,s=m.g.scale.y;p.position.set(m.g.position.x+Math.sin(ry)*.45*s,.98*s,m.g.position.z+Math.cos(ry)*.42*s);p.rotation.set(0,ry,0);p.scale.setScalar(s);}
 const cF=carry(forger,PT.lady),cP=carry(priest,PT.land),cR=carry(rich,PT.vase),cS=carry(staff1,PT.lady);const CARRY=[cF,cP,cR,cS];
