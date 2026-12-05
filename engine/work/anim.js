@@ -6,7 +6,7 @@ function mix(a,b,w){const o={};for(const k2 of new Set([...Object.keys(a),...Obj
   o[k2]=Array.isArray(A)||Array.isArray(B)?[0,1,2,3].slice(0,Math.max((A||[]).length,(B||[]).length)).map(i=>lerp((A||[])[i]||0,(B||[])[i]||0,w)):lerp(A,B,w);}return o;}
 const REST={aL:[.12,.02,.12,0],aR:[.12,.02,.12,0],lL:[0,0],lR:[0,0],lean:0,tw:0,hx:0,hy:0,hz:0,y:0};
 // small life on top of any pose: breathing, weight shift, a little arm sway
-function life(t,ph=0){const b=Math.sin(t*2.1+ph);return{y:.008*b,lean:.012*Math.sin(t*.9+ph),hz:.03*Math.sin(t*.7+ph*2),hy:.06*Math.sin(t*.45+ph)};}
+function life(t,ph=0){const b=Math.sin(t*2.1+ph);return{y:.004*b,lean:.012*Math.sin(t*.9+ph),hz:.03*Math.sin(t*.7+ph*2),hy:.06*Math.sin(t*.45+ph)};}
 function add2(p,q){const o={...p};for(const k2 in q){if(Array.isArray(q[k2]))o[k2]=(o[k2]||[0,0,0,0]).map((v,i)=>v+(q[k2][i]||0));else o[k2]=(o[k2]||0)+q[k2];}return o;}
 AX.idle=(t)=>REST;
 AX.walk=(t,o={})=>{const sp=o.sp||1,w=t*7.2*sp,s=Math.sin(w),c=Math.cos(w);return{lL:[.55*s,.75*Math.max(0,-s)+.1],lR:[-.55*s,.75*Math.max(0,s)+.1],aL:[.12,-.42*s,.35+.2*Math.max(0,s)],aR:[.12,.42*s,.35+.2*Math.max(0,-s)],y:.045*Math.abs(c)-.02,lean:.07,tw:.08*s,hx:-.03,hz:.03*s};};
@@ -20,13 +20,13 @@ AX.give=(t)=>{const g=BK(t/.55);return mix(AX.hold(t),{aL:[-.12,1.35,.2,.1],aR:[
 AX.receive=(t)=>{const g=BK((t-.1)/.5);return mix(REST,{aL:[-.1,1.25,.35,.1],aR:[-.1,1.25,.35,.1],lean:-.04,hx:-.06,y:.02},g);};
 AX.point=(t,o={})=>{const g=BK(t/.4),side=o.left?'aL':'aR',other=o.left?'aR':'aL',sp=o.spread??1.25;const p={...REST,[side]:[sp,1.5-sp*.55,.05,0],[other]:[.55,-.3,1.55,-.9],lean:.04,tw:(o.left?1:-1)*.25,hy:(o.left?1:-1)*.5};return mix(REST,p,g);};
 AX.shrug=(t)=>{const g=BK(t/.35);return mix(REST,{aL:[.5,.35,1.45,-.9],aR:[.5,.35,1.45,-.9],y:.035,hz:.16,hx:-.05},g);};
-AX.clap=(t)=>{const s=.5+.5*Math.sin(t*16);return{aL:[lerp(-.1,.25,s),1.0,1.25,.3],aR:[lerp(-.1,.25,s),1.0,1.25,.3],lean:.03,y:.01*s};};
+AX.clap=(t)=>{const s=.5+.5*Math.sin(t*16);return{aL:[lerp(-.05,.28,s),1.0,1.25,-.3],aR:[lerp(-.05,.28,s),1.0,1.25,-.3],lean:.03};};
 AX.cross=(t)=>{const g=BK(t/.45);return mix(REST,{aL:[-.05,.95,1.75,-1.2],aR:[-.05,.85,1.75,-1.2],lean:-.06,hx:-.06},g);};
 AX.think=(t)=>{const g=BK(t/.45);return mix(REST,{aR:[-.2,1.25,2.3,-.5],aL:[-.05,.7,1.6,-1.1],hz:.14,hy:-.2,hx:-.1},g);};
 AX.facepalm=(t)=>{const g=BK(t/.35);return mix(REST,{aR:[-.25,1.55,2.45,-.6],lean:.08,hx:.32,hy:.15,y:-.02},g);};
-AX.cheer=(t)=>{const s=Math.abs(Math.sin(t*7));return{aL:[2.55,.2,.2+.4*s,0],aR:[2.55,.2,.2+.4*s,0],y:.18*s,lL:[.2*s,.5*s],lR:[.2*s,.5*s],hx:-.12};};
+AX.cheer=(t)=>{const g=BK(t/.35),s=Math.sin(t*6);return mix(REST,{aR:[.35,2.4+.25*s,1.0+.4*s,-.3],aL:[.3,.3,1.4,-.5],tw:-.12,hx:-.1,lean:-.03},g);};   // one fist pump, feet stay down
 AX.wave=(t)=>{const g=BK(t/.3);return mix(REST,{aR:[2.3,.25,.35,.5*Math.sin(t*12)],tw:-.08,hz:.08},g);};
-AX.laugh=(t)=>{const s=Math.sin(t*14);return{aL:[.35,.45,1.6,.5],aR:[.35,.45,1.6,.5],lean:-.12+.04*s,y:.02*Math.abs(s),hx:-.22+.05*s};};
+AX.laugh=(t)=>{const s=Math.sin(t*14);return{aL:[.35,.45,1.6,-.5],aR:[.35,.45,1.6,-.5],lean:-.12+.04*s,hx:-.22+.05*s};};
 AX.shock=(t)=>{const j=Math.exp(-t*4)*Math.sin(Math.min(t*9,PI));return{aL:[.9,.8,.6,0],aR:[.9,.8,.6,0],lean:-.12,y:.15*j,hx:-.18,lL:[-.15,.2],lR:[.2,.3]};};
 AX.sad=(t)=>({aL:[.05,0,.1,0],aR:[.05,0,.1,0],lean:.1,hx:.25,y:-.02});
 AX.sit=(t)=>({lL:[1.55,1.55],lR:[1.55,1.55],y:-.34,aL:[.1,.6,.9,.2],aR:[.1,.6,.9,.2]});
@@ -50,3 +50,9 @@ function grip(m,prop,o={}){const[l,r]=hands(m);prop.visible=true;if(o.one==='R')
   if(o.fwd){prop.position.x+=Math.sin(ry)*o.fwd;prop.position.z+=Math.cos(ry)*o.fwd;}}
 // turn the head toward a point
 function look(m,x,z,amt=1){const ry=m.g.rotation.y,a=Math.atan2(x-m.g.position.x,z-m.g.position.z)-ry;m.B.head.rotation.y=cl(Math.atan2(Math.sin(a),Math.cos(a)),-1,1)*amt;}
+
+// hand-off: a prop moves smoothly from one person's hands to another's while both hold it, then the giver lets go
+function handoff(a,b,prop,u,o={}){const s=o.start??.55,e=o.end??1.25,w=EZ((u-s)/(e-s));
+  act(a,'give',u,{life:o.life});act(b,'receive',u);if(u>e){act(a,'idle',0,{life:false});pose(a,{...mix(AX.give(9),REST,EZ((u-e)/.45))});act(b,'hold',u-e,{from:'receive',fromT:9,dur:.45});}
+  const pa=new THREE.Vector3(),pb=new THREE.Vector3();grip(a,prop,{up:.05,fwd:.1});pa.copy(prop.position);grip(b,prop,{up:.05,fwd:.02});pb.copy(prop.position);prop.position.lerpVectors(pa,pb,w);
+  prop.rotation.y=lerp(a.g.rotation.y,0,.4);}   // the picture keeps facing the viewer the whole way
