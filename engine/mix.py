@@ -36,15 +36,15 @@ dur = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 
 bed = np.zeros(int((dur + 1) * SR)); last = {}
 for t, name in sorted(cues):
     if name not in SFX or t - last.get(name, -9) < .35: continue   # never machine-gun the same sound
-    last[name] = t; s = SFX[name]() * GAIN[name]; a = int(t * SR)
+    last[name] = t; s = SFX[name]() * GAIN[name]; a = int(max(0, t - (.13 if name == 'whoosh' else 0)) * SR)   # a whoosh peaks on the cut, so it starts just before it
     if a < len(bed): bed[a:a + len(s)] += s[:len(bed) - a]
 w = wave.open('/tmp/sfx.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
 w.writeframes((np.clip(bed, -1, 1) * 32767).astype('<i2').tobytes()); w.close()
 ins = ['-i', voice, '-i', '/tmp/sfx.wav']; f = "[0:a]loudnorm=I=-16.5:TP=-1.5:LRA=11,volume=0.8dB,asplit=2[v][vk];"
 if music:
     ins += ['-stream_loop', '-1', '-i', music]
-    f += f"[2:a]atrim=0:{dur + .6},volume=0.16,afade=t=in:d=0.6,afade=t=out:st={dur - .4}:d=1[m0];[m0][vk]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[m];[v][1:a][m]amix=inputs=3:normalize=0,alimiter=limit=0.95[o]"
+    f += f"[2:a]atrim=0:{dur + .6},volume=0.16,afade=t=in:d=0.6,afade=t=out:st={dur - .4}:d=1[m0];[m0][vk]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[m];[v][1:a][m]amix=inputs=3:normalize=0,alimiter=limit=0.89:level=false[o]"
 else:
-    f += "[vk]anullsink;[v][1:a]amix=inputs=2:normalize=0,alimiter=limit=0.95[o]"
+    f += "[vk]anullsink;[v][1:a]amix=inputs=2:normalize=0,alimiter=limit=0.89:level=false[o]"
 subprocess.check_call(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', f, '-map', '[o]', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', 'sound.m4a'])
 print('sound.m4a', f'{len(cues)} cues', 'with music' if music else 'no music bed')

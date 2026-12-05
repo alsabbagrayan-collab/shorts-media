@@ -32,7 +32,8 @@ Each past video is kept whole in `stories/`, with its script and word timings. C
 - `stories/cow-eyes.js`: savanna cattle post `SV` (huts, kraal fence, acacias, termite mounds, trough, tall grass), `cow()` + `cset()`, `lion()` + `lset()`, `arrow()`, thought bubble, sparkles, dust puffs, night tint.
 - `stories/bottle-light.js`: dollhouse workshop `IN` with street behind, hillside town `EX`, bench close-up `BEN`, globe `GL`, `bottle()`, `bulb()`, light rays. (Older draw code: copy the sets, keep the current `draw()`.)
 - `stories/zebra-cows.js`: research farm pasture `SV` (red barn, silo, pen, rail fence, hay bales, round trees, pines, snow mountain; `farmOnly` hides the buildings for an imagined cutaway with the white `dream` vignette), dark study cows with paint `bands()` (`st` white, `sb` black) and tail flick/stamp, `zeb` zebra, `swarm()` flies, big diagram fly `bf` with dizzy eyes, spray cans `mkcan()` + `mist()`, trophy, milk can, hay. Keep final files under 100 MB for hosting (re-encode at crf 21 if needed).
-- The clay pot market street was never saved as code; only its reference frames exist.
+- - `stories/lottery-14.js`: lottery story, Dec 4 (first video in the flat toon look): town/market/farm presets switched per place with `useSet`, `ticket()`, `bundle()`, `pile()` (grows with `show(f)`), `coins()`, flying `bills`, jackpot `board()` with a live counting screen, red `kiosk()`, `desk()` with glowing monitor, `printer()` spitting tickets, lottery `balls()` machine, `suitcase()`, `magnifier()`, warehouse wall `WH`; hero with `glasses` + `tie`, clerk, 4 extras, 2 agents.
+The clay pot market street was never saved as code; only its reference frames exist.
 After posting, save the new story the same way: `cp main.js stories/<slug>.js` plus its script and words, and add a line here.
 
 ## Hooks and story ideas
@@ -49,6 +50,9 @@ Read `HOOKS.md` before offering stories or writing a script: the hook formula fr
 `shot.py` renders at full quality by default: smooth edges on characters, soft background, about 0.4 s a frame, so roughly 11-12 minutes for a 65 s video in two parallel halves. `FAST=1` is a rough draft mode (jagged edges); never post a video rendered with it.
 Breathing room: the camera is `FOV` 44 (frame width about 0.45 x d). Keep scenery at least 4 units behind the acting area (the savanna set does this with `BACK`), at most two main subjects in a shot, a clear gap between them, and never two subjects overlapping. If a shot feels crowded, pull the camera back or stage one subject nearer and one further instead of side by side.
 - `stories/pace-test.js`: 16 second look and pace test (savanna, cow with painted rump `eyes`, lion, paintbrush prop). Copy its shot rhythm, punch-ins and shakes.
+
+## Toon look (Dec 4 2026)
+- Characters are flat toon-shaded (`MeshToonMaterial`, one shadow tone) with thicker outlines; `?shaded=1` brings back the old shading. Shoes are real shoe shapes (rounded toe, sole, heel). New `man()` options: `glasses:1`, `tie:colour`.
 
 ## Look upgrade (Dec 2026)
 - Grounds grow real blades of grass that sway in the wind (dense on `grass`, dry tufts on `sand`/`dirt`), plus wildflowers or pebbles. `KIT.set({...,blades:'grass'|'dirt'|'sand'|'cobble'})` overrides the kind.
