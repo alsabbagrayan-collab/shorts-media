@@ -1,0 +1,1 @@
+function shotA(t){const S=place('museum',t);SK.move(S.cam,S.cam,0,t);pput(F2.forger,-.17,.35);prun(F2.forger,t,[[0,'hold',{eyes:'smug'}]]);holdPaint(F2.forger,PT2.lady);pput(F2.director,.4,-.6);prun(F2.director,t,[[0,'hips',{eyes:'wide'}]]);}
