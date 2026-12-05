@@ -8,12 +8,12 @@ function pup(o){const W=600,H=1200,c=document.createElement('canvas');c.width=W;
   const P={o,g,pl,c,x,tex,HT,W,H,pose:null,flip:1};return P;}
 // pose: {hL:[x,y],hR:[x,y] hand targets (canvas px), tilt, lean, bob, sq (squash), eyes:'open'|'smug'|'happy'|'wide'|'angry', mouth:0..1 open, smile:-1..1, look:[dx,dy], blink, walk (phase), step(amount), brows}
 const POSE={
-  hips:{hL:[196,790],hR:[404,790]},
+  hips:{hL:[200,770],hR:[400,770]},
   down:{hL:[205,880],hR:[395,880]},
   point:{hL:[196,790],hR:[560,560]},
   pointL:{hL:[40,560],hR:[404,790]},
   wave:{hL:[196,790],hR:[475,300]},
-  fist:{hL:[196,790],hR:[420,285]},
+  fist:{hL:[196,790],hR:[455,330]},
   think:{hL:[250,720],hR:[345,560]},
   shrug:{hL:[110,610],hR:[490,610]},
   present:{hL:[120,640],hR:[480,640]},
@@ -78,21 +78,34 @@ function pdraw(P,p){const {x,W,H,o}=P;x.clearRect(0,0,W,H);x.save();
     x.beginPath();for(let i=0;i<10;i++){const r=i%2?9:20,a=i*PI/5-PI/2;x.lineTo(hx+Math.cos(a)*r,hy-130+Math.sin(a)*r);}x.closePath();olf(x,'#e8c14a',4);}
   if(o.cap==='beret'){x.beginPath();x.ellipse(hx+10,hy-100,R*1.05,46,-.12,0,2*PI);olf(x,o.capC||'#b03a2e',9);x.beginPath();x.arc(hx+14,hy-150,9,0,2*PI);olf(x,o.capC||'#b03a2e',5);}
   x.restore();
-  // arms: stick lines from shoulders to hand targets (2-bone IK), mitten hands on top
-  for(const[s,key,S]of[[-1,'hL',[222,585]],[1,'hR',[378,585]]]){const T=p[key];const [exx,eyy,hx2,hy2]=ik(S,T,150,150,s>0?-1:1);
-    x.lineCap='round';x.lineJoin='round';x.lineWidth=12;x.strokeStyle=PINK;x.beginPath();x.moveTo(S[0],S[1]);x.lineTo(exx,eyy);x.lineTo(hx2,hy2);x.stroke();
-    if(o.sleeve){x.lineWidth=34;x.strokeStyle=PINK;x.beginPath();x.moveTo(S[0],S[1]);x.lineTo(S[0]+(exx-S[0])*.55,S[1]+(eyy-S[1])*.55);x.stroke();x.lineWidth=22;x.strokeStyle=o.coat;x.stroke();}
-    const ang=Math.atan2(hy2-eyy,hx2-exx);x.save();x.translate(hx2,hy2);x.rotate(ang);x.beginPath();x.ellipse(8,0,26,22,0,0,2*PI);olf(x,o.glove||'#5a3a22',7);x.beginPath();x.ellipse(-2,-s*18,10,13,s*.6,0,2*PI);olf(x,o.glove||'#5a3a22',6);x.restore();
+  // arms: soft bent sleeves (smooth curve through the elbow), outlined, mitten hands on top
+  for(const[s2,key,S]of[[-1,'hL',[222,585]],[1,'hR',[378,585]]]){const T=p[key];const [exx,eyy,hx2,hy2]=ik(S,T,128,128,s2>0?-1:1);
+    const cx2=2*exx-(S[0]+hx2)/2,cy2=2*eyy-(S[1]+hy2)/2;   // control point so the curve passes through the elbow
+    x.lineCap='round';x.lineJoin='round';
+    const arm=()=>{x.beginPath();x.moveTo(S[0],S[1]);x.quadraticCurveTo(cx2,cy2,hx2,hy2);};
+    arm();x.lineWidth=40;x.strokeStyle=PINK;x.stroke();arm();x.lineWidth=24;x.strokeStyle=o.coat;x.stroke();
+    if(o.cuff){x.beginPath();x.arc(hx2,hy2,15,0,2*PI);x.fillStyle=o.cuff;x.fill();}
+    const ang=Math.atan2(hy2-cy2,hx2-cx2);x.save();x.translate(hx2,hy2);x.rotate(ang);x.beginPath();x.ellipse(12,0,27,23,0,0,2*PI);olf(x,o.glove||'#5a3a22',7);x.beginPath();x.ellipse(2,-s2*19,10,13,s2*.6,0,2*PI);olf(x,o.glove||'#5a3a22',6);x.restore();
     P['hand'+key.slice(1)]=[hx2,hy2];}
   x.restore();P.tex.needsUpdate=true;}
 function pmix(a,b,u){const r={...a,...b};for(const k2 of['hL','hR','look'])if(a[k2]&&b[k2])r[k2]=[lerp(a[k2][0],b[k2][0],u),lerp(a[k2][1],b[k2][1],u)];for(const k2 of['tilt','lean','bob','sq','mouth','smile','brows','smirk','step'])r[k2]=lerp(a[k2]||0,b[k2]||0,u);if(u<.5){r.eyes=a.eyes;}return r;}
 // beats: [[time, poseName, extra], ...] -> eased blend between beats (.22 s), plus life: breathing, blinks, talking mouth, head bob
+const backOut=x2=>{const c1=1.6,c3=c1+1;return 1+c3*Math.pow(x2-1,3)+c1*Math.pow(x2-1,2);};
 function prun(P,t,beats,o={}){let i=0;while(i+1<beats.length&&t>=beats[i+1][0])i++;const b=beats[i],a=beats[Math.max(0,i-1)];
-  const mk=bt=>({...POSE.hips,...POSE[bt[1]],...bt[2]});let p=mk(b);if(i>0){const u=ez(cl((t-b[0])/.22));p=pmix(mk(a),p,u);p.sq=(p.sq||0)+.05*Math.sin(PI*u);}
-  const br=Math.sin(t*2.4+(o.ph||0));p.bob=(p.bob||0)+br*3;p.sq=(p.sq||0)+br*.006;
-  if(p.wave){p.hR=[p.hR[0]+Math.sin(t*14)*30,p.hR[1]+Math.cos(t*14)*8];p.tilt=(p.tilt||0)+.06*Math.sin(t*7);}
-  if(o.talk){const m=.5+.5*Math.sin(t*15)*Math.sin(t*6.3+1);p.mouth=Math.max(p.mouth||0,m*.85);p.tilt=(p.tilt||0)+.035*Math.sin(t*4.2);p.bob+=Math.abs(Math.sin(t*7))*-5;}
-  const bk=(t+(o.ph||0)*.7)%3.4;p.blink=bk<.12;if(p.blink&&(p.eyes==='happy'))p.blink=false;
+  const mk=bt=>({...POSE.hips,...POSE[bt[1]],...bt[2]});let p=mk(b);
+  if(i>0){const raw=cl((t-b[0])/.34),u=backOut(raw),pa=mk(a);const r=pmix(pa,p,cl(u,0,1.2));
+    for(const k2 of['hL','hR']){const A=pa[k2],Bq=p[k2],dx=Bq[0]-A[0],dy=Bq[1]-A[1],d=Math.hypot(dx,dy)||1,arc=.28*d*Math.sin(PI*cl(raw));
+      // hands travel on an arc (never a straight robot line) and overshoot a little before settling
+      r[k2]=[A[0]+dx*u+(-dy/d)*arc*(dx>0?1:-1)*.0+(dy/d)*0,A[1]+dy*u-arc];}
+    r.tilt=(r.tilt||0)+.05*Math.sin(PI*raw)*Math.sign((p.hR[0]-pa.hR[0])||1);p=r;p.sq=(p.sq||0)+.04*Math.sin(PI*raw);}
+  const ph0=o.ph||0,br=Math.sin(t*2.4+ph0);p.bob=(p.bob||0)+br*3;p.sq=(p.sq||0)+br*.006;
+  // idle drift: hands are never frozen
+  p.hL=[p.hL[0]+4*Math.sin(t*1.7+ph0),p.hL[1]+5*Math.sin(t*2.3+ph0)];p.hR=[p.hR[0]+4*Math.sin(t*1.9+ph0+1),p.hR[1]+5*Math.sin(t*2.1+ph0+2)];
+  if(p.wave){p.hR=[p.hR[0]+Math.sin(t*12)*34,p.hR[1]+Math.abs(Math.cos(t*12))*-10];p.tilt=(p.tilt||0)+.05*Math.sin(t*6);}
+  if(o.talk){const m=.5+.5*Math.sin(t*15)*Math.sin(t*6.3+1);p.mouth=Math.max(p.mouth||0,m*.85);p.tilt=(p.tilt||0)+.035*Math.sin(t*4.2);p.bob+=Math.abs(Math.sin(t*7))*-5;
+    // talking hands: small beats on the stressed syllables
+    const bt=Math.max(0,Math.sin(t*5.2+ph0))**3*14;if(p.hR[0]>300)p.hR=[p.hR[0]+bt*.4,p.hR[1]-bt];}
+  const bk=(t+ph0*.7)%3.4;p.blink=bk<.12;if(p.blink&&(p.eyes==='happy'))p.blink=false;
   pdraw(P,p);return p;}
 // stand in the world at (x,z), turned to face the camera (billboard), optional flip
 function pput(P,x,z,o={}){P.g.visible=true;P.g.position.set(x,o.y||0,z);P.g.rotation.y=Math.atan2(camera.position.x-x,camera.position.z-z)+(o.yaw||0);P.pl.scale.x=o.flip?-1:1;P.g.scale.setScalar(o.s||1);}

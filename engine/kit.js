@@ -143,11 +143,19 @@ export function makeKit(c){
     // far mountain ranges fading into blue haze, so the world reads as going on for miles
     for(const[x,y,z,sx,sy,c2]of[[-30,-4,-95,34,17,0xa9c3e4],[18,-5,-100,40,20,0xb7cdea],[52,-4,-92,28,15,0xa3bee0],[-62,-4,-90,30,14,0xb0c8e8],[-8,-6,-118,60,22,0xcadcf2],[44,-6,-122,50,20,0xd2e2f5],[-52,-6,-120,46,19,0xcfdff3]]){const mm=add(S,new THREE.ConeGeometry(1,1,7,1),new THREE.MeshBasicMaterial({color:c2,fog:false}),[x,y+sy/2,z]);mm.scale.set(sx,sy,sx*.5);mm.rotation.y=rnd()*3;mm.castShadow=mm.receiveShadow=false;}
     // real 3D clouds: lit by the sun (bright top and sun side, cool shaded belly), many sizes, shrinking toward the horizon for depth
-    const cloudM=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x93a9cc,emissiveIntensity:.62,fog:false});
+    // painted cumulus clouds: soft billowing edges, bright sunlit tops, cool blue-grey flat bellies (sprites, many sizes, shrinking toward the horizon)
+    const cloudT=[0,1,2,3].map(v=>{const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d'),B=[],base=390;
+      const hump=u=>Math.pow(Math.sin(PI*u),.8)*(.55+.45*Math.sin(u*7+v*2.1)*.5+.25*rnd());
+      for(let i=0;i<46;i++){const u=.1+.8*rnd(),top=base-250*hump(u),y=top+rnd()*(base-top)*.7+40,r=(50+rnd()*70)*(.55+hump(u)*.6);B.push([u*1024,Math.min(y,base-r*.4),r]);}
+      B.sort((a,b)=>b[1]-a[1]);
+      x.filter='blur(4px)';
+      for(const[bx,by,r]of B){const g=x.createRadialGradient(bx-r*.3,by-r*.45,r*.08,bx,by,r);g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#f6f8fc');g.addColorStop(1,'#c8d3e6');x.fillStyle=g;x.beginPath();x.arc(bx,by,r,0,2*PI);x.fill();}
+      x.filter='none';x.globalCompositeOperation='source-atop';const sh=x.createLinearGradient(0,base-140,0,base+10);sh.addColorStop(0,'rgba(120,140,180,0)');sh.addColorStop(1,'rgba(110,130,175,.55)');x.fillStyle=sh;x.fillRect(0,0,1024,512);
+      const wm=x.createLinearGradient(0,0,1024,0);wm.addColorStop(0,'rgba(255,225,190,.0)');wm.addColorStop(1,'rgba(255,220,180,.18)');x.fillStyle=wm;x.fillRect(0,0,1024,512);
+      x.globalCompositeOperation='destination-out';x.fillStyle='#000';x.fillRect(0,base+6,1024,200);x.globalCompositeOperation='source-over';
+      const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;});
     const clouds=[];for(const[x,y,z,s]of[[-3.4,7.2,-18,1.5],[4.2,9.6,-22,2],[-7,12,-30,2.9],[1.5,13.5,-30,2.3],[9,8,-34,2.6],[-11,8.6,-40,3.2],[-20,10,-60,4.2],[16,12,-62,4.6],[-4,9,-70,3.6],[30,9,-75,4],[-34,8,-78,4.4],[6,7,-85,3.2]]){const k=G(S,[x,y,z]);k.scale.setScalar(s);
-      const n=9+Math.floor(rnd()*5);for(let i=0;i<n;i++){const a2=i/n*2*PI,rx=.25+rnd()*.75,r=.28+rnd()*.26*(1.2-rx),c2=add(k,new THREE.SphereGeometry(r,18,12),cloudM,[Math.cos(a2)*rx*1.1,(.12+rnd()*.28)*(1.1-rx)+r*.3,Math.sin(a2)*rx*.45]);c2.castShadow=c2.receiveShadow=false;}
-      for(const[dx,dy,r]of[[0,.3,.52],[.45,.18,.42],[-.5,.16,.4]]){const c2=add(k,new THREE.SphereGeometry(r,20,14),cloudM,[dx,dy,0]);c2.castShadow=c2.receiveShadow=false;}
-      for(const dx of[-.75,-.25,.25,.75]){const c2=add(k,new THREE.SphereGeometry(.34,18,12),cloudM,[dx,.02,0]);c2.scale.y=.7;c2.castShadow=c2.receiveShadow=false;}k.x0=x;clouds.push(k);}
+      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudT[clouds.length%4],fog:false,depthWrite:false,transparent:true}));sp.scale.set(3.4,1.7,1);sp.position.y=.2;k.add(sp);k.x0=x;clouds.push(k);}
     const birds=[0,1,2,3].map(i=>{const b=G(S,[0,0,-26]);for(const s of[-1,1]){const w=add(b,new THREE.BoxGeometry(.5,.05,.05),new THREE.MeshBasicMaterial({color:0x3a3530,fog:false}),[s*.22,0,0]);w.castShadow=false;b['w'+s]=w;}b.i=i;return b;});
     S.update=t=>{if(S.wind)S.wind.value=t;clouds.forEach((k,i)=>k.position.x=k.x0+t*.05*(i%2?1:-1));birds.forEach(b=>{b.position.set(-9+((t*.55+b.i*4.3)%18),9.5+b.i*.7+.3*Math.sin(t+b.i),-26-b.i);const f=.45+.35*Math.sin(t*7+b.i);b['w-1'].rotation.z=-f;b.w1.rotation.z=f;});S.sunG.scale.setScalar(7+.25*Math.sin(t*2));anim.forEach(f=>f(t));};
     return S;}
