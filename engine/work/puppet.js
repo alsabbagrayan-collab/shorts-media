@@ -23,8 +23,10 @@ const POSE={
   cheer:{hL:[150,300],hR:[450,300]},
   chin:{hL:[196,790],hR:[330,535]},
 };
-function ik(S,T,l1,l2,out){let dx=T[0]-S[0],dy=T[1]-S[1],d=Math.hypot(dx,dy);const m=l1+l2-2;if(d>m){dx*=m/d;dy*=m/d;d=m;}d=Math.max(d,Math.abs(l1-l2)+2);
-  const a=Math.atan2(dy,dx),b=Math.acos(cl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1))*out;return [S[0]+Math.cos(a+b)*l1,S[1]+Math.sin(a+b)*l1,S[0]+dx,S[1]+dy];}
+function ik(S,T,l1,l2,side){let dx=T[0]-S[0],dy=T[1]-S[1],d=Math.hypot(dx,dy);const m=l1+l2-2;if(d>m){dx*=m/d;dy*=m/d;d=m;}d=Math.max(d,Math.abs(l1-l2)+2);
+  const a=Math.atan2(dy,dx),b=Math.acos(cl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1));let best=null,bs=-1e9;
+  for(const sg of[1,-1]){const ex=S[0]+Math.cos(a+b*sg)*l1,ey=S[1]+Math.sin(a+b*sg)*l1,score=ey+1.2*side*(ex-S[0]);if(score>bs){bs=score;best=[ex,ey];}}
+  return [best[0],best[1],S[0]+dx,S[1]+dy];}
 function olf(x,f,w=9){x.fillStyle=f;x.fill();x.lineWidth=w;x.strokeStyle=PINK;x.lineJoin='round';x.stroke();}
 function pdraw(P,p){const {x,W,H,o}=P;x.clearRect(0,0,W,H);x.save();
   // whole-body lean around the feet, squash & bob
@@ -79,11 +81,11 @@ function pdraw(P,p){const {x,W,H,o}=P;x.clearRect(0,0,W,H);x.save();
   if(o.cap==='beret'){x.beginPath();x.ellipse(hx+10,hy-100,R*1.05,46,-.12,0,2*PI);olf(x,o.capC||'#b03a2e',9);x.beginPath();x.arc(hx+14,hy-150,9,0,2*PI);olf(x,o.capC||'#b03a2e',5);}
   x.restore();
   // arms: soft bent sleeves (smooth curve through the elbow), outlined, mitten hands on top
-  for(const[s2,key,S]of[[-1,'hL',[222,585]],[1,'hR',[378,585]]]){const T=p[key];const [exx,eyy,hx2,hy2]=ik(S,T,128,128,s2>0?-1:1);
-    const cx2=2*exx-(S[0]+hx2)/2,cy2=2*eyy-(S[1]+hy2)/2;   // control point so the curve passes through the elbow
+  for(const[s2,key,S]of[[-1,'hL',[222,585]],[1,'hR',[378,585]]]){const T=p[key];const [exx,eyy,hx2,hy2]=ik(S,T,130,125,s2);
+    const cx2=exx,cy2=eyy;
     x.lineCap='round';x.lineJoin='round';
-    const arm=()=>{x.beginPath();x.moveTo(S[0],S[1]);x.quadraticCurveTo(cx2,cy2,hx2,hy2);};
-    arm();x.lineWidth=40;x.strokeStyle=PINK;x.stroke();arm();x.lineWidth=24;x.strokeStyle=o.coat;x.stroke();
+    const arm=()=>{x.beginPath();x.moveTo(S[0],S[1]);x.lineTo(exx,eyy);x.lineTo(hx2,hy2);};   // straight upper arm + forearm, rounded elbow
+    arm();x.lineWidth=36;x.strokeStyle=PINK;x.stroke();arm();x.lineWidth=21;x.strokeStyle=o.coat;x.stroke();
     if(o.cuff){x.beginPath();x.arc(hx2,hy2,15,0,2*PI);x.fillStyle=o.cuff;x.fill();}
     const ang=Math.atan2(hy2-cy2,hx2-cx2);x.save();x.translate(hx2,hy2);x.rotate(ang);x.beginPath();x.ellipse(12,0,27,23,0,0,2*PI);olf(x,o.glove||'#5a3a22',7);x.beginPath();x.ellipse(2,-s2*19,10,13,s2*.6,0,2*PI);olf(x,o.glove||'#5a3a22',6);x.restore();
     P['hand'+key.slice(1)]=[hx2,hy2];}
