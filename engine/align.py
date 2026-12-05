@@ -14,7 +14,7 @@ text = open('script.txt').read()
 disp = text.split()
 
 def norm(w):
-    return re.sub(r"[^a-z0-9']", "", w.lower().replace("’", "'")).strip("'")
+    return re.sub(r"[^a-z0-9' ]", "", w.lower().replace("’", "'")).strip("'")
 
 def number_words(n):
     v = int(n)
@@ -39,10 +39,12 @@ def spell(w):
 
 toks = []; owner = []
 for i, w in enumerate(disp):
-    n = norm(w)
+    if w.startswith('['): continue   # inline voice tags like [casual] are not spoken
+    n = norm(w.replace('-', ' ')).replace(' ', '-')
     if not n: continue
     parts = []
-    for piece in re.split(r"(\d+)", n):
+    for piece in re.split(r"(\d+|-)", n):
+        if piece == '-': continue
         if not piece: continue
         parts += number_words(piece) if piece.isdigit() else [piece]
     for p in parts: toks.append(p); owner.append(i)
