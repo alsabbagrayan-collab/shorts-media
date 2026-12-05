@@ -1,5 +1,6 @@
 import sys
-E2='/home/claude/shorts-media/engine/'
+import os
+E2=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'   # the engine folder this script lives in
 t=open(E2+'template.js').read();g=''.join(open(E2+f).read()+'\n' for f in sys.argv[1:])
 a=t.index('// =================== SET');b=t.index('// =================== UI')
 kitline=[l for l in t[a:b].split('\n') if l.startswith('const KIT=')][0]
