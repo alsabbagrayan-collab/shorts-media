@@ -1,29 +1,36 @@
-// joined test: new characters + new scenes + camera kit, 4 places x 5 s
+// joined test: new characters + new scenes + camera kit, 7 places x 4 s
 const people=[],pets=[];const dust=G(scene);
-const SG=['street','office','diner','beach'].map(n=>{const g=G(scene);const r=SCN[n](g);r.g=g;r.n=n;return r;});
-const C={};for(const k2 of['kid','police','scientist','worker','chef','forger','captain','woman'])C[k2]=pup(OUTFIT[k2]);
-const ALL=Object.values(C);let PINIT=0;
-const WORDS=[...SK.words('Why does this kid wave at every cop?',.2,3.0),...SK.words('The lab found something weird.',5.2,8.2),...SK.words('Nobody at the diner believed it.',10.2,13.4),...SK.words('Until the captain saw it too!',15.2,18.4)];
-['cop','weird','believed','captain'].forEach(w=>SK.KEY.add(w));
+const NAMES=['street','office','diner','museum','lab','farm','beach'];
+const SG=NAMES.map(n=>{const g=G(scene);const r=SCN[n](g);r.g=g;r.n=n;return r;});
+SG.forEach((S,i)=>{const n=NAMES[i],F=G(S.g),out=['street','farm','beach'].includes(n);
+  for(const sx of[-1,1]){const x0=sx*.5,z0=1.55;
+    if(out){LIB.poppies(F,x0,z0,.35,.25,7,1.3);LIB.tufts(F,x0,z0+.05,.4,.3,5,1.2);}
+    else if(LIB.pottedPlant)LIB.pottedPlant(F,x0+sx*.08,z0,{s:1.1});}});
+const C={};for(const k2 of['kid','police','scientist','worker','chef','forger','captain','woman','doctor','farmer','hoodie'])C[k2]=pup(OUTFIT[k2]);
+const ALL=Object.values(C);let PINIT=0;const D=4;
+const WORDS=[...SK.words('Why does this kid wave at every cop?',.2,3.4),...SK.words('The office found something weird.',4.2,7.4),...SK.words('Nobody at the diner believed it.',8.2,11.4),
+  ...SK.words('Not even the museum.',12.2,15.0),...SK.words('So the lab tested it.',16.2,19.2),...SK.words('Then the farmer laughed.',20.2,23.2),...SK.words('Until the captain saw it too!',24.2,27.4)];
+['cop','weird','believed','museum','tested','laughed','captain'].forEach(w=>SK.KEY.add(w));
+// cast per place: [left, right, left beats, right beats, right walks in]
+const CAST=[
+  ['police','kid',[[0,'hips',{eyes:'smug'}],[2.2,'salute',{eyes:'open',smile:.4}]],[[0,'down',{walk:1,dir:-1,eyes:'happy',smile:1}],[1.8,'wave',{wave:1,eyes:'happy',mouth:.7,smile:1}]],1],
+  ['scientist','worker',[[0,'hold',{prop:'paper',eyes:'open'}],[1.2,'hold',{prop:'paper',eyes:'wide',mouthS:'O',mouth:.8,sweat:1}],[2.6,'point',{eyes:'wide',brows:1}]],[[0,'phone',{prop:'phone',eyes:'smug'}],[2.0,'shrug',{eyes:'open',brows:1,mouth:.4}]]],
+  ['chef','forger',[[0,'hips',{eyes:'smug',smirk:1}],[1.4,'cross',{eyes:'angry',smile:-.6}],[2.8,'face',{eyes:'closed',smile:-.4}]],[[0,'hold',{prop:'cup',eyes:'open'}],[1.8,'clap',{clap:1,eyes:'happy',mouth:1,smile:1}]]],
+  ['forger','police',[[0,'think',{eyes:'smug'}],[1.6,'present',{eyes:'happy',smile:1,mouth:.6}]],[[0,'cross',{eyes:'angry',smile:-.6}],[2.2,'shrug',{eyes:'sad',brows:1}]]],
+  ['doctor','scientist',[[0,'hold',{prop:'glass',eyes:'open'}],[1.6,'point',{eyes:'wide',mouthS:'O',mouth:.7}]],[[0,'think',{eyes:'smug'}],[2.0,'cheer',{eyes:'happy',mouth:1,smile:1}]]],
+  ['farmer','hoodie',[[0,'hips',{eyes:'open'}],[1.2,'hips',{eyes:'happy',mouth:1,smile:1}]],[[0,'shrug',{eyes:'open',brows:1}],[2.0,'face',{eyes:'closed',smile:-.3}]]],
+  ['captain','woman',[[0,'think',{eyes:'smug'}],[1.4,'point',{eyes:'wide',mouthS:'O',mouth:.7}]],[[0,'hips',{eyes:'open'}],[1.6,'cheer',{jump:1,eyes:'happy',mouth:1,smile:1}]]]];
 function update(t){
   if(!PINIT){both(ALL.map(p=>p.g));PINIT=1;}
   ALL.forEach(p=>p.g.visible=false);
-  const i=Math.min(3,Math.floor(t/5)),S=SG[i],u=t-i*5;SG.forEach((s,j)=>s.g.visible=j===i);
+  const i=Math.min(NAMES.length-1,Math.floor(t/D)),S=SG[i],u=t-i*D;SG.forEach((s,j)=>s.g.visible=j===i);
   env('day');if(S.update)S.update(t);
-  const c0=[0,.8,2.45,0,1.15,.2];camera.fov=50;CAPY=74;
-  if(i===0){SK.move([c0[0]-.4,c0[1]-.1,c0[2]+.5,c0[3],c0[4],c0[5]],c0,u/5,t);SK.focus(lerp(2.2,1.2,ez(cl(u/2))));
-    const kx=lerp(1.2,.38,ez(cl(u/2.2)));pput(C.kid,kx,.5,{s:.8});prun(C.kid,u,[[0,'down',{walk:1,dir:-1,eyes:'happy',smile:1}],[2.2,'wave',{wave:1,eyes:'happy',mouth:.7,smile:1}]]);
-    pput(C.police,-.38,.2);prun(C.police,u,[[0,'hips',{eyes:'smug'}],[2.6,'salute',{eyes:'open',smile:.4}],[3.8,'hips',{eyes:'happy',smile:1}]],{ph:1});}
-  else if(i===1){SK.move(c0,[c0[0]+.35,c0[1],c0[2]-.3,c0[3],c0[4],c0[5]],u/5,t);SK.focus(1.4);
-    pput(C.scientist,-.4,.35);prun(C.scientist,u,[[0,'hold',{prop:'paper',eyes:'open'}],[1.4,'hold',{prop:'paper',eyes:'wide',mouthS:'O',mouth:.8,sweat:1}],[3.2,'point',{eyes:'wide',brows:1}]],{talk:u>3.2});
-    pput(C.worker,.42,.15);prun(C.worker,u,[[0,'phone',{prop:'phone',eyes:'smug'}],[2.2,'shrug',{eyes:'open',brows:1,mouth:.4}]],{ph:2});}
-  else if(i===2){SK.move([c0[0]+.3,c0[1],c0[2],c0[3],c0[4],c0[5]],[c0[0]-.2,c0[1],c0[2]-.2,c0[3],c0[4],c0[5]],u/5,t);SK.focus(1.4);
-    pput(C.chef,-.4,.3);prun(C.chef,u,[[0,'hips',{eyes:'smug',smirk:1}],[1.6,'cross',{eyes:'angry',smile:-.6}],[3.4,'face',{eyes:'closed',smile:-.4}]],{talk:u<1.5});
-    pput(C.forger,.42,.2);prun(C.forger,u,[[0,'hold',{prop:'cup',eyes:'open'}],[2.0,'clap',{clap:1,eyes:'happy',mouth:1,smile:1}]],{ph:3});}
-  else{SK.move(c0,[c0[0],c0[1]+.1,c0[2]-.35,c0[3],c0[4]+.05,c0[5]],u/5,t);SK.focus(1.6);
-    pput(C.captain,-.4,.3);prun(C.captain,u,[[0,'think',{eyes:'smug'}],[1.4,'point',{eyes:'wide',mouthS:'O',mouth:.7}]],{talk:u>2.4});
-    pput(C.woman,.42,.25);prun(C.woman,u,[[0,'hips',{eyes:'open'}],[1.8,'cheer',{jump:1,eyes:'happy',mouth:1,smile:1}],[3.2,'cheer',{eyes:'happy',mouth:.8,smile:1}]],{ph:4});}
-  camera.updateProjectionMatrix();SK.shake(t,7.0,.03);
+  const c0=S.cam||[0,.8,2.4,0,1.15,.2],sw=i%2?1:-1;camera.fov=S.fov||50;CAPY=74;
+  SK.move([c0[0]+.12*sw,c0[1]-.04,c0[2]+.45,c0[3],c0[4],c0[5]],[c0[0]-.06*sw,c0[1],c0[2]+.2,c0[3],c0[4],c0[5]],u/D,t);SK.focus(1.8);
+  const [a,b,ba,bb,walkR]=CAST[i];
+  pput(C[a],-.17,.35);prun(C[a],u,ba,{talk:u<1.4});
+  const bx=walkR?lerp(1.3,.42,ez(cl(u/1.8))):.42;pput(C[b],bx,-.55,{s:b==='kid'?.82:1});prun(C[b],u,bb,{ph:2,talk:u>2.6});
+  camera.updateProjectionMatrix();
   SK.cap(t,WORDS);labels(t);
 }
 const XC=[];
