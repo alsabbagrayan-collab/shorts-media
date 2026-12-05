@@ -355,21 +355,9 @@ LIB.guardDesk=(P,x,z,o={})=>{const g=N(P,x,z,o),w=o.w||1.2;B(g,w,.95,.5,o.col||0
   const cap=G(g,[.1,1.0,.1]);S(cap,.08,0x1c2a4a,[0,.03,0],null,.006,[1,.4,1]);C(cap,.09,.09,.01,0x111,[0,.01,.05],null,.004);B(g,.4,.18,.02,0xd9a83a,[0,.75,.27],T.metal,.006);D(g,.36,.14,TXT(192,64,'#d9a83a',[['SECURITY',36,34,'#2a2c33']]),[0,.75,.282]);return g;};
 LIB.column=(P,x,z,o={})=>{const g=N(P,x,z,o),h=o.h||3;B(g,.5,.2,.5,0xe9e6df,[0,.1,0],T.grime);const c=C(g,.17,.19,h-.4,0xf3f0ea,[0,h/2,0],STR('#ffffff','#e2ded4',16),O,16);B(g,.5,.2,.5,0xe9e6df,[0,h-.1,0],T.grime);return g;};
 // ---------- FARM
-LIB.tractor=(P,x,z,o={})=>{const g=N(P,x,z,o),c=o.col||0xd8322a;B(g,1.3,.45,.6,c,[.1,.75,0],T.metal);B(g,.7,.4,.55,c,[.55,.95,0],T.metal);for(let i=0;i<5;i++)B(g,.02,.3,.56,0x2a2c33,[.92,.92-0*i,-.22+i*.11],null,0);C(g,.04,.05,.5,0x2a2c33,[.6,1.35,.15]);C(g,.06,.06,.06,0x2a2c33,[.6,1.6,.15]);
-  const cab=G(g,[-.3,.97,0]);for(const s of[-1,1])for(const t2 of[-1,1])B(cab,.05,.85,.05,0x2a2c33,[s*.3,.43,t2*.32]);B(cab,.75,.06,.75,c,[0,.88,0]);B(cab,.6,.5,.02,0xffffff,[.32,.45,0],T.glass,0).rotation.y=PI/2;B(g,.3,.08,.3,0x2a2c33,[-.35,1.05,0]);
-  for(const s of[-1,1]){const bw=C(g,.5,.5,.32,0x222,[-.45,.5,s*.42]);bw.rotation.x=PI/2;const h=C(g,.26,.26,.33,0xf2c230,[-.45,.5,s*.42],T.metal,.008);h.rotation.x=PI/2;for(let i=0;i<10;i++){const a=i*PI/5;B(g,.07,.06,.34,0x333,[-.45+Math.cos(a)*.49,.5+Math.sin(a)*.49,s*.42],null,0).rotation.z=a;}
-    const fw=C(g,.28,.28,.2,0x222,[.65,.28,s*.36]);fw.rotation.x=PI/2;C(g,.14,.14,.21,0xf2c230,[.65,.28,s*.36],T.metal,.006).rotation.x=PI/2;}S(g,.06,E(0xfff4c0,.6),[.92,1.0,.2],null,.006);S(g,.06,E(0xfff4c0,.6),[.92,1.0,-.2],null,.006);return g;};
-LIB.chicken=(P,x,z,o={})=>{const g=N(P,x,z,o),c=o.col||PK([0xffffff,0xf3efe4,0xc98a4e]);S(g,.1,c,[0,.15,0],null,.01,[1.2,1,.9]);S(g,.06,c,[.1,.27,0],null,.008);B(g,.04,.02,.02,0xf2c230,[.17,.27,0],null,.004);S(g,.025,0xe53935,[.1,.33,0],null,.004,[1,1,.5]);S(g,.018,0xe53935,[.15,.23,0],null,.003);S(g,.012,0x111,[.13,.29,.035],null,0);S(g,.012,0x111,[.13,.29,-.035],null,0);
-  S(g,.06,c,[-.12,.2,0],null,.008,[1,1.2,.5]);for(const s of[-1,1])rod(g,[0,.07,s*.03],[0,0,s*.03],.007,0xf2c230,0);g.rotation.y=o.ry??R(0,6);return g;};
-LIB.coop=(P,x,z,o={})=>{const g=N(P,x,z,o);for(const s of[-1,1])for(const t2 of[-1,1])B(g,.06,.5,.06,0x6b4226,[s*.55,.25,t2*.4]);B(g,1.2,.7,.9,o.col||0xe8c66a,[0,.85,0],T.plank);for(const s of[-1,1]){const r=B(g,.75,.05,1.0,0xb5553a,[s*.3,1.32,0],T.plank);r.rotation.z=-s*.55;}B(g,.24,.3,.02,0x3a2414,[0,.75,.46]);
-  const rp=B(g,.2,.03,.6,0xa8794a,[0,.25,.65],T.plank);rp.rotation.x=.8;return g;};
 LIB.cornRow=(P,x,z,o={})=>{const g=N(P,x,z,o),L=o.l||3,n=Math.round(L/.3);const ct=tx(128,256,(q,w,h)=>{for(let i=0;i<7;i++){q.save();q.translate(w/2,h-30-i*28);q.rotate((i%2?1:-1)*.7);q.beginPath();q.moveTo(0,0);q.quadraticCurveTo(30,-10,60,8);q.quadraticCurveTo(30,4,0,6);q.fillStyle=`hsl(${80+rnd()*20},55%,${35+rnd()*12}%)`;q.fill();q.strokeStyle='#1a2a12';q.lineWidth=2;q.stroke();q.restore();}q.fillStyle='#6a8a2a';q.fillRect(w/2-3,10,6,h-10);q.fillStyle='#e8c14a';q.beginPath();q.ellipse(w/2+12,110,8,22,.3,0,7);q.fill();q.strokeStyle='#1a2a12';q.stroke();q.fillStyle='#d9b27a';q.fillRect(w/2-2,0,4,20);});
   const mt=new THREE.MeshToonMaterial({map:ct,gradientMap:TGR,alphaTest:.5,side:THREE.DoubleSide});for(let i=0;i<n;i++){const h=R(1.3,1.8);for(let k=0;k<2;k++){const m=add(g,new THREE.PlaneGeometry(.55,h),mt,[i*.3-L/2+R(-.05,.05),h/2,R(-.05,.05)]);m.rotation.y=k*PI/2+R(-.3,.3);m.castShadow=false;}}return g;};
 LIB.cabbageRow=(P,x,z,o={})=>{const g=N(P,x,z,o),L=o.l||3,n=Math.round(L/.35);const sl=add(g,new THREE.BoxGeometry(L+.2,.08,.45),TT(0x7a4a28,T.grime),[0,.0,0]);sl.castShadow=false;for(let i=0;i<n;i++){const px=i*.35-L/2+.17;if(o.kind==='pumpkin'){const p=S(g,R(.13,.2),0xf08a24,[px,.12,R(-.05,.05)],STR('#ffffff','#d9701a',10),O,[1.2,.8,1.2]);C(g,.015,.02,.08,0x4f6a2a,[px,.27,0],null,.005);}else{S(g,.14,0x8fcf5a,[px,.12,0],T.leaf,.01);for(let k=0;k<5;k++){const a=k*1.25;S(g,.1,0x5fae44,[px+Math.cos(a)*.09,.08,Math.sin(a)*.09],T.leaf,.008,[1,.4,1]);}}}return g;};
-LIB.scarecrow=(P,x,z,o={})=>{const g=N(P,x,z,o);rod(g,[0,0,0],[0,1.8,0],.035,0x8a6a48,O,.03,8,T.bark);rod(g,[-.6,1.35,0],[.6,1.35,0],.03,0x8a6a48,O,.03,8,T.bark);B(g,.5,.55,.25,0x3d6fa8,[0,1.2,0],T.fabric);for(const s of[-1,1])B(g,.45,.14,.16,0xc0392b,[s*.38,1.35,0],STR('#c0392b','#8a1f1a',6));
-  S(g,.17,0xe8c890,[0,1.65,0],T.fabric);C(g,.36,.36,.03,0xe8c14a,[0,1.77,0],T.plank);C(g,.17,.19,.15,0xe8c14a,[0,1.86,0],T.plank);for(const s of[-1,1])S(g,.02,0x111,[s*.06,1.68,.15],null,0);for(let i=0;i<8;i++){const s2=i<4?-1:1;rod(g,[s2*.6,1.35,0],[s2*R(.62,.72),R(1.2,1.32),R(-.05,.05)],.006,0xe8c14a,0);}return g;};
-LIB.wheelbarrow=(P,x,z,o={})=>{const g=N(P,x,z,o),c=o.col||0x43a047;const tb=add(g,new THREE.CylinderGeometry(.32,.22,.25,4,1,true),TT(c,T.metal,{side:THREE.DoubleSide}),[0,.42,0],new THREE.CylinderGeometry(.34,.24,.27,4));tb.rotation.y=PI/4;tb.scale.set(1.4,1,.9);
-  const w=C(g,.15,.15,.06,0x222,[.48,.15,0]);w.rotation.x=PI/2;for(const s of[-1,1]){rod(g,[.48,.15,s*.05],[-.7,.5,s*.22],.018,0x6b4226);rod(g,[-.3,.32,s*.2],[-.35,0,s*.2],.015,0x6b4226);}if(o.fill!==false)for(let i=0;i<6;i++)S(g,.08,o.fc||0xf08a24,[R(-.2,.2),.52,R(-.1,.1)],null,.008);return g;};
 // ---------- LAB
 LIB.flask=(P,x,z,o={})=>{const g=N(P,x,z,o),c=o.col||PK([0x7ee081,0x4fd1ff,0xff6b8b,0xffcc4d,0xb07cff]),k=o.kind||PK(['flask','beaker','bottle']),s=o.fs||1,gl=TT(0xdff2ff,null,{transparent:true,opacity:.35,depthWrite:false}),liq=E(c,.55);
   if(k==='flask'){LA(g,[[0,0],[.08*s,0],[.085*s,.02*s],[.03*s,.14*s],[.025*s,.22*s],[0,.22*s]],gl,[0,0,0],null,.005);LA(g,[[0,0],[.075*s,0],[.08*s,.02*s],[.045*s,.08*s],[0,.08*s]],liq,[0,.003,0],null,0);}
@@ -388,4 +376,96 @@ LIB.fumeHood=(P,x,z,o={})=>{const g=N(P,x,z,o),w=o.w||1.4;B(g,w,.9,.75,0xe6e8eb,
 LIB.warnSign=(P,x,y,z,o={})=>{const g=G(P,[x,y,z]);g.rotation.y=o.ry||0;const sh=new THREE.Shape();sh.moveTo(-.2,-.17);sh.lineTo(.2,-.17);sh.lineTo(0,.18);sh.closePath();add(g,new THREE.ShapeGeometry(sh),TT(0x222222),[0,0,0]).scale.setScalar(1.12);add(g,new THREE.ShapeGeometry(sh),TT(0xf2c230),[0,0,.005]);B(g,.03,.12,.005,0x222,[0,0,.01],null,0);B(g,.03,.03,.005,0x222,[0,-.11,.01],null,0);return g;};
 LIB.cable=(P,a,b,o={})=>{const pts=[];for(let i=0;i<=12;i++){const u=i/12;pts.push(new THREE.Vector3(lerp(a[0],b[0],u)+Math.sin(u*9)*.15,.02,lerp(a[1],b[1],u)+Math.cos(u*7)*.1));}return add(P,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.018,6),TT(o.col||PK([0x2a2c33,0xd8322a,0x2f6fbf,0xf2c230])));};
 LIB.pipe=(P,a,b,o={})=>rod(P,a,b,o.r||.06,o.col||0xb8c0c9,O,o.r||.06,12,T.metal);
+// ---------- FARM (Dec 5): tractor, chicken, coop, scarecrow, wheelbarrow, pumpkin, sunflower, rail fence
+const dkc=(c,k=.82)=>new THREE.Color(c).multiplyScalar(k).getHex();
+T.tread=tx(256,64,(x,w,h)=>{x.fillStyle='#2a2c33';x.fillRect(0,0,w,h);x.strokeStyle='#15161a';x.lineWidth=7;for(let i=0;i<w;i+=16){x.beginPath();x.moveTo(i,4);x.lineTo(i+10,h/2);x.lineTo(i,h-4);x.stroke();}speck(x,w,h,80,['#5a4a3a','#7a6248'],1,4,.3,.6);},[3,1]);
+T.grille=tx(64,64,(x,w,h)=>{x.fillStyle='#2a2c33';x.fillRect(0,0,w,h);x.fillStyle='#9aa0a8';for(let i=4;i<w;i+=8)x.fillRect(i,4,4,h-8);});
+T.plaid=tx(128,128,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='rgba(0,0,0,.28)';for(let i=0;i<w;i+=32){x.fillRect(i,0,12,h);x.fillRect(0,i,w,12);}x.fillStyle='rgba(255,230,120,.5)';for(let i=20;i<w;i+=32){x.fillRect(i,0,3,h);x.fillRect(0,i,w,3);}},[2,2]);
+T.burlap=tx(128,128,(x,w,h)=>{x.fillStyle='#d8bf86';x.fillRect(0,0,w,h);x.strokeStyle='rgba(120,90,45,.4)';x.lineWidth=2;for(let i=0;i<w;i+=5){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke();}},[2,2]);
+T.seeds=tx(128,128,(x,w,h)=>{x.fillStyle='#5a3414';x.fillRect(0,0,w,h);for(let i=0;i<260;i++){const a=i*2.4,r=Math.sqrt(i)*3.8;x.fillStyle=i%3?'#3a200c':'#8a5a24';x.beginPath();x.arc(w/2+Math.cos(a)*r,h/2+Math.sin(a)*r,2.2,0,7);x.fill();}});
+T.mesh=tx(64,64,(x,w,h)=>{x.fillStyle='#2a1a10';x.fillRect(0,0,w,h);x.strokeStyle='#c9c9c9';x.lineWidth=1.5;for(let i=-64;i<128;i+=10){x.beginPath();x.moveTo(i,0);x.lineTo(i+64,64);x.stroke();x.beginPath();x.moveTo(i,64);x.lineTo(i+64,0);x.stroke();}x.strokeStyle='#6b4423';x.lineWidth=6;x.strokeRect(0,0,w,h);});
+const scareT=tx(128,128,(x,w,h)=>{x.lineCap='round';for(const s of[-1,1]){x.beginPath();x.arc(64+s*26,48,13,0,7);x.fillStyle='#1a1210';x.fill();x.strokeStyle='#e8e0c8';x.lineWidth=2;x.beginPath();x.moveTo(64+s*26-5,48-5);x.lineTo(64+s*26+5,48+5);x.moveTo(64+s*26+5,48-5);x.lineTo(64+s*26-5,48+5);x.stroke();}
+  x.strokeStyle='#1a1210';x.lineWidth=5;x.beginPath();x.moveTo(30,84);x.quadraticCurveTo(64,108,98,82);x.stroke();x.lineWidth=3;for(let i=0;i<6;i++){const u=36+i*12,v=84+Math.sin((i+.5)/6*PI)*12;x.beginPath();x.moveTo(u,v-8);x.lineTo(u,v+8);x.stroke();}x.fillStyle='#e8822a';x.beginPath();x.moveTo(64,58);x.lineTo(56,74);x.lineTo(72,74);x.closePath();x.fill();});
+const petalT=tx(64,128,(x,w,h)=>{x.beginPath();x.moveTo(w/2,h-2);x.bezierCurveTo(2,h*.55,10,8,w/2,2);x.bezierCurveTo(w-10,8,w-2,h*.55,w/2,h-2);x.fillStyle='#ffc61a';x.fill();x.lineWidth=5;x.strokeStyle='#1a1210';x.stroke();x.strokeStyle='#ffe27a';x.lineWidth=3;x.beginPath();x.moveTo(w/2,h-10);x.lineTo(w/2,16);x.stroke();});
+const wheel=(g,px,py,pz,r,w,hub)=>{const wg=G(g,[px,py,pz]);C(wg,r,r,w,0x2a2c33,[0,0,0],T.tread,O,28).rotation.x=PI/2;const n=Math.round(r*28);for(let i=0;i<n;i++){const a=i*2*PI/n,l=B(wg,.05,.045,w*.92,0x1e2026,[Math.cos(a)*(r+.012),Math.sin(a)*(r+.012),0],null,.006);l.rotation.z=a;}
+  C(wg,r*.58,r*.58,w+.02,hub,[0,0,0],T.metal,O,20).rotation.x=PI/2;C(wg,r*.2,r*.24,w+.06,0x3a3d44,[0,0,0],T.metal,.008).rotation.x=PI/2;for(let i=0;i<6;i++){const a=i*PI/3;for(const s of[-1,1])S(wg,.018*r/.3,0xe8e8e8,[Math.cos(a)*r*.38,Math.sin(a)*r*.38,s*(w/2+.012)],null,.004);}return wg;};
+LIB.tractor=(P,x,z,o={})=>{const g=N(P,x,z,o),c=o.col||0xd8322a,hub=o.hub||0xf2c230,dk=0x2a2c33;
+  for(const s of[-1,1]){wheel(g,-.55,.52,s*.52,.52,.3,hub);wheel(g,.78,.28,s*.42,.28,.17,hub);const f=TO(g,.6,.05,c,[-.55,.52,s*.52],O,PI);f.scale.z=3.4;}
+  B(g,1.9,.14,.34,dk,[.1,.4,0],T.metal);B(g,1.05,.5,.52,c,[.38,.72,0],T.metal);C(g,.26,.26,1.05,c,[.38,.97,0],T.metal,O,20,false).rotation.z=PI/2;const tp=G(g);tp.children;
+  B(g,.04,.42,.44,dk,[.92,.72,0],T.grille);B(g,1.06,.05,.53,hub,[.38,.62,0],null,.008);for(const s of[-1,1]){S(g,.06,E(0xfff3c0,.6),[.9,.92,s*.2],null,.01);C(g,.075,.075,.04,dk,[.88,.92,s*.2],null,.008).rotation.z=PI/2;
+    for(let i=0;i<4;i++)B(g,.12,.025,.01,dk,[.55+i*.08,.82,s*.265],null,0);}
+  rod(g,[.62,1.1,.14],[.62,1.75,.14],.035,dk);C(g,.05,.04,.06,dk,[.62,1.78,.14]);C(g,.06,.06,.06,dk,[.62,1.12,.14]);
+  C(g,.14,.14,.5,dkc(c),[-.15,.95,0],T.metal,O,16).rotation.x=PI/2;S(g,.04,0xaab3bd,[-.15,1.1,.2],null,.006);
+  B(g,.72,.06,.86,dk,[-.55,.86,0],T.metal);B(g,.32,.09,.3,0x3a2a20,[-.62,1.02,0],T.fabric);B(g,.08,.36,.32,0x3a2a20,[-.8,1.2,0],T.fabric);
+  rod(g,[-.05,.95,0],[-.3,1.32,0],.022,dk);const sw=TO(g,.13,.018,dk,[-.32,1.34,0]);sw.rotation.set(0,PI/2,0);sw.rotation.x=0;sw.rotateY(0);sw.rotation.z=.9;sw.rotation.y=PI/2;
+  for(const a of[-.9,-.22])for(const s of[-1,1])rod(g,[a,.88,s*.38],[a,1.96,s*.38],.025,dk);B(g,.92,.07,1.0,o.roof||0xf3efe4,[-.56,2.0,0],T.metal);B(g,.94,.04,1.02,hub,[-.56,1.95,0],null,.008);
+  B(g,.1,.12,.5,dk,[-1.0,.45,0],T.metal);rod(g,[-1.02,.45,0],[-1.25,.42,0],.03,0x9aa0a8);return g;};
+LIB.chicken=(P,x,z,o={})=>{const g=N(P,x,z,o),c=o.col||PK([0xffffff,0xffffff,0xb5652e]),c2=dkc(c,.86),yel=0xffb31a,red=0xe53935;if(o.ry==null)g.rotation.y=R(0,6);const b=G(g,[0,0,0]);
+  S(b,.11,c,[0,.19,0],null,.01,[1.25,1,.95]);S(b,.06,c,[.06,.15,0],null,.008,[1.2,1,1]);for(let i=0;i<3;i++){const tf=S(b,.055,i===1?c2:c,[-.13,.27+i*.02,(i-1)*.03],null,.008,[.45,1.25,.35]);tf.rotation.z=.6;}
+  for(const s of[-1,1]){const wg=S(b,.07,c2,[-.01,.2,s*.095],null,.008,[1.3,.75,.3]);wg.rotation.z=.25;}
+  const hg=G(b,[.11,.27,0]);if(o.peck){hg.position.set(.17,.15,0);hg.rotation.z=-1.1;}rod(hg,[-.02,-.06,0],[0,.02,0],.045,c,.008);S(hg,.058,c,[0,.05,0],null,.01);
+  for(let i=0;i<3;i++)S(hg,.022+.004*(i===1),red,[-.025+i*.024,.105+(i===1?.012:0),0],null,.006,[1,1.2,.6]);
+  const bk=C(hg,0,.022,.055,yel,[.075,.04,0],null,.006,8);bk.rotation.z=-PI/2;S(hg,.016,red,[.05,-.005,0],null,.005,[1,1.6,.8]);
+  for(const s of[-1,1]){S(hg,.013,0x111111,[.035,.06,s*.042],null,0);S(hg,.004,0xffffff,[.04,.066,s*.052],null,0);}
+  for(const s of[-1,1]){rod(g,[0,.11,s*.035],[.01,.0,s*.035],.009,yel,.005);for(const a of[-.5,0,.5])rod(g,[.01,.004,s*.035],[.01+Math.cos(a)*.05,.004,s*.035+Math.sin(a)*.04],.006,yel,.004);}
+  return g;};
+LIB.coop=(P,x,z,o={})=>{const g=N(P,x,z,o),c=o.col||0xc0392b,wd=0xa8794a,wh=0xf3efe4,rc=o.roof||0x5b5f66;
+  for(const sx of[-1,1])for(const sz of[-1,1])C(g,.045,.05,.47,0x7a5232,[sx*.5,.235,sz*.33],T.grain,O,8);B(g,1.2,.08,.86,wd,[0,.47,0],T.plank);
+  B(g,1.1,.74,.8,c,[0,.88,0],T.plank);for(const sx of[-1,1])for(const sz of[-1,1])B(g,.06,.76,.06,wh,[sx*.55,.88,sz*.4],T.grain,.008);B(g,1.14,.06,.84,wh,[0,1.25,0],T.grain,.008);
+  const gb=C(g,.635,.635,.8,c,[0,1.31,0],T.plank,O,3);gb.rotation.x=-PI/2;gb.scale.z=.295;
+  for(const s of[-1,1]){const r=B(g,.74,.06,1.02,rc,[s*.31,1.39,0],T.plank);r.rotation.z=-s*.47;}C(g,.04,.04,1.04,wh,[0,1.52,0],null,.008).rotation.x=PI/2;
+  B(g,.32,.4,.02,0x2a1a10,[-.22,.74,.41],null,.01);for(const s of[-1,1])B(g,.04,.44,.03,wh,[-.22+s*.18,.74,.415],null,.006);B(g,.4,.04,.03,wh,[-.22,.96,.415],null,.006);
+  D(g,.3,.24,T.mesh,[.25,.98,.405]);B(g,.36,.04,.03,wh,[.25,.84,.415],null,.006);B(g,.36,.04,.03,wh,[.25,1.12,.415],null,.006);
+  const rp=B(g,.3,.03,.86,wd,[-.22,.24,.78],T.plank);rp.rotation.x=.6;for(let i=0;i<6;i++)B(rp,.3,.025,.025,0x7a5232,[0,.025,-.33+i*.13],null,.005);
+  B(g,.34,.34,.56,c,[.72,.78,0],T.plank);const ld=B(g,.42,.04,.62,rc,[.73,.98,0],T.plank);ld.rotation.z=-.3;for(let i=0;i<9;i++)rod(g,[.58,.9+R(-.02,.03),R(-.25,.25)],[.54+R(-.05,.03),.82+R(-.05,.12),R(-.3,.3)],.008,0xe8c66a,0);
+  for(let i=0;i<14;i++)rod(g,[R(-.5,.5),0,R(.3,.9)],[R(-.55,.55),R(.02,.08),R(.25,1)],.007,0xe8c66a,0);return g;};
+LIB.scarecrow=(P,x,z,o={})=>{const g=N(P,x,z,o),c=o.col||0xc0392b,straw=0xe8c66a,pant=o.pant||0x3d6fa8;
+  rod(g,[0,0,0],[0,2.05,0],.04,0x7a5232,O,.045,8,T.bark);rod(g,[-.62,1.52,0],[.62,1.52,0],.035,0x7a5232,O,.035,8,T.bark);
+  C(g,.2,.27,.62,c,[0,1.3,0],T.plaid,O,12);rod(g,[-.55,1.52,0],[.55,1.52,0],.075,c,O,.075,10,T.plaid);C(g,.1,.1,.08,dkc(c),[0,1.62,0],null,.008);
+  for(const s of[-1,1]){for(let i=0;i<7;i++){const a=R(-.7,.7);rod(g,[s*.56,1.52,0],[s*(.68+R(0,.06)),1.52+Math.sin(a)*.1,Math.cos(a)*.08],.008,straw,0);}
+    const lg=C(g,.09,.1,.48,pant,[s*.1,.82,0],T.fabric,O,10);lg.rotation.z=s*.06;for(let i=0;i<6;i++)rod(g,[s*.1,.6,0],[s*(.1+R(-.08,.08)),.48+R(-.03,.03),R(-.07,.07)],.008,straw,0);}
+  B(g,.1,.1,.02,0xf2c230,[-.1,.9,.1],T.fabric,.006);B(g,.42,.08,.24,0x5a3a22,[0,1.04,0],null,.008);for(let i=0;i<4;i++)S(g,.013,0xf3efe4,[.0,1.42-i*.08,.27-i*.01],null,.004);
+  S(g,.18,0xffffff,[0,1.86,0],T.burlap,O,[1,1.1,.95]);card(g,.27,.27,scareT,[0,1.85,.172]);rod(g,[-.12,1.7,.08],[.12,1.7,.08],.012,0x8a5a24,.005);
+  const h=G(g,[.02,2.02,0]);h.rotation.z=-.15;h.rotation.x=-.1;C(h,.34,.34,.025,straw,[0,0,0],T.burlap,O,20);C(h,.14,.17,.2,straw,[0,.1,0],T.burlap,O,16);C(h,.172,.172,.05,0xd23b30,[0,.03,0],null,.006,16);
+  if(o.crow!==false){const cw=G(g,[.48,1.6,0]);S(cw,.07,0x22242a,[0,.06,0],null,.008,[1.3,1,.9]);S(cw,.045,0x22242a,[.07,.12,0],null,.008);const bk=C(cw,0,.018,.05,0xf2a01a,[.12,.12,0],null,.005,6);bk.rotation.z=-PI/2;S(cw,.009,0xffffff,[.095,.135,.03],null,0);const tl=S(cw,.04,0x22242a,[-.1,.07,0],null,.006,[1.4,.4,.7]);tl.rotation.z=.4;}
+  return g;};
+LIB.wheelbarrow=(P,x,z,o={})=>{const g=N(P,x,z,o),c=o.col||0x2f8f6a,dk=0x2a2c33;const tg=G(g,[0,.5,0]);tg.scale.set(1.35,1,.85);
+  const tr=C(tg,.38,.24,.28,c,[0,0,0],T.metal,O,4);tr.rotation.y=PI/4;const fl=C(tg,.33,.33,.02,(o.load==='soil'||o.load==null&&o.fill!==false)?0x5a3a22:0x3a3d44,[0,.1,0],null,0,4);fl.rotation.y=PI/4;
+  wheel(g,.68,.18,0,.18,.09,0xf2c230);rod(g,[.66,.18,0],[.3,.42,.12],.016,dk,.006);rod(g,[.66,.18,0],[.3,.42,-.12],.016,dk,.006);
+  for(const s of[-1,1]){rod(g,[.45,.36,s*.15],[-.95,.6,s*.22],.025,0x8a5a2b,O,.025,8,T.grain);C(g,.035,.035,.14,0x3a2a20,[-.98,.61,s*.22],null,.006).rotation.z=PI/2+.17;rod(g,[-.3,.42,s*.18],[-.36,0,s*.2],.02,dk,.006);}
+  if((o.load??(o.fill===false?0:'pumpkins'))==='pumpkins'){LIB.pumpkin(g,-.05,0,{y:.6,ps:.55});LIB.pumpkin(g,.18,.1,{y:.58,ps:.45,ry:1});LIB.pumpkin(g,.1,-.12,{y:.6,ps:.4,ry:2});}
+  return g;};
+LIB.pumpkin=(P,x,z,o={})=>{const g=N(P,x,z,o),r=.25*(o.ps||1),c=o.col||0xf07a1a;for(let i=0;i<9;i++){const a=i*2*PI/9;S(g,r*.55,i%2?c:dkc(c,.92),[Math.cos(a)*r*.42,r*.62,Math.sin(a)*r*.42],null,.008,[.8,1,.8]);}
+  S(g,r*.55,c,[0,r*.66,0],null,0,[1,.95,1]);rod(g,[0,r*1.05,0],[r*.12,r*1.4,.02],r*.09,0x5a6a2a,.008,r*.13);
+  if(o.vine!==false){const v=[];for(let i=0;i<10;i++)v.push([r*.1+Math.cos(i*.9)*r*.35*(1-i/14),r*1.1+i*r*.04,Math.sin(i*.9)*r*.35*(1-i/14)]);for(let i=0;i<9;i++)rod(g,v[i],v[i+1],.006,0x4f8a2e,0);
+    const lf=card(g,r*.9,r*1.4,leafT,[-r*.6,r*.9,r*.2]);lf.rotation.set(-.9,R(0,3),.4);}return g;};
+LIB.sunflower=(P,x,z,o={})=>{const g=N(P,x,z,o),h=o.h||1.6;rod(g,[0,0,0],[.04,h,0],.022,0x4f8a2e,.008,.03);
+  for(let i=0;i<3;i++){const l=card(g,.18,.34,leafT,[0,h*(.3+i*.2),0]);l.rotation.set(-.9+R(-.2,.2),i*2.1+R(0,1),.5);}
+  const hd=G(g,[.04,h,.04]);hd.rotation.x=-(o.nod??.35);hd.rotation.y=o.face||0;C(hd,.17,.19,.05,0x4f8a2e,[0,0,-.03],null,.008,20).rotation.x=PI/2;
+  const pm=new THREE.MeshToonMaterial({map:petalT,gradientMap:TGR,alphaTest:.5,side:THREE.DoubleSide});for(let k=0;k<2;k++)for(let i=0;i<14;i++){const a=(i+k*.5)*2*PI/14,pl=add(hd,new THREE.PlaneGeometry(.1,.2),pm,[Math.cos(a)*.2,Math.sin(a)*.2,.005+k*.008]);pl.rotation.z=a-PI/2;pl.castShadow=false;}
+  C(hd,.12,.12,.05,0xffffff,[0,0,.03],T.seeds,.01,24).rotation.x=PI/2;hd.children[hd.children.length-1].rotation.y=PI/2;return g;};
+LIB.railFence=(P,x0,z0,x1,z1,o={})=>{const g=G(P),dx=x1-x0,dz=z1-z0,l=Math.hypot(dx,dz),n=Math.max(1,Math.round(l/(o.gap||1.3))),c=o.col||0x9a7a58;
+  for(let i=0;i<=n;i++){const u=i/n,px=x0+dx*u,pz=z0+dz*u;const p=B(g,.1,.95,.1,c,[px,.475,pz],T.grain);p.rotation.y=-Math.atan2(dz,dx)+R(-.1,.1);p.rotation.z=R(-.05,.05);B(g,.13,.03,.13,dkc(c,.8),[px,.96,pz],null,.008);if(o.tufts!==false)LIB.tuft(g,px+R(-.1,.1),pz+.05,.6);}
+  for(const y of[.38,.75])for(let i=0;i<n;i++){const a=[x0+dx*i/n,y+R(-.03,.03),z0+dz*i/n],b=[x0+dx*(i+1)/n,y+R(-.03,.03),z0+dz*(i+1)/n];rod(g,a,b,.035,c,O,.035,6,T.grain);}return g;};
+// ---------- FARM SET: dirt yard acting area, coop + scarecrow left, tractor right, fence + sunflowers, barn/silo/windmill/house behind
+LIB.scene_farm=P=>{const K=KIT.set({ground:'grass',hills:'green',far:'tree.round',pieces:[['barn',-4.6,-11],['silo',-7.4,-11.6],['house',5.2,-12,{wall:0xf2e3c2,roof:0x7a4a3a}],['windmill',1.2,-17],['tree.round',-1.8,-13,1.3],['tree.autumn',8,-10,1.2],['tree.round',-10,-9,1.4],['tree.pine',3,-14,1.2]],scatter:{grass:30,flowers:40,rocks:6,bushes:4}});P.add(K);
+  const yardT=TEX.sand([3,3]);const yd=add(P,new THREE.CircleGeometry(3.2,40),TT(0xc8a070,yardT),[0,.012,.3]);yd.rotation.x=-PI/2;yd.scale.set(1.3,.9,1);yd.castShadow=false;
+  // background: fence line with sunflowers, hay, far pumpkin patch
+  LIB.railFence(P,-7,-4.2,-.9,-4.2);LIB.railFence(P,.9,-4.2,7,-4.2);LIB.railFence(P,-.9,-4.2,-.6,-5.2,{tufts:false});LIB.railFence(P,.9,-4.2,.6,-5.2,{tufts:false});
+  for(let i=0;i<14;i++){const x=-6.4+i*.95+R(-.2,.2);if(Math.abs(x)<1.1)continue;LIB.sunflower(P,x,-4.55+R(-.15,.15),{h:R(1.5,2.1),face:R(-.3,.3)});}
+  for(const[x,z,s]of[[-3,-6,1],[-2.2,-6.6,.85],[3.4,-6.4,1.1],[4.3,-7,.9],[-5.5,-7.5,1.2]])LIB.hay(P,x,z,s);
+  for(let i=0;i<22;i++)LIB.pumpkin(P,R(-6,6),R(-8.5,-5.6),{ps:R(.6,1.1),ry:R(0,6)});
+  // midground: coop, scarecrow, tractor, wheelbarrow, chickens, crates, milk/bucket
+  LIB.coop(P,-2.45,-2.3,{ry:.35});LIB.scarecrow(P,-.9,-3.3,{ry:.15});LIB.tractor(P,1.75,-3.0,{ry:-2.55});LIB.hay(P,2.9,-2.2,.8);LIB.crate(P,2.7,-1.4,{ry:-.4});LIB.pumpkin(P,2.4,-1.1,{ps:1.2});LIB.wheelbarrow(P,1.45,-1.4,{ry:-.5,load:'pumpkins'});
+  LIB.crate(P,-1.5,-1.3,{ry:.3});LIB.crate(P,-1.55,-1.3,{y:.42,s:.8,ry:.8});LIB.basket(P,-1.05,-1.0,.7);LIB.bucket(P,1.1,-.8,{spade:false,col:0x9aa0a8});
+  for(const[x,z,k]of[[-1.2,-2.0,0],[-.4,-1.6,1],[.5,-2.1,0],[.95,-1.0,1],[-1.75,-.6,0],[2.0,-.4,1],[-2.6,-.9,0],[1.6,-3.0,1]])LIB.chicken(P,x,z,{ry:R(0,6),peck:k,col:rnd()<.4?0xb5652e:0xffffff});
+  for(let i=0;i<10;i++)LIB.pumpkin(P,R(-3.4,3.4),R(-3.6,-2.6),{ps:R(.5,.9),ry:R(0,6)});
+  LIB.tufts(P,0,-3,8,1.4,40,1.1);LIB.poppies(P,0,-3.4,9,1.2,50,.9);LIB.poppies(P,-3.2,-.5,1.4,2.6,24,.9);LIB.poppies(P,3.2,-.5,1.4,2.6,24,.9);
+  LIB.tufts(P,-3,0,1.2,3,20,1.1);LIB.tufts(P,3,0,1.2,3,20,1.1);LIB.rubble(P,0,-.4,60,2.2,.6,[0xa8794a,0x8a5a32,0xc8a070,0x9a9488]);
+  for(let i=0;i<30;i++)rod(P,[R(-2,2),.01,R(-1.5,1.5)],[R(-2,2),.015,R(-1.5,1.5)],.004,0xe8c66a,0);
+  // foreground frame: pumpkins, chicken, hay, tall grass, poppies, sunflower in the corners
+  LIB.pumpkin(P,-.75,1.75,{ps:1.1,ry:.4});LIB.pumpkin(P,-.45,1.95,{ps:.7,ry:2});LIB.pumpkin(P,.75,1.85,{ps:.9,ry:1.2});LIB.chicken(P,.4,1.55,{ry:-2.4,col:0xb5652e});
+  LIB.sunflower(P,-1.45,1.9,{h:1.15,nod:.2,face:.4});LIB.sunflower(P,1.6,1.6,{h:1.0,nod:.1,face:-.5});LIB.hay(P,1.3,1.7,.6);LIB.basket(P,-.2,2.2,.6);
+  for(const s of[-1,1]){LIB.tufts(P,s*1.0,2.2,1.1,1.0,18,1.1);LIB.poppies(P,s*1.0,2.1,1.0,1.0,12,.85);}LIB.tufts(P,0,2.3,.9,.6,8,.7);LIB.rubble(P,0,1.9,24,.9,.5,[0xa8794a,0x8a5a32,0x9a9488]);
+  return{cam:[0,.85,3.4,0,1.0,0],fov:58,update:t=>K.update(t)};};
 }

@@ -61,3 +61,6 @@ Breathing room: the camera is `FOV` 44 (frame width about 0.45 x d). Keep scener
 - Houses and the barn have trim, awnings, glowing windows with flower boxes, ivy and bushes.
 - `KIT.animal('cow')` is a proper black-and-white cow (thick legs, hooves, muzzle, udder); `bull` shares the build. Other animals still use thin legs; pass `legC, legR, muzzle, neck, udder` to give one the same build.
 - Cost: a frame renders about 1.25x slower than before, so a 65 s video takes roughly 15 minutes in two halves instead of 12. The soft background pass now runs at `bg=0.55`.
+
+## Daily library batches
+- Dec 5 2026 (farm, second pass): detailed replacements for `LIB.tractor chicken coop scarecrow wheelbarrow` (same calls, so `SCN.farm` gets them too) plus `LIB.tractor chicken({peck,col}) coop scarecrow({crow}) wheelbarrow({load:'pumpkins'|'soil'}) pumpkin({ps}) sunflower({h,nod,face}) railFence(x0,z0,x1,z1)`; puppet hand props `pitchfork carrot egg`, poses `fork` (pitchfork planted upright) and `offer`; set `LIB.scene_farm(P)` -> {cam,fov,update}. Test: `python3 tools/buildS.py work/lib.js work/puppet.js work/farmtest.js`. Engine fix: cut-out cards (grass, leaves) no longer slice characters with invisible rectangles in the depth pass.
