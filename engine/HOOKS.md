@@ -86,6 +86,12 @@ Limit of this study: frames were not looked at by eye (no vision tool here); onl
 31. The Pizza That Predicts Wars / pizza orders to the Pentagon and CIA spiked the night before the 1991 Gulf War strikes; reporters started watching pizza / https://en.wikipedia.org/wiki/Pentagon_pizza_theory , https://csmonitor.com/1991/0117/apizza.html
 32. Why Japan Grows Square Watermelons / grown inside boxes, sold for big money, and most aren't even meant to be eaten (picked unripe for display) / https://en.wikipedia.org/wiki/Square_watermelon
 
+## Money stories: spent big, made it back (user asked Dec 4, liked the dollar-coin reel)
+33. He Bought London Bridge / in 1968 a businessman paid $2,460,000 for London Bridge, shipped it block by block to the Arizona desert, and it made his empty town famous / https://en.wikipedia.org/wiki/London_Bridge_(Lake_Havasu_City) , https://www.history.com/articles/how-london-bridge-ended-up-in-arizona
+34. The Painting That Shredded Itself / a buyer paid about £1 million for a Banksy that shredded itself the moment the hammer fell; three years later it sold for £18.6 million / https://www.theartnewspaper.com/2021/10/14/banksys-shredded-love-is-in-the-bin-sells-for-pound185m
+35. He Bet Everything on One Spin / in 2004 a man sold everything he owned, put $135,300 on red in Las Vegas, and walked out with $270,600 / https://en.wikipedia.org/wiki/Ashley_Revell , https://www.cbsnews.com/news/he-bets-life-savings-wins-270k
+36. He Got Rich Buying Bananas Nobody Wanted / a young immigrant bought the ripe bananas shippers were throwing away, raced them to towns by train, and became the banana king / https://www.npr.org/2012/06/02/154153252/americas-gone-bananas-heres-how-it-happened , https://en.wikipedia.org/wiki/Sam_Zemurray
+
 Ideas offered earlier (users found "just things" without the formula): Vernal bank mailed by parcel post, Selbee lottery, AAirpass, pudding (done by Rick's), Agloe paper town, pigeon vs Telkom, Google goats, Texas lottery syndicate, Pet Rock, paperclip, Bitcoin pizza, Press Your Luck, Domino's tattoos, Hoover flights, Parmesan bank, yakhchal, kingfisher bullet train, whale-fin tubercles, Atacama fog nets. Some could still work if retold in the formula (weird action first), but do not re-offer them as plain facts.
 
 ## Top story reels in the sample (plays / account / title / first spoken words)
