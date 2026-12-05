@@ -11,6 +11,10 @@ const SK={
   orbit(cx,cy,cz,r,h,a){camera.position.set(cx+Math.sin(a)*r,h,cz+Math.cos(a)*r);camera.lookAt(cx,cy,cz);},
   shake(t,at,amp=.05){if(t<at)return;const e=Math.exp(-(t-at)*7)*amp;camera.position.x+=Math.sin(t*71)*e;camera.position.y+=Math.cos(t*83)*e;},
   focus(b){BLUR=b;},
+  // whip transition around each cut: the camera snaps sideways with a strong blur, so place changes feel fast (call after the camera is set)
+  GRADE:'saturate(1.25) contrast(1.07) brightness(1.02)',
+  whip(t,cuts,len=.2){const st=document.getElementById('stage');let w=0,sg=1;for(const c of cuts){const d=t-c;if(Math.abs(d)<len){w=1-Math.abs(d)/len;sg=d<0?1:-1;}}
+    w=w*w;if(w>0)camera.rotateY(sg*.45*w);st.style.filter=this.GRADE+(w>0?` blur(${(w*16).toFixed(1)}px)`:'');},
   // word-by-word captions from a [{w,s,e}] list; key words (in KEY set) turn yellow like the reference
   KEY:new Set(),capSize:126,
   cap(t,W){let cur=null;for(let i=0;i<W.length;i++){const w=W[i],n=W[i+1],end=n&&n.s-w.e<.3?n.s:w.e+.22;if(t>=w.s-.02&&t<end){cur=w;break;}}

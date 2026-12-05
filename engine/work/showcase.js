@@ -32,7 +32,7 @@ function update(t){
   const [a,b,ba,bb,walkR]=CAST[i];
   pput(C[a],-.17,.35);prun(C[a],u,ba,{talk:u<1.4});
   const bx=walkR?lerp(1.3,.42,ez(cl(u/1.8))):.42;pput(C[b],bx,-.55,{s:b==='kid'?.82:1});prun(C[b],u,bb,{ph:2,talk:u>2.6});
-  camera.updateProjectionMatrix();
+  camera.updateProjectionMatrix();SK.whip(t,NAMES.map((_,k)=>k*D).slice(1));
   SK.cap(t,WORDS);labels(t);
 }
 const XC=[];
