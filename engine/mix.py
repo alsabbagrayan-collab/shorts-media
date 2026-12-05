@@ -28,7 +28,7 @@ def sparkle():
         out[s:s + n] += np.sin(2 * np.pi * f * t) * env(n, .002, .06) * .45
     return out
 SFX = dict(pop=pop, whoosh=whoosh, ding=ding, thud=thud, sparkle=sparkle)
-GAIN = dict(pop=.16, whoosh=.10, ding=.13, thud=.20, sparkle=.11)
+GAIN = dict(pop=.16, whoosh=.04, ding=.13, thud=.20, sparkle=.11)
 
 voice = sys.argv[1]; cues = json.load(open(sys.argv[2])) if len(sys.argv) > 2 and os.path.exists(sys.argv[2]) else []
 music = sys.argv[3] if len(sys.argv) > 3 and os.path.exists(sys.argv[3]) else None

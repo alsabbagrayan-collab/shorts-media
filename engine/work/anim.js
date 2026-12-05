@@ -1,0 +1,52 @@
+// =================== ACTION LIBRARY (Dec 5 rebuild) ===================
+// Every action returns a pose for pose(). Characters move like people: anticipation, follow-through, overlap,
+// weight shift, blinks, and real two-hand holds. Use act(m,name,t,o) to pose + face a character; grip() puts a prop in the hands.
+const AX={};const EZ=x=>x<0?0:x>1?1:x*x*(3-2*x),BK=x=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
+function mix(a,b,w){const o={};for(const k2 of new Set([...Object.keys(a),...Object.keys(b)])){const A=a[k2]??(Array.isArray(b[k2])?b[k2].map(()=>0):0),B=b[k2]??(Array.isArray(a[k2])?a[k2].map(()=>0):0);
+  o[k2]=Array.isArray(A)||Array.isArray(B)?[0,1,2,3].slice(0,Math.max((A||[]).length,(B||[]).length)).map(i=>lerp((A||[])[i]||0,(B||[])[i]||0,w)):lerp(A,B,w);}return o;}
+const REST={aL:[.12,.02,.12,0],aR:[.12,.02,.12,0],lL:[0,0],lR:[0,0],lean:0,tw:0,hx:0,hy:0,hz:0,y:0};
+// small life on top of any pose: breathing, weight shift, a little arm sway
+function life(t,ph=0){const b=Math.sin(t*2.1+ph);return{y:.008*b,lean:.012*Math.sin(t*.9+ph),hz:.03*Math.sin(t*.7+ph*2),hy:.06*Math.sin(t*.45+ph)};}
+function add2(p,q){const o={...p};for(const k2 in q){if(Array.isArray(q[k2]))o[k2]=(o[k2]||[0,0,0,0]).map((v,i)=>v+(q[k2][i]||0));else o[k2]=(o[k2]||0)+q[k2];}return o;}
+AX.idle=(t)=>REST;
+AX.walk=(t,o={})=>{const sp=o.sp||1,w=t*7.2*sp,s=Math.sin(w),c=Math.cos(w);return{lL:[.55*s,.75*Math.max(0,-s)+.1],lR:[-.55*s,.75*Math.max(0,s)+.1],aL:[.12,-.42*s,.35+.2*Math.max(0,s)],aR:[.12,.42*s,.35+.2*Math.max(0,-s)],y:.045*Math.abs(c)-.02,lean:.07,tw:.08*s,hx:-.03,hz:.03*s};};
+AX.run=(t)=>{const w=t*11,s=Math.sin(w),c=Math.cos(w);return{lL:[.9*s,1.3*Math.max(0,-s)+.3],lR:[-.9*s,1.3*Math.max(0,s)+.3],aL:[.2,-.8*s,1.4],aR:[.2,.8*s,1.4],y:.09*Math.abs(c)-.03,lean:.2,tw:.12*s};};
+// two hands together in front of the chest (holding a painting, a box, a mug)
+AX.hold=(t)=>({aL:[-.05,.75,1.05,-.25],aR:[-.05,.75,1.05,-.25],lean:.02});
+AX.holdWalk=(t,o)=>{const w=AX.walk(t,o);return{...w,aL:AX.hold(t).aL,aR:AX.hold(t).aR};};
+// give: hold, then push both arms out with a small lean (offer)
+AX.give=(t)=>{const g=BK(t/.55);return mix(AX.hold(t),{aL:[-.12,1.35,.2,.1],aR:[-.12,1.35,.2,.1],lean:.12,hx:.08},g);};
+// receive: hands come up and forward, open, surprised
+AX.receive=(t)=>{const g=BK((t-.1)/.5);return mix(REST,{aL:[-.1,1.25,.35,.1],aR:[-.1,1.25,.35,.1],lean:-.04,hx:-.06,y:.02},g);};
+AX.point=(t,o={})=>{const g=BK(t/.4),side=o.left?'aL':'aR',other=o.left?'aR':'aL',sp=o.spread??1.25;const p={...REST,[side]:[sp,1.5-sp*.55,.05,0],[other]:[.55,-.3,1.55,-.9],lean:.04,tw:(o.left?1:-1)*.25,hy:(o.left?1:-1)*.5};return mix(REST,p,g);};
+AX.shrug=(t)=>{const g=BK(t/.35);return mix(REST,{aL:[.5,.35,1.45,-.9],aR:[.5,.35,1.45,-.9],y:.035,hz:.16,hx:-.05},g);};
+AX.clap=(t)=>{const s=.5+.5*Math.sin(t*16);return{aL:[lerp(-.1,.25,s),1.0,1.25,.3],aR:[lerp(-.1,.25,s),1.0,1.25,.3],lean:.03,y:.01*s};};
+AX.cross=(t)=>{const g=BK(t/.45);return mix(REST,{aL:[-.05,.95,1.75,-1.2],aR:[-.05,.85,1.75,-1.2],lean:-.06,hx:-.06},g);};
+AX.think=(t)=>{const g=BK(t/.45);return mix(REST,{aR:[-.2,1.25,2.3,-.5],aL:[-.05,.7,1.6,-1.1],hz:.14,hy:-.2,hx:-.1},g);};
+AX.facepalm=(t)=>{const g=BK(t/.35);return mix(REST,{aR:[-.25,1.55,2.45,-.6],lean:.08,hx:.32,hy:.15,y:-.02},g);};
+AX.cheer=(t)=>{const s=Math.abs(Math.sin(t*7));return{aL:[2.55,.2,.2+.4*s,0],aR:[2.55,.2,.2+.4*s,0],y:.18*s,lL:[.2*s,.5*s],lR:[.2*s,.5*s],hx:-.12};};
+AX.wave=(t)=>{const g=BK(t/.3);return mix(REST,{aR:[2.3,.25,.35,.5*Math.sin(t*12)],tw:-.08,hz:.08},g);};
+AX.laugh=(t)=>{const s=Math.sin(t*14);return{aL:[.35,.45,1.6,.5],aR:[.35,.45,1.6,.5],lean:-.12+.04*s,y:.02*Math.abs(s),hx:-.22+.05*s};};
+AX.shock=(t)=>{const j=Math.exp(-t*4)*Math.sin(Math.min(t*9,PI));return{aL:[.9,.8,.6,0],aR:[.9,.8,.6,0],lean:-.12,y:.15*j,hx:-.18,lL:[-.15,.2],lR:[.2,.3]};};
+AX.sad=(t)=>({aL:[.05,0,.1,0],aR:[.05,0,.1,0],lean:.1,hx:.25,y:-.02});
+AX.sit=(t)=>({lL:[1.55,1.55],lR:[1.55,1.55],y:-.34,aL:[.1,.6,.9,.2],aR:[.1,.6,.9,.2]});
+AX.type=(t)=>{const a=Math.sin(t*23),b=Math.cos(t*19);return{...AX.sit(t),aL:[.12,1.15,.75+.07*a,.25],aR:[.12,1.15,.75+.07*b,.25],lean:.14,hx:.12};};
+AX.talk=(t)=>{const k2=Math.floor(t/1.1)%3,g=EZ((t%1.1)/.3);const P=[{aR:[.3,.7,1.3,-.4]},{aL:[.3,.7,1.3,-.4]},{aR:[.35,.6,1.2,-.6],aL:[.35,.6,1.2,-.6]}][k2];return mix(REST,{...REST,...P,hz:.08*Math.sin(t*2)},g);};
+AX.reachUp=(t)=>{const g=BK(t/.5);return mix(REST,{aL:[.1,2.5,.35,.1],aR:[.1,2.5,.35,.1],hx:-.3,y:.03},g);};
+AX.dig=(t)=>{const s=Math.sin(t*14);return{aL:[.1,1.0+.35*s,1.1-.3*s,.2],aR:[.1,1.0-.35*s,1.1+.3*s,.2],lean:.45,hx:.25,y:-.04};};
+AX.pour=(t)=>{const g=BK(t/.6);return mix(AX.hold(0),{aR:[.25,1.8,.5,.2],aL:[.35,-.1,.2,0],lean:.06,hx:.12},g);};
+AX.paint=(t)=>{const s=Math.sin(t*9),c=Math.cos(t*6);return{aR:[.25,1.25+.15*c,.55+.25*s,.25*s],aL:[.4,.6,1.6,-.4],lean:.08,hz:.06*s,hy:-.1};};
+// smooth switch between two actions: from an earlier action to this one over dur seconds
+function act(m,name,t,o={}){const p=AX[name](t,o);let q=p;if(o.from){q=mix(AX[o.from](o.fromT??t,o),p,BK(t/(o.dur||.3)));}
+  if(o.life!==false)q=add2(q,life(NOW,(m.seedPh||(m.seedPh=Math.random()*9))));
+  if(o.y)q.y=(q.y||0)+o.y;pose(m,{...REST,...q});blink(m,NOW);return q;}
+// blinks: eyes squash shut for a moment every few seconds
+function blink(m,t){const ph=m.seedPh||0,per=3.1+(ph%1.3),x=(t+ph)%per,cl2=x<.12?.12:1;if(m.B.eL.visible){m.B.eL.scale.y*=cl2;m.B.eR.scale.y*=cl2;}}
+// hand positions in the world, and holding a prop in both hands (or one)
+const _hl=new THREE.Vector3(),_hr=new THREE.Vector3();
+function hands(m){m.g.updateMatrixWorld(true);m.B.hL.getWorldPosition(_hl);m.B.hR.getWorldPosition(_hr);return[_hl,_hr];}
+function grip(m,prop,o={}){const[l,r]=hands(m);prop.visible=true;if(o.one==='R'){prop.position.copy(r);prop.position.y-=o.drop??.25;}else if(o.one==='L'){prop.position.copy(l);prop.position.y-=o.drop??.25;}
+  else{prop.position.set((l.x+r.x)/2,(l.y+r.y)/2+(o.up??.12),(l.z+r.z)/2);}const ry=m.g.rotation.y;prop.rotation.set(o.tilt||0,ry+(o.ry||0),0);
+  if(o.fwd){prop.position.x+=Math.sin(ry)*o.fwd;prop.position.z+=Math.cos(ry)*o.fwd;}}
+// turn the head toward a point
+function look(m,x,z,amt=1){const ry=m.g.rotation.y,a=Math.atan2(x-m.g.position.x,z-m.g.position.z)-ry;m.B.head.rotation.y=cl(Math.atan2(Math.sin(a),Math.cos(a)),-1,1)*amt;}

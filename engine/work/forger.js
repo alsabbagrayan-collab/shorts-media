@@ -19,7 +19,7 @@ function painting(P,tex,w=.9,h=1.12,p=[0,0,0]){const g=G(P,p);box(g,w+.16,h+.16,
   const c=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tex,roughness:.7}));c.position.z=.036;g.add(c);g.canvas=c;return g;}
 const marble=ctex(256,256,(x,w,h)=>{x.fillStyle='#ece6dc';x.fillRect(0,0,w,h);x.strokeStyle='rgba(120,110,100,.25)';x.lineWidth=2;for(let i=0;i<12;i++){x.beginPath();x.moveTo(rnd()*w,0);x.bezierCurveTo(rnd()*w,h*.3,rnd()*w,h*.6,rnd()*w,h);x.stroke();}x.strokeStyle='rgba(0,0,0,.12)';x.strokeRect(0,0,w,h);});
 function museum(wall,list){const r=room({wall:0xffffff,wallMap:TX.paper(wall,wall),floorMap:marble,fr:[6,6]});
-  list.forEach((k,i)=>{const p=painting(r,PT[k],.95,1.18,[-3+i*3,2.2,-3.9]);glow(r,0xfff0c8,.7,[-3+i*3,3.15,-3.75],false);box(r,.35,.12,.02,TBM(CREAM),[-3+i*3,1.35,-3.93],0);});
+  r.pts=[];list.forEach((k,i)=>{const p=painting(r,PT[k],.95,1.18,[-3+i*3,2.2,-3.9]);r.pts.push(p);glow(r,0xfff0c8,.7,[-3+i*3,3.15,-3.75],false);box(r,.35,.12,.02,TBM(CREAM),[-3+i*3,1.35,-3.93],0);});
   for(const s of[-1,1]){const p=painting(r,PT[list[1]==='lady'?'vase':'lady'],.8,1,[s*5.96,2.2,-1]);p.rotation.y=-s*PI/2;}
   const bench=G(r,[0,0,-1.8]);box(bench,2,.12,.5,TBM(0x6b4226),[0,.45,0]);for(const x of[-.85,.85])box(bench,.1,.45,.45,TBM(0x3a2414),[x,.22,0]);
   for(let i=0;i<4;i++){const px=-4.5+i*3;cyl(r,.05,.9,M(FGOLD,{metalness:.6,roughness:.3}),[px,.45,-3.2]);sph(r,.08,M(FGOLD,{metalness:.6,roughness:.3}),[px,.92,-3.2]);if(i<3){const rope=new THREE.Mesh(new THREE.TorusGeometry(1.5,.035,8,24,PI),TBM(FRED));rope.position.set(px+1.5,.86,-3.2);rope.rotation.z=PI;rope.scale.y=.25;r.add(rope);}}
@@ -55,31 +55,39 @@ const CORK=G(scene);{const g=CORK;const ck=ctex(256,256,(x,w,h)=>{x.fillStyle='#
   const pins=[[-.9,.45],[-.1,.5],[.8,.4],[-.6,-.35],[.3,-.3],[.95,-.45]];pins.forEach(([x,y],i)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(.38,.46),new THREE.MeshBasicMaterial({map:PT[['lady','land','lady','vase','lady','abs'][i]]}));p.position.set(x,y,.045);p.rotation.z=(rnd()-.5)*.2;g.add(p);sph(g,.025,TBM(FRED),[x,y+.2,.06],0);});
   for(let i=0;i<pins.length-1;i++){const A=new THREE.Vector3(pins[i][0],pins[i][1]+.2,.065),B=new THREE.Vector3(pins[i+1][0],pins[i+1][1]+.2,.065);const L=A.distanceTo(B);const m=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,L,6),new THREE.MeshBasicMaterial({color:0xd62828}));m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());g.add(m);}}
 // red Cadillac and museum front (in the town set)
-const CAR=G(scene);{const g=CAR,rm=new THREE.MeshStandardMaterial({color:0xc8102e,metalness:.45,roughness:.25}),ch=new THREE.MeshStandardMaterial({color:0xdfe6ee,metalness:.9,roughness:.15});
-  box(g,3.6,.5,1.5,rm,[0,.55,0]);box(g,1.7,.45,1.36,rm,[-.2,1.02,0]);box(g,1.5,.38,1.38,BM(0x9fd4ff),[-.2,1.02,0],0);for(const s of[-1,1]){const f=box(g,.9,.18,.08,rm,[-1.5,.9,s*.7]);f.rotation.z=.25;}
-  box(g,.1,.22,1.52,ch,[1.82,.45,0],0);box(g,.1,.22,1.52,ch,[-1.82,.45,0],0);for(const s of[-1,1])glow(g,0xfff6d0,.6,[1.85,.62,s*.5],false);
-  for(const x of[-1.15,1.15])for(const z of[-.76,.76]){const w2=cyl(g,.32,.2,TBM(0x151515),[x,.32,z]);w2.rotation.x=PI/2;cyl(g,.18,.22,ch,[x,.32,z],0).rotation.x=PI/2;}}
+const CAR=G(scene);{const g=CAR,rm=new THREE.MeshStandardMaterial({color:0xc8102e,metalness:.5,roughness:.22}),ch=new THREE.MeshStandardMaterial({color:0xe8eef4,metalness:.95,roughness:.12}),gl=new THREE.MeshStandardMaterial({color:0x8cc4e6,metalness:.3,roughness:.05});
+  const body=add(g,new THREE.CapsuleGeometry(.32,3.7,8,20),rm,[0,.58,0],new THREE.CapsuleGeometry(.33,3.7,8,20));body.rotation.z=PI/2;body.scale.set(1,1,2.55);
+  box(g,4.3,.16,1.66,rm,[0,.42,0],0);const cab=add(g,new THREE.CapsuleGeometry(.3,1.2,6,16),gl,[-.25,1.02,0]);cab.rotation.z=PI/2;cab.scale.set(1,1,2.1);const roof=add(g,new THREE.CapsuleGeometry(.12,1.05,6,16),rm,[-.25,1.28,0]);roof.rotation.z=PI/2;roof.scale.set(1,1,5.4);
+  for(const sd of[-1,1]){const fin=add(g,new THREE.ConeGeometry(.16,.9,4),rm,[-1.95,.92,sd*.7]);fin.rotation.z=PI/2+.25;fin.scale.set(1,1,.35);glow(g,0xff2a2a,.35,[-2.25,.86,sd*.7],false);
+    const st=box(g,4.0,.035,.02,ch,[0,.62,sd*.83],0);}
+  for(const x of[2.22,-2.22]){const bp=add(g,new THREE.CapsuleGeometry(.07,1.5,6,12),ch,[x,.42,0]);bp.rotation.x=PI/2;}
+  box(g,.06,.22,1.0,ch,[2.2,.62,0],0);for(let i=0;i<5;i++)box(g,.07,.02,.95,new THREE.MeshBasicMaterial({color:0x333333}),[2.21,.54+i*.04,0],0);for(const sd of[-1,1]){cyl(g,.09,.05,ch,[2.18,.7,sd*.6],0).rotation.z=PI/2;glow(g,0xfff6d0,.55,[2.25,.7,sd*.6],false);}
+  for(const x of[-1.35,1.35])for(const z of[-.8,.8]){const t2=new THREE.Mesh(new THREE.TorusGeometry(.24,.1,10,24),TBM(0x111111));t2.position.set(x,.33,z);g.add(t2);const ww=new THREE.Mesh(new THREE.RingGeometry(.13,.2,24),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));ww.position.set(x,.33,z+Math.sign(z)*.105);g.add(ww);const hb=cyl(g,.12,.06,ch,[x,.33,z+Math.sign(z)*.1],0);hb.rotation.x=PI/2;}}
 const FRONT=G(SETS.ro);{const g=FRONT;g.position.set(0,0,-7.5);box(g,9,4.6,1.2,M(0xf1e8d6,{map:KIT.tex.plaster}),[0,2.3+.6,-.4]);for(let i=0;i<6;i++){cyl(g,.25,4.2,M(0xfaf6ee),[-3.6+i*1.44,2.7,.55]);}
   const ped=new THREE.Mesh(new THREE.CylinderGeometry(5.4,5.4,1.2,3,1,false),M(0xf6efe2));ped.rotation.set(PI/2,0,PI/2);ped.scale.set(.32,1,1);ped.position.set(0,5.4,.3);g.add(ped);
   for(let i=0;i<3;i++)box(g,9.6-i*.3,.2,.6,M(0xe6dccb),[0,.1+i*.2,1.6-i*.3]);box(g,1.6,2.6,.1,TBM(0x5a3a22),[0,1.9,.21]);}
 // thought bubble with the 'sister' portrait
 const BUB=G(scene);{const g=BUB;const wm=new THREE.MeshBasicMaterial({color:0xffffff});const b=new THREE.Mesh(new THREE.CircleGeometry(.7,32),wm);g.add(b);for(const[x,y,r]of[[-.55,-.75,.14],[-.75,-1.0,.08]]){const c=new THREE.Mesh(new THREE.CircleGeometry(r,16),wm);c.position.set(x,y,0);g.add(c);}
-  const sisT=ctex(256,320,(x,w,h)=>{x.fillStyle='#d8c39a';x.fillRect(0,0,w,h);x.fillStyle='#e7c4a3';x.beginPath();x.ellipse(w/2,h*.42,50,60,0,0,7);x.fill();x.fillStyle='#8a5a2b';x.beginPath();x.ellipse(w/2,h*.33,62,46,0,PI,0);x.fill();x.fillRect(w/2-62,h*.33,22,90);x.fillRect(w/2+40,h*.33,22,90);x.fillStyle='#2a1a12';x.fillRect(w/2-24,h*.4,10,6);x.fillRect(w/2+14,h*.4,10,6);x.fillStyle='#b24a5a';x.fillRect(w/2-14,h*.5,28,5);x.fillStyle='#4f7a9a';x.beginPath();x.ellipse(w/2,h*.95,90,70,0,0,7);x.fill();});
+  const sisT=ctex(256,320,(x,w,h)=>{x.fillStyle='#ffffff';x.fillRect(0,0,w,h);x.lineWidth=7;x.strokeStyle='#1a1410';x.fillStyle='#e85d9a';x.beginPath();x.ellipse(w/2,h*.98,82,78,0,0,7);x.fill();x.stroke();x.fillStyle='#7a3b1d';x.beginPath();x.ellipse(w/2,h*.42,86,92,0,0,7);x.fill();x.stroke();x.fillStyle='#fffaf4';x.beginPath();x.arc(w/2,h*.43,66,0,7);x.fill();x.stroke();x.fillStyle='#7a3b1d';x.beginPath();x.ellipse(w/2,h*.27,70,30,0,PI,0);x.fill();x.fillStyle='#1a1410';for(const sd of[-1,1]){x.beginPath();x.arc(w/2+sd*24,h*.43,9,0,7);x.fill();}x.fillStyle='#fff';for(const sd of[-1,1]){x.beginPath();x.arc(w/2+sd*24+3,h*.42,3,0,7);x.fill();}x.fillStyle='#ff8fa3';for(const sd of[-1,1]){x.beginPath();x.arc(w/2+sd*44,h*.5,9,0,7);x.fill();}x.strokeStyle='#1a1410';x.lineWidth=6;x.beginPath();x.arc(w/2,h*.5,18,.2,PI-.2);x.stroke();});
   const p=new THREE.Mesh(new THREE.PlaneGeometry(.6,.75),new THREE.MeshBasicMaterial({map:sisT}));p.position.z=.01;g.add(p);const fr=new THREE.Mesh(new THREE.RingGeometry(.34,.4,4),new THREE.MeshBasicMaterial({color:FGOLD}));fr.rotation.z=PI/4;fr.scale.set(1.05,1.3,1);fr.position.z=.012;g.add(fr);}
 // held / carried paintings
-const forger=man({shirt:0x8a5a3a,long:1,glasses:1,tie:FRED,hair:0x9c9c9c,pants:0x4a3a2a,shoes:0x3a2414});
+const forger=man({shirt:0x8a5a3a,long:1,glasses:1,tie:FRED,vshirt:1,pockets:1,hair:0x9c9c9c,pants:0x4a3a2a,shoes:0x3a2414});
 const priest=man({shirt:0x1c1c1c,long:1,collar:1,glasses:1,hair:0x9c9c9c,pants:0x1c1c1c,shoes:0x111111});
-const rich=man({shirt:0xf3e9d2,long:1,glasses:1,tie:FRED,hat:'straw',hatC:0xf3e9d2,pants:0xf3e9d2,shoes:0x8a4b2a});
-const dirA=man({shirt:0x5b3a8a,tie:FGOLD,hair:0x2a1a12,pants:0x2b2f3e,must:1});
-const reg=man({shirt:0x1e63c9,glasses:1,tie:0x112244,hair:0x6b3e1f,pants:0x2b3346});
-const cop=man({shirt:0x1b2a55,long:1,hat:'cap',hatC:0x1b2a55,pants:0x1b2a55,shoes:0x111111});
-const staff1=man({shirt:0xf39c12,hair:0x1a1a1a}),staff2=man({shirt:0x16a085,hat:'bun',hatC:0x5a3a1a});
+const rich=man({shirt:0xf3e9d2,long:1,glasses:1,tie:FRED,vshirt:1,hat:'straw',hatC:0xf3e9d2,pants:0xf3e9d2,shoes:0x8a4b2a});
+const dirA=man({shirt:0x5b3a8a,long:1,tie:FGOLD,vshirt:1,pockets:1,hair:0x2a1a12,pants:0x2b2f3e,must:1});
+const reg=man({shirt:0x1e63c9,glasses:1,tie:0x112244,lanyard:0xd62828,pockets:1,hair:0x6b3e1f,pants:0x2b3346});
+const cop=man({shirt:0x1b2a55,long:1,hat:'police',hatC:0x1b2a55,badge:1,pockets:1,belt:0x111111,pants:0x1b2a55,shoes:0x111111});
+const staff1=man({shirt:0xf39c12,hair:0x1a1a1a,lanyard:0x1e63c9}),staff2=man({shirt:0x16a085,hat:'bun',hatC:0x5a3a1a,lanyard:0x1e63c9});
 const fpeople=[forger,priest,rich,dirA,reg,cop,staff1,staff2];
 function carry(m,tex){const p=painting(scene,tex,.62,.78,[0,0,0]);p.who=m;return p;}
+const setPT=(p,tex)=>{p.canvas.material.map=tex;p.canvas.material.needsUpdate=true;};
 function holdAt(p){const m=p.who,ry=m.g.rotation.y,s=m.g.scale.y;p.position.set(m.g.position.x+Math.sin(ry)*.45*s,.98*s,m.g.position.z+Math.cos(ry)*.42*s);p.rotation.set(0,ry,0);p.scale.setScalar(s);}
 const cF=carry(forger,PT.lady),cP=carry(priest,PT.land),cR=carry(rich,PT.vase),cS=carry(staff1,PT.lady);const CARRY=[cF,cP,cR,cS];
 const cuffs=G(cop.B.hR);for(const x of[-.06,.06]){const t=new THREE.Mesh(new THREE.TorusGeometry(.06,.014,8,18),M(0xcfd6de,{metalness:.8,roughness:.2}));t.position.set(x,-.1,.05);cuffs.add(t);}
-const fHeld=[cF,cP,cR,cS,cuffs];const fProps=[EASEL,MUG,SIX,BIGSCR,CORK,CAR,BUB];
+const CHAIR=G(scene);box(CHAIR,.5,.07,.5,TBM(0x2a2e35),[0,.5,0]);box(CHAIR,.5,.55,.06,TBM(0x2a2e35),[0,.8,.24]);cyl(CHAIR,.03,.48,TBM(0x555a60),[0,.25,0]);
+const STREAM=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,1,12),new THREE.MeshStandardMaterial({color:0x5a3214,roughness:.2,metalness:.1}));scene.add(STREAM);
+const DRIPS=[];for(let j=0;j<4;j++){const d=new THREE.Mesh(new THREE.CylinderGeometry(.012,.02,.35,8),new THREE.MeshBasicMaterial({color:0x5a3214}));d.geometry.translate(0,-.175,0);d.position.set(-.12+j*.09,1.86-(j%2)*.05,.14);EASEL.add(d);DRIPS.push(d);}
+const fHeld=[cF,cP,cR,cS,cuffs];const fProps=[EASEL,MUG,SIX,BIGSCR,CORK,CAR,BUB,CHAIR,STREAM];
 // =================== UI ===================
 const ui=document.getElementById('ui'),fade=document.getElementById('fade');
 const capEl=document.createElement('div');capEl.className='t';capEl.style.cssText+='left:50%;top:62%;font-size:108px;';ui.appendChild(capEl);
@@ -98,7 +106,10 @@ const FIN=words[words.length-1].e+.9,FOV=44;const S={},T={};const P=s=>ph(s)-.06
 function cam(a,b=a,x=0,t=0,dr=.04,sh=0){const c=a.map((v,i)=>lerp(v,b[i],x));camera.position.set(c[0]+Math.sin(t*.7)*dr+sh*Math.sin(t*71),c[1]+Math.cos(t*.55)*dr*.7+sh*Math.cos(t*83),c[2]);camera.lookAt(c[3]+sh*.6*Math.sin(t*67),c[4],c[5]);}
 const hit=(t,a,d=.35)=>t<a?0:.07*Math.exp(-(t-a)/d*4);const idle=(t,p=0)=>.012*Math.sin(t*3+p);
 const SH=['he walked','for free','then he did','at another','and another','sometimes he dressed','sometimes he pulled','he told one','he never had','you see','he painted them','to make them','and the museums','they hung','and threw him','for nearly','he even gave','that was his','in 2008','and found copies','he spent years','but when they','nobody could','because he never','no money','no tax','nothing','and giving away','today'].map((p,i)=>[i===0?0:P(p),p]);
-SH.forEach(([s],i)=>{if(i)S['s'+i]=s;});const SEnd=i=>i+1<SH.length?SH[i+1][0]:FIN;const sv=i=>SH[i][0];const SI=p=>sv(SH.findIndex(x=>x[1]===p));
+const PLMAP={'he walked':'m1','for free':'m1','then he did':'m2','at another':'m3','and another':'m4','sometimes he dressed':'m2','sometimes he pulled':'ro','he told one':'m3','he never had':'m3','you see':'m1','he painted them':'stu','to make them':'stu',
+   'and the museums':'m4','they hung':'m2','and threw him':'din','for nearly':'map','he even gave':'six','that was his':'m1','in 2008':'off','and found copies':'off','he spent years':'off','but when they':'m1','nobody could':'m1','because he never':'m1','no money':'m1','no tax':'m1','nothing':'m1','and giving away':'m1','today':'m4'};
+SH.forEach(([s,p],i)=>{if(i&&PLMAP[p]!==PLMAP[SH[i-1][1]])S['s'+i]=s;});   
+const SEnd=i=>i+1<SH.length?SH[i+1][0]:FIN;const sv=i=>SH[i][0];const SI=p=>sv(SH.findIndex(x=>x[1]===p));
 T.free=ph('free');T.fake=ph('fake');T.coffee=ph('instant coffee');T.mist=ph('mistake');T.found=ph('found copies');T.caught=ph('caught him');T.crime=ph('not a crime');T.nosis=ph('never had a sister');
 // cards (numbers match the sources)
 label('FREE',50,15,230,T.free,SI('then he did'),'gbadge',-6);label('PRIEST',50,15,150,ph('priest')-.1,SI('sometimes he pulled'));
@@ -135,16 +146,15 @@ function update(t){
   for(const k in PL.map.hi)PL.map.hi[k].visible=false;PL.map.pin.visible=false;PL.map.plane.visible=false;PL.map.trail.visible=false;FRONT.visible=false;
   env('day');FV=FOV;BLUR=.8;CAPY=62;
   let i=0;while(i+1<SH.length&&t>=SH[i+1][0])i++;const a=SH[i][0],b=SEnd(i),u=t-a,x=k(t,a,b),key=SH[i][1];NOW=t;SHOT0=a;
-  const PLACE={'he walked':'m1','for free':'m1','then he did':'m2','at another':'m3','and another':'m4','sometimes he dressed':'m2','sometimes he pulled':'ro','he told one':'m3','he never had':'m3','you see':'m1','he painted them':'stu','to make them':'stu',
-   'and the museums':'m4','they hung':'m2','and threw him':'din','for nearly':'map','he even gave':'six','that was his':'m1','in 2008':'off','and found copies':'off','he spent years':'off','but when they':'m1','nobody could':'m1','because he never':'m1','no money':'m1','no tax':'m1','nothing':'m1','and giving away':'m1','today':'m4'}[key];
+  const PLACE=PLMAP[key];
   useSet(PLACE==='six'?'none':PLACE);const ID=idle(t);
   switch(key){
-  case 'he walked':{show(cF);on(forger,-.75,.2,.55,'happy',{aR:[.35,1.2,.4],aL:[.35,1.2,.4],y:ID});on(dirA,.95,-.3,-.55,t>1.4?'wow':'happy',{aL:[.4,.9,.3],aR:[.4,.9,.3],y:ID});
+  case 'he walked':{show(cF);setPT(cF,PT.lady);on(forger,-.75,.2,.55,'happy',{aR:[.35,1.2,.4],aL:[.35,1.2,.4],y:ID});on(dirA,.95,-.3,-.55,t>1.4?'wow':'happy',{aL:[.4,.9,.3],aR:[.4,.9,.3],y:ID});
     cam([-.5,1.15,2.0,-.45,1.05,.6],[0,1.6,5.0,0,1.5,-.3],ez(k(t,a+.3,b)),t,.02,hit(t,a+.05));FV=lerp(56,44,ez(k(t,a+.3,b)));CAPY=84;break;}
-  case 'for free':{cF.visible=true;cF.who=dirA;on(dirA,.35,.3,-.25,'wow',{aL:[.35,1.3,.4],aR:[.35,1.3,.4],hx:-.1,y:jumpY(t,9)*.15});on(forger,-1.0,.1,.5,'joy',{aR:[.3,.3],y:ID});cam([-.2,1.6,3.6,0,1.5,.2],[-.2,1.65,3.2,0,1.5,.2],x,t,.01,hit(t,T.free));CAPY=86;break;}
-  case 'then he did':{show(cF);on(forger,-.7,.2,.5,'happy',{aR:[.35,1.3,.4],aL:[.35,1.3,.4],y:ID});on(staff2,.85,-.2,-.5,'wow',{aL:[.4,1.0,.3],aR:[.4,1.0,.3],y:ID});cam([.8,1.6,5.0,0,1.5,-.4],[.6,1.6,4.6,0,1.5,-.4],x,t);CAPY=84;break;}
-  case 'at another':{show(cF);on(forger,.7,.2,-.5,'happy',{aR:[.35,1.3,.4],aL:[.35,1.3,.4],y:ID});on(staff1,-.85,-.2,.5,'wow',{aL:[.4,1.0,.3],aR:[.4,1.0,.3],y:ID});cam([-.8,1.6,5.0,0,1.5,-.4],[-.6,1.6,4.6,0,1.5,-.4],x,t);CAPY=84;break;}
-  case 'and another':{show(cF);on(forger,0,.3,0,'joy',{aR:[.35,1.3,.4],aL:[.35,1.3,.4],y:jumpY(t,6)*.3});cam([0,1.3,4.2,0,1.5,-.4],[0,1.9,6.0,0,1.6,-1],ez(x),t,.02);CAPY=84;break;}
+  case 'for free':{cF.visible=true;cF.who=dirA;setPT(cF,PT.lady);on(dirA,.35,.3,-.25,'wow',{aL:[.35,1.3,.4],aR:[.35,1.3,.4],hx:-.1,y:jumpY(t,9)*.15});on(forger,-1.0,.1,.5,'joy',{aR:[.3,.3],y:ID});cam([-.2,1.6,3.6,0,1.5,.2],[-.2,1.65,3.2,0,1.5,.2],x,t,.01,hit(t,T.free));CAPY=86;break;}
+  case 'then he did':{show(cF);setPT(cF,PT.land);on(forger,-.7,.2,.5,'happy',{aR:[.35,1.3,.4],aL:[.35,1.3,.4],y:ID});on(staff2,.85,-.2,-.5,'wow',{aL:[.4,1.0,.3],aR:[.4,1.0,.3],y:ID});cam([.8,1.6,5.0,0,1.5,-.4],[.6,1.6,4.6,0,1.5,-.4],x,t);CAPY=84;break;}
+  case 'at another':{show(cF);setPT(cF,PT.vase);on(forger,.7,.2,-.5,'happy',{aR:[.35,1.3,.4],aL:[.35,1.3,.4],y:ID});on(staff1,-.85,-.2,.5,'wow',{aL:[.4,1.0,.3],aR:[.4,1.0,.3],y:ID});cam([-.8,1.6,5.0,0,1.5,-.4],[-.6,1.6,4.6,0,1.5,-.4],x,t);CAPY=84;break;}
+  case 'and another':{show(cF);setPT(cF,PT.abs);on(forger,0,.3,0,'joy',{aR:[.35,1.3,.4],aL:[.35,1.3,.4],y:jumpY(t,6)*.3});cam([0,1.3,4.2,0,1.5,-.4],[0,1.9,6.0,0,1.6,-1],ez(x),t,.02);CAPY=84;break;}
   case 'sometimes he dressed':{show(cP);on(priest,0,.3,.1,'happy',{aR:[.35,1.3,.4],aL:[.35,1.3,.4],y:ID});sparkle(t,0,2.4,.3,.5);cam([.3,1.95,2.5,0,1.85,.3],[.25,1.9,2.2,0,1.82,.3],x,t);CAPY=84;break;}
   case 'sometimes he pulled':{FRONT.visible=true;CAR.visible=true;const cx=lerp(-1.9,-.3,ez(k(t,a,a+1.4)));CAR.position.set(cx,0,-2.6);CAR.rotation.y=0;
     if(t>a+1.5){show(cR);on(rich,1.2,-1.2,-.3,'joy',{...(t<a+2.2?walkP(t,8,.4):{}),aR:[.35,1.3,.4],aL:[.35,1.3,.4]});}cam([1.2,1.6,7.2,0,1.2,-2.6],[.8,1.6,6.6,.3,1.3,-2.6],x,t,.02);CAPY=88;break;}
@@ -155,22 +165,27 @@ function update(t){
   case 'you see':{cam([0,2.2,1.8,0,2.2,-3.9],[0,2.2,1.2,0,2.2,-3.9],ez(x),t,.01,hit(t,T.fake));FV=lerp(40,52,ez(k(t,T.fake-.3,T.fake+.2)));CAPY=88;break;}
   case 'he painted them':{EASEL.visible=true;EASEL.position.set(.4,0,-1.2);EASEL.rotation.y=-.35;EASEL.stain.visible=false;on(forger,-.55,-.7,.7,'focus',{aR:[.3,1.6,.4+.4*Math.sin(t*12),.3*Math.cos(t*9)],aL:[.3,.3],lean:.05,y:ID});
     cam([-.4,1.6,3.6,0,1.4,-1],[-.2,1.65,3.1,0,1.45,-1],x,t);CAPY=84;break;}
-  case 'to make them':{EASEL.visible=true;EASEL.position.set(0,0,-1.2);EASEL.rotation.y=0;EASEL.stain.visible=true;const sp=k(t,T.coffee+.2,b-.3);EASEL.stain.scale.setScalar(Math.max(.01,sp));EASEL.stain.material.opacity=.9*Math.min(1,sp*2);
-    MUG.visible=true;const tl=k(t,a+.3,T.coffee+.3);MUG.position.set(.12,2.0,-1.0);MUG.rotation.z=lerp(0,2.0,tl);MUG.pour.visible=false;
-    cam([0,1.8,1.4,0,1.6,-1.2],[0,1.7,1.1,0,1.5,-1.2],x,t);FV=50;CAPY=86;break;}
+  case 'to make them':{EASEL.visible=true;EASEL.position.set(.25,0,-1.2);EASEL.rotation.y=-.25;EASEL.stain.visible=true;const sp=k(t,T.coffee+.1,b-.2);EASEL.stain.scale.set(Math.max(.01,.35+.65*sp),Math.max(.01,.25+.75*sp),1);EASEL.stain.material.opacity=Math.min(.95,sp*2.2);
+    const tl=k(t,a+.2,T.coffee);on(forger,-.55,-.8,.9,'focus',{aR:[.35,lerp(1.4,2.35,tl),lerp(.5,.1,tl)],aL:[.14,0],lean:.06,y:ID});
+    MUG.visible=true;forger.g.updateMatrixWorld(true);forger.B.hR.getWorldPosition(V);MUG.position.set(V.x+.06,V.y+.1,V.z);MUG.rotation.set(0,0,-lerp(0,1.9,tl));
+    STREAM.visible=tl>.95&&t<b-.25;if(STREAM.visible){const top=new THREE.Vector3(V.x+.16,V.y+.08,V.z),bot=new THREE.Vector3(V.x+.16,1.9,-1.05);STREAM.position.copy(top).add(bot).multiplyScalar(.5);STREAM.scale.y=top.distanceTo(bot);STREAM.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),top.clone().sub(bot).normalize());}
+    DRIPS.forEach((d,j)=>{const g2=k(t,T.coffee+.3+j*.15,b);d.visible=g2>0;d.scale.y=Math.max(.01,g2);});
+    cam([.9,1.7,1.9,0,1.5,-1.1],[.8,1.65,1.6,0,1.45,-1.1],x,t);FV=52;CAPY=86;break;}
   case 'and the museums':{on(forger,0,.3,0,'joy',{aR:[.3,.3],y:ID});[[dirA,-1.1,-.6,.4],[staff1,1.1,-.6,-.4],[staff2,0,-1.9,0]].forEach(([m,px,pz,ry],j)=>on(m,px,pz,ry,'joy',{aR:[.6,1.2,1.4+.5*Math.sin(t*18+j)],aL:[.6,1.2,1.4+.5*Math.cos(t*18+j)],y:ID}));sparkle(t,0,2.4,.3,.8);
     cam([0,1.8,5.4,0,1.5,-.8],[0,1.8,4.9,0,1.5,-.8],x,t);CAPY=86;break;}
-  case 'they hung':{show(cS);const up=ez(k(t,a,b-.4));on(staff1,-.9,-2.4,.4,'focus',{aR:[.3,lerp(1.2,2.4,up),.2],aL:[.3,lerp(1.2,2.4,up),.2]});cS.position.set(-.35,lerp(1.4,2.3,up),-3.6);cS.rotation.set(0,0,0);cS.scale.setScalar(1.2);on(forger,.85,-.6,-.5,'joy',{y:ID});
+  case 'they hung':{PL.m2.pts[1].visible=false;show(cS);setPT(cS,PT.lady);const up=ez(k(t,a,b-.4));on(staff1,-.75,-2.6,.35,'focus',{aR:[.3,lerp(1.2,2.4,up),.2],aL:[.3,lerp(1.2,2.4,up),.2]});cS.position.set(0,lerp(1.5,2.2,up),-3.82);cS.rotation.set(0,0,0);cS.scale.setScalar(1.2);on(forger,.85,-.6,-.5,'joy',{y:ID});
     cam([.4,2.2,4.4,0,2.0,-3],[.2,2.3,3.9,0,2.1,-3],x,t);CAPY=88;break;}
   case 'and threw him':{on(forger,-.6,-.8,.2,'joy',{aR:[.3,1.5,.4],y:ID});on(dirA,.9,-.8,-.2,'laugh',{aR:[.3,2.2,.3],y:ID});on(staff2,-1.8,-2.6,.3,'happy',{y:ID});on(staff1,1.9,-2.6,-.3,'happy',{aL:[.3,2.0,.4],y:ID});
     cam([0,2.1,4.6,0,1.4,-1.6],[0,2.0,4.1,0,1.4,-1.6],x,t,.02);CAPY=86;break;}
   case 'for nearly':{BLUR=0;const f=k(t,a+.3,b-.6);LIT.forEach((s,j)=>{s.visible=j<Math.ceil(f*20);s.scale.y=1+.6*bump(t,a+.3+j*(b-a-.9)/20,a+.6+j*(b-a-.9)/20);});
     PINS.forEach((p,j)=>{const s=LIT[j];if(!s)return;const ta=a+.5+j*(b-a-1.1)/20;p.visible=t>ta;p.position.set(s.c[0],Math.max(0,1.2*(1-pop(t,ta,.3))),s.c[1]);p.scale.setScalar(1.2);});
     const h=lerp(30,22,ez(x));camera.position.set(mx(-96),h,mz(38)+h*.62);camera.lookAt(mx(-96),0,mz(38));FV=44;CAPY=86;break;}
-  case 'he even gave':{SIX.visible=true;SIX.position.set(0,0,0);const px=lerp(0,11.5,ez(x));show(cF);cF.who=forger;on(forger,px-.6,-.6,PI/2-.4,'happy',walkP(t,8,.4));cam([px,2.0,3.6,px,1.8,-2.2],undefined,0,t,.01);FV=48;CAPY=84;
+  case 'he even gave':{SIX.visible=true;SIX.position.set(0,0,0);const px=lerp(0,11.5,ez(x));show(cF);cF.who=forger;setPT(cF,PT.lady);on(forger,px-.6,-.6,PI/2-.4,'happy',walkP(t,8,.4));cam([px,2.0,3.6,px,1.8,-2.2],undefined,0,t,.01);FV=48;CAPY=84;
     if(t>ph('six different')){camera.position.set(5.75,2.3,lerp(8,13,ez(k(t,ph('six different'),b)))+0);camera.lookAt(5.75,2.0,-2.2);}break;}
   case 'that was his':{on(forger,0,.5,0,t<T.mist?'happy':'wow',{aL:[.3,.2],aR:[.3,.2],hx:-.05,y:ID});cam([0,1.8,3.4,0,1.75,.5],[0,1.8,2.3,0,1.75,.5],ez(x),t,.01,hit(t,T.mist));FV=lerp(40,56,ez(x));CAPY=82;break;}
-  case 'in 2008':{pcSet(1);on(reg,.9,.2,-.6,'focus',{aR:[.3,1.2,.6+.2*Math.sin(t*20)],aL:[.3,1.2,.6+.2*Math.cos(t*20)],lean:.08,y:0});reg.g.position.y=0;cam([-.6,1.8,3.8,1.1,1.3,-.5],[-.4,1.8,3.3,1.1,1.3,-.5],x,t);CAPY=84;break;}
+  case 'in 2008':{pcSet(1);CHAIR.visible=true;const ry=PC.rotation.y,sx2=PC.position.x+Math.sin(ry)*.78,sz=PC.position.z+Math.cos(ry)*.78;CHAIR.position.set(sx2,0,sz);CHAIR.rotation.y=ry;
+    on(reg,sx2,sz,ry+PI,'focus',{lL:[1.5,1.5],lR:[1.5,1.5],y:-.33,aR:[.3,1.25,.7+.2*Math.sin(t*22)],aL:[.3,1.25,.7+.2*Math.cos(t*22)],lean:.12});
+    const dx=Math.sin(ry),dz=Math.cos(ry),lx=Math.cos(ry),lz=-Math.sin(ry),cxp=PC.position.x-dx*1.5+lx*1.1,czp=PC.position.z-dz*1.5+lz*1.1;cam([cxp,1.7,czp,sx2,1.4,sz],[cxp+lx*.2,1.7,czp+lz*.2,sx2,1.4,sz],x,t);FV=46;CAPY=86;break;}
   case 'and found copies':{pcSet(Math.min(6,1+Math.floor(6*k(t,a+.1,a+1.2))));BIGSCR.visible=true;BIGSCR.position.set(1.4,1.45,1.6);BIGSCR.rotation.y=-.5;on(reg,.45,2.2,.4,t>T.found+.4?'wow':'focus',{aL:[.6,1.2,.6],aR:[.6,1.2,.6],y:ID});
     cam([.3,1.7,4.8,.75,1.55,1.4],[.35,1.7,4.4,.75,1.55,1.4],x,t,.02,hit(t,T.found+.5));CAPY=86;break;}
   case 'he spent years':{CORK.visible=true;CORK.position.set(-1.6,2.0,-3.85);on(reg,-.4,-2.3,-.6,'focus',{aR:[.4,1.9,.5],aL:[.14,0],y:ID});cam([-.9,2.0,1.6,-1.2,1.95,-3.8],[-1.1,2.0,1.1,-1.3,1.95,-3.8],x,t);CAPY=86;break;}
@@ -185,7 +200,7 @@ function update(t){
   case 'today':{on(forger,-.9,-.9,.3,'joy',{aR:[.6,.4],y:ID});[[staff1,.5,-2.0,-.2],[staff2,1.5,-1.7,-.4],[reg,2.1,-.6,-.6]].forEach(([m,px,pz,ry],j)=>on(m,px,pz,ry+PI*.72,'happy',{y:ID}));sparkle(t,0,2.2,-3.6,1.0);
     const e2=k(t,b-1.0,b-.1);cam([0,2.2,5.6,0,2.0,-2],[0,2.2,3.0,0,2.2,-3.9],ez(e2),t,.02);CAPY=86;break;}
   }
-  CARRY.forEach(p=>{if(p.visible&&p!==cS)holdAt(p);});bills.visible=false;
+  CARRY.forEach(p=>{if(p.visible&&p!==cS)holdAt(p);});cF.who=key==='for free'?dirA:forger;for(const k2 of['m1','m2','m3','m4'])PL[k2].pts.forEach(p=>p.visible=!(key==='they hung'&&k2==='m2'&&p===PL.m2.pts[1]));bills.visible=false;
   if(PLACE==='six'){scene.fog=null;}
   camera.fov=FV;camera.updateProjectionMatrix();if(SETS[PLACE])SET.update(t);if(PLACE==='map'||!SETS[PLACE])scene.fog=null;
   const fr=x2=>x2-Math.floor(x2);dust.visible=PLACE!=='map';dust.children.forEach((d,j)=>{d.position.set(camera.position.x-2.6+5.2*fr(d.u[0]+t*.012*(j%2?1:-1)),.2+4.6*fr(d.u[1]+t*.02),camera.position.z-6+4*d.u[2]);});
