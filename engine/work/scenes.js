@@ -1,11 +1,11 @@
 // ===== scene presets: SCN.street(P) / office / diner / beach build a dense, layered set under group P.
 // Acting area kept clear: x -1.5..1.5, z -0.5..1.2 (characters stand at y=0). Returns {cam:[x,y,z,lx,ly,lz], fov, update(t)}.
-// Layers: foreground clutter z 1.3..2.6 (frames the bottom corners), midground z -0.8..-4, background z < -4.
+// Layers: low foreground clutter (SCN.fg, nothing over 0.35 tall in x -1.2..1.2, z 0..2.3), midground z -0.8..-4 filling y 0.8..2.6 behind the actors, background z < -4.
 const SCN={};{
 const R=(a,b)=>a+(b-a)*rnd(),PK=a=>a[Math.floor(rnd()*a.length)];
 const rep=(t,x,y)=>{const m=t.clone();m.repeat.set(x,y);m.wrapS=m.wrapT=THREE.RepeatWrapping;m.needsUpdate=true;return m;};
 const plane=(P,w,d,mat,p)=>{const m=add(P,new THREE.PlaneGeometry(w,d),mat,p);m.rotation.x=-PI/2;m.castShadow=false;return m;};
-const HERO=[0,1.12,3.35,0,1.0,0];
+const HERO=[0,.8,2.4,0,1.15,.2];
 // interior shell: floor, back wall with window holes (+ painted view behind), side walls, ceiling
 function room(P,o){const w=o.w||6,h=o.h||3.2,bz=o.back??-4.2,fz=o.front??4.5,d=fz-bz;
   const fl=add(P,new THREE.BoxGeometry(w+.4,.1,d),LIB.mat(o.floorCol||0xffffff,rep(o.floor,(w+.4)/(o.fs||1.6),d/(o.fs||1.6))),[0,-.05,(bz+fz)/2]);fl.castShadow=false;
@@ -46,11 +46,11 @@ SCN.street=P=>{const K=KIT.set({ground:'cobble',far:'',scatter:{grass:0,flowers:
   LIB.tufts(P,0,-1.4,6,.3,22,.5);LIB.tufts(P,0,-8.0,16,.4,30,.6);LIB.rubble(P,0,-.4,40,2.6,.5,[0xb8b2a6,0xcfc9bd,0x9a948a,0xe0a85a]);
   for(let i=0;i<30;i++)LIB.decal(P,.12,.09,null,[R(-3,3),.003,R(-1.4,2.8)]).rotation.set(-PI/2,0,R(0,6));
   for(let i=0;i<30;i++){const l=LIB.sph(P,.03,PK([0xe8833a,0xd8322a,0xf2c230,0xb5713d]),[R(-3,3),.008,R(-1.5,3)],null,.006,[1,.2,.7]);}
-  // foreground clutter framing the bottom of the frame
-  LIB.hydrant(P,-.42,1.85,{ry:.5,s:1.1});LIB.planter(P,.55,2.05,{w:.9,ry:-.15});LIB.trashBag(P,-.62,2.35,{bs:1.1});LIB.crate(P,-.2,2.6,{fruit:0xe53935,s:.8,ry:.2});LIB.cone(P,.45,2.6,{ry:.3,s:.9});
-  LIB.papers(P,.1,1.45,{n:3,ry:-.5});LIB.papers(P,-.45,1.35,{n:1,ry:.4});LIB.soda(P,.3,1.6,{lying:1,ry:.6});LIB.soda(P,-.15,1.75,{col:0x2f6fbf});LIB.tufts(P,0,1.8,1.6,.5,10,.32);LIB.rubble(P,0,1.8,40,.9,.55,[0xb8b2a6,0xcfc9bd,0x9a948a,0xe0a85a]);
-  for(let i=0;i<10;i++)LIB.sph(P,.035,PK([0xe8833a,0xd8322a,0xf2c230]),[R(-.7,.7),.01,R(1.3,2.4)],null,.006,[1,.2,.7]);
-  return{cam:HERO,fov:56,update:t=>K.update(t)};};
+  // upper frame: string lights, bunting, hanging basket, tree canopy, awning over the newsstand
+  LIB.stringLights(P,[-1.3,3.0,-1.25],[2.9,2.9,-1.0],{sag:.45});LIB.bunting(P,[-6.2,3.6,-8.4],[6.2,3.6,-8.4],{sag:.5});LIB.bunting(P,[-2.1,3.3,-8.4],[-1.3,3.4,-1.25],{sag:.4});LIB.hangingPlant(P,-1.05,2.9,-1.25,{l:.3});
+  LIB.streetTree(P,1.35,-1.9,{ts:1.05});LIB.awning(P,-2.2,2.3,-1.6,1.4,{a:'#2f6fbf',b:'#ffffff',d:.6});LIB.hangingSign(P,.4,3.1,-1.3,{text:'SALE',w:.7,col:0xd8322a,bg:'#d8322a',ink:'#fff'});
+  SCN.fg(P,'street');
+  return{cam:HERO,fov:50,update:t=>K.update(t)};};
 
 // ---------------- OFFICE: open-plan office, windows onto the city
 SCN.office=P=>{const r=room(P,{w:6,h:3.2,back:-4.3,floor:LIB.T.carpet,floorCol:0x8fa3c0,fs:2,wallCol:0xeef0e4,holes:[{x:-1.75,w:1.3,y0:.95,y1:2.55},{x:1.75,w:1.3,y0:.95,y1:2.55}],view:'city'});
@@ -68,9 +68,13 @@ SCN.office=P=>{const r=room(P,{w:6,h:3.2,back:-4.3,floor:LIB.T.carpet,floorCol:0
   // floor scatter: dropped papers, pens, cables
   for(let i=0;i<14;i++){const p=LIB.box(P,.21,.004,.29,PK([0xfbfaf5,0xfff6c9,0xe9f2ff]),[R(-2.6,2.6),.004,R(-3.6,2.8)],LIB.T.news,.003);p.rotation.y=R(0,6);}
   for(let i=0;i<10;i++){const p=LIB.rod(P,[0,0,0],[.14,0,0],.006,PK([0xd8322a,0x2f6fbf,0x222222,0xf2c230]),.003);p.position.set(R(-2.4,2.4),.008,R(-3.4,2.6));p.rotation.y=R(0,6);}
-  // foreground: desk corner with clutter bottom-left, plant + bin + box bottom-right
-  LIB.desk(P,-.8,2.3,{ry:.3,w:1.3});LIB.pottedPlant(P,.66,2.1,{kind:'bush',ps:.9});LIB.binSmall(P,.32,1.75,{col:0x2f6fbf});LIB.cardboard(P,.42,2.75,{w:.45,h:.3,flap:1,ry:-.3});LIB.officeChair(P,.78,1.45,{ry:-2.3,col:0x2f6f5a});LIB.soda(P,-.2,1.5,{lying:1,ry:2});LIB.pens(P,.05,1.7,{}).rotation.z=PI/2;LIB.papers(P,-.1,1.6,{n:4,ry:.5});LIB.mug(P,.15,1.45,{col:0xd8322a});
-  return{cam:HERO,fov:56};};
+  // cubicle partitions right behind the actors, corkboard, binders, beams + hanging plants/sign fill the upper frame
+  LIB.partition(P,-.85,-.95,{w:1.6});LIB.partition(P,.85,-1.0,{w:1.6,col:0x9fb27a});LIB.pottedPlant(P,-1.6,-.9,{y:1.27,kind:'fern',ps:.6});LIB.mug(P,.2,-1.0,{y:1.27});LIB.papers(P,1.2,-1.0,{y:1.27,n:3,s:.6});
+  LIB.corkboard(P,-1.0,1.9,-4.27,{w:.6,h:.5});LIB.binders(P,2.3,2.3,-4.15,{w:.8});LIB.binders(P,-2.45,2.2,-4.15,{w:.8});
+  for(const z of[-.6,-2.0,-3.4])LIB.beam(P,2.98,z,6,{col:0xd9dde3,h:.18,d:.14});LIB.pipe(P,[-3,2.75,-3.9],[3,2.75,-3.9],{r:.07});
+  LIB.hangingPlant(P,-1.1,3.2,-1.6,{l:.5});LIB.hangingPlant(P,1.3,3.2,-2.4,{l:.55});LIB.hangingSign(P,.2,3.2,-2.6,{text:'TEAM BLUE',w:1.0,col:0x2f6fbf,bg:'#2f6fbf',ink:'#fff',l:.45});
+  SCN.fg(P,'indoor');
+  return{cam:HERO,fov:50};};
 
 // ---------------- DINER: checker floor, counter + stools, open kitchen with shelves and menu boards
 SCN.diner=P=>{const r=room(P,{w:6,h:3.2,back:-4.3,floor:LIB.T.checker,fs:1.2,wallCol:0xfff1d6,wallMap:LIB.T.wallpaper,baseCol:0x2aa1a8,holes:[{x:-2.2,w:1.1,y0:1.0,y1:2.4},{x:2.35,w:.9,y0:1.0,y1:2.4}],view:'trees'});
@@ -89,9 +93,12 @@ SCN.diner=P=>{const r=room(P,{w:6,h:3.2,back:-4.3,floor:LIB.T.checker,fs:1.2,wal
   // floor scatter: crumbs, napkins, straws
   for(let i=0;i<20;i++){const n=LIB.box(P,.1,.004,.1,0xffffff,[R(-2.6,2.6),.004,R(-1.8,2.8)],null,.003);n.rotation.y=R(0,6);}
   for(let i=0;i<18;i++)LIB.sph(P,.014,PK([0xc98a4e,0xf2c230,0xd8322a]),[R(-2.5,2.5),.006,R(-1.7,2.8)],null,0,[1,.5,1]);
-  // foreground: corner table with breakfast bottom-left, stool + mop bucket bottom-right
-  LIB.dinerTable(P,-.75,2.25,{w:.95});LIB.stool(P,.5,2.05,{});LIB.stool(P,.35,2.75,{col:0x2aa1a8});LIB.wetFloor(P,.42,1.55,{ry:-.5,s:.7});LIB.mug(P,-.3,1.45,{col:0xffffff}).rotation.z=PI/2;LIB.pot(P,-.4,1.75,{col:0xf2c230,lid:false,soup:0xb8d8f0});LIB.mug(P,.25,1.5,{col:0x2f6fbf});
-  return{cam:HERO,fov:56};};
+  // upper frame: beams, string lights, hanging signs and pennants
+  for(const z of[-1.0,-2.9])LIB.beam(P,3.0,z,6,{col:0xb5553a});LIB.stringLights(P,[-2.9,2.95,-1.2],[2.9,2.95,-1.2],{sag:.4});LIB.stringLights(P,[-2.9,2.95,-3.4],[2.9,2.95,-3.4],{sag:.35,cols:[0xff8a7a,0xfff1a0]});
+  LIB.hangingSign(P,-.9,2.9,-1.0,{text:'PIE',w:.6,col:0xd8322a,bg:'#d8322a',ink:'#fff',l:.35});LIB.hangingSign(P,1.0,2.9,-1.0,{text:'OPEN 24H',w:.9,col:0x2aa1a8,bg:'#2aa1a8',ink:'#fff',l:.35});
+  LIB.bunting(P,[-2.9,2.7,-4.1],[2.9,2.7,-4.1],{sag:.25});for(let i=0;i<4;i++)LIB.poster(P,-2.65+i*.42,2.1-(i%2)*.15,-4.25,{w:.28});
+  SCN.fg(P,'indoor');
+  return{cam:HERO,fov:50};};
 
 // ---------------- BEACH: sand, umbrellas, dock, boats on a sparkling sea, lighthouse far away
 SCN.beach=P=>{const K=KIT.set({ground:'sand',hills:'green',far:'',scatter:{grass:0,flowers:0,rocks:0,bushes:0}});P.add(K);
@@ -111,16 +118,80 @@ SCN.beach=P=>{const K=KIT.set({ground:'sand',hills:'green',far:'',scatter:{grass
   // palms
   LIB.palm(P,-2.7,-2.6,{h:4.2,bend:1.3,ry:-.25});LIB.palm(P,-4.6,-3.3,{h:3.6,bend:.8,ry:.4});LIB.palm(P,3.6,-2.4,{h:4.4,bend:1.2,ry:PI+.3});LIB.palm(P,5.8,-4.2,{h:3.6,ry:PI});
   // midground: umbrellas, chairs, towels, cooler, ball
-  LIB.umbrella(P,-1.55,-1.8,{a:'#ff5d73',b:'#fff6e6'});LIB.towel(P,-1.3,-1.6,{ry:.3});LIB.deckChair(P,-.6,-2.2,{ry:.35,a:'#2f6fbf'});LIB.deckChair(P,-2.3,-1.9,{ry:-.2,a:'#f2c230'});
-  LIB.umbrella(P,1.75,-2.9,{a:'#2aa1a8',b:'#ffd24a',tilt:-.15});LIB.deckChair(P,1.3,-2.5,{ry:-.3,a:'#e53935'});LIB.towel(P,2.3,-2.3,{ry:-.5,a:'#ff9ec4',b:'#ffffff'});LIB.cooler(P,.85,-1.5,{ry:.3});LIB.beachBall(P,.2,-1.2,{});
-  LIB.sandCastle(P,-.3,-3.2,{cs:.8,ry:.3});LIB.bucket(P,.25,-3.0,{col:0xf2c230});LIB.lifebuoy(P,-1.0,-.9,{});LIB.cooler(P,2.6,-1.6,{col:0xe53935,ry:-.4});
+  LIB.umbrella(P,-1.25,-1.35,{a:'#ff5d73',b:'#fff6e6'});LIB.towel(P,-1.3,-1.6,{ry:.3});LIB.deckChair(P,-.6,-2.2,{ry:.35,a:'#2f6fbf'});LIB.deckChair(P,-2.3,-1.9,{ry:-.2,a:'#f2c230'});
+  LIB.umbrella(P,1.55,-1.6,{a:'#2aa1a8',b:'#ffd24a',tilt:-.15});LIB.deckChair(P,1.3,-2.5,{ry:-.3,a:'#e53935'});LIB.towel(P,2.3,-2.3,{ry:-.5,a:'#ff9ec4',b:'#ffffff'});LIB.cooler(P,1.0,-1.0,{ry:.3});LIB.beachBall(P,.05,-1.1,{});
+  LIB.sandCastle(P,-.9,-.9,{cs:.7,ry:.3});LIB.bucket(P,-.5,-.8,{col:0xf2c230});LIB.lifebuoy(P,-1.0,-.9,{});LIB.cooler(P,2.6,-1.6,{col:0xe53935,ry:-.4});
   // beach scatter: shells, starfish, dune grass, pebbles, footprints
   for(let i=0;i<40;i++){const x=R(-3.5,3.5),z=R(-4.2,3);if(Math.abs(x)<1.5&&z>-.5&&z<1.2)continue;PK([LIB.shell,LIB.shell,LIB.conch,LIB.starfish])(P,x,z,{});}
   for(const[x,z,n]of[[-3,-1.2,2],[3.2,-.8,2],[-2.4,.2,1],[2.6,.4,1],[-5,-2.5,2],[5,-2,2],[-3.8,-3.6,1],[4.3,-3.2,1]])LIB.dune(P,x,z,{n,s:1.3});
   LIB.rubble(P,0,-1,50,3.5,.4,[0xd9c7a6,0xb8a88a,0xf3efe4,0xc79a5c]);
   for(let i=0;i<14;i++){const f=add(P,new THREE.CircleGeometry(.05,10),new THREE.MeshBasicMaterial({color:0xb8925a,transparent:true,opacity:.5,depthWrite:false}),[.9+i*.18+(i%2)*.1,.014,-1.0-i*.35]);f.rotation.x=-PI/2;f.scale.set(.7,1.3,1);}
-  // foreground: sand castle, bucket and spade, shells, dune grass
-  LIB.sandCastle(P,-.45,1.9,{ry:.4});LIB.bucket(P,.05,2.0,{col:0xe53935});LIB.starfish(P,.3,1.55,{ss:1.4});LIB.conch(P,.42,1.85,{ss:1.3});LIB.shell(P,.1,1.45,{ss:1.5});LIB.shell(P,-.15,1.5,{ss:1.3});LIB.crab(P,-.05,1.65,{ry:.3,s:1.2});
-  LIB.surfboard(P,.6,2.25,{ry:-.3,tilt:-.12});LIB.dune(P,.45,2.5,{n:2,s:1.0});LIB.dune(P,-.62,2.4,{n:2,s:1.0});LIB.beachBall(P,.62,1.5,{r:.16});LIB.flipflops(P,-.35,1.4,{ry:.5});LIB.towel(P,.2,2.9,{ry:.2,a:'#ff5d73',b:'#ffffff'});for(let i=0;i<8;i++)LIB.shell(P,R(-.7,.7),R(1.3,2.3),{ss:R(.8,1.3)});LIB.rubble(P,0,1.9,26,1.0,.5,[0xd9c7a6,0xf3efe4,0xc79a5c]);
-  return{cam:HERO,fov:56,update:t=>{K.update(t);seaT.offset.set(t*.01,t*.004);foam.position.z=-6.2+.12*Math.sin(t*1.2);gulls.children.forEach((g,i)=>{g.children.slice(-2).forEach((w,j)=>w.rotation.x=(j?1:-1)*(.4+.5*Math.sin(t*6+i)));});}};};
+  // tiki bar right behind the actors, net, kites and bunting for the upper frame
+  {const tb=G(P,[.2,0,-2.6]);LIB.counter(tb,0,0,{w:2.0,col:0xa8794a,top:0x6b4226,stools:false,stuff:false});for(const s of[-1,1]){LIB.rod(tb,[s*1.05,0,-.1],[s*1.05,2.3,-.1],.06,0x8a6a48);}
+    const roof=add(tb,new THREE.ConeGeometry(1.7,.7,4,1,true),LIB.mat(0xe2c25a,KIT.tex.thatch,{side:THREE.DoubleSide}),[0,2.6,-.1]);roof.rotation.y=PI/4;roof.scale.z=.7;
+    LIB.hangingSign(tb,0,2.25,.3,{text:'TIKI BAR',w:1.1,col:0x6b4226,bg:'#6b4226',ink:'#ffd24a',l:.05});LIB.stringLights(tb,[-1.05,2.2,.25],[1.05,2.2,.25],{sag:.25});
+    for(let i=0;i<5;i++)LIB.flask(tb,-.8+i*.38,0,{y:1.0,kind:'bottle',fs:1.2});LIB.mug(tb,.3,.1,{y:1.0,col:0xf2c230});for(const x of[-.7,0,.7])LIB.stool(tb,x,.6,{col:0x2aa1a8});}
+  for(const s of[-1,1])LIB.rod(P,[s*2.8,0,-3.6],[s*2.8,2.2,-3.6],.03,0xf3efe4);{const nt=add(P,new THREE.PlaneGeometry(5.6,.6),new THREE.MeshToonMaterial({gradientMap:TGR,map:ctex(256,32,(x,w,h)=>{x.strokeStyle='#fff';x.lineWidth=2;for(let i=0;i<w;i+=8){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();}for(let j=0;j<h;j+=8){x.beginPath();x.moveTo(0,j);x.lineTo(w,j);x.stroke();}x.fillStyle='#fff';x.fillRect(0,0,w,4);}),alphaTest:.5,side:THREE.DoubleSide}),[0,1.85,-3.6]);nt.castShadow=false;}
+  LIB.bunting(P,[-2.7,3.4,-2.6],[3.6,3.4,-2.4],{sag:.5});for(const[x,y,z,c]of[[-2,5.5,-12,0xe53935],[3,6.5,-16,0xf2c230]]){const k=G(P,[x,y,z]);const kt=add(k,new THREE.OctahedronGeometry(.6,0),LIB.mat(c),[0,0,0]);kt.scale.set(1,1.3,.08);LIB.rod(k,[0,-.8,0],[-1.5,-y+.2,6],.008,0xffffff,0);}
+  SCN.fg(P,'beach');
+  return{cam:HERO,fov:50,update:t=>{K.update(t);seaT.offset.set(t*.01,t*.004);foam.position.z=-6.2+.12*Math.sin(t*1.2);gulls.children.forEach((g,i)=>{g.children.slice(-2).forEach((w,j)=>w.rotation.x=(j?1:-1)*(.4+.5*Math.sin(t*6+i)));});}};};
+
+// ---------------- low foreground strip: dense ground clutter (nothing over 0.35 tall) from just behind the actors to the camera
+SCN.fg=(P,kind='grass',o={})=>{const g=G(P),x0=o.x||2.6,z0=o.z0??-1.8,z1=o.z1??2.2,n=o.n||1;const rz=()=>z0+(z1-z0)*Math.pow(rnd(),.8),rx=()=>R(-x0,x0);
+  const leaves=(cols,k)=>{for(let i=0;i<k;i++){const l=LIB.sph(g,R(.025,.045),PK(cols),[rx(),.008,rz()],null,.005,[1,.18,.6]);l.rotation.y=R(0,6);}};
+  if(kind==='grass'){LIB.tufts(g,0,(z0+z1)/2,2*x0,z1-z0,Math.round(90*n),.42);LIB.poppies(g,0,(z0+z1)/2,2*x0,z1-z0,Math.round(30*n),.5);LIB.rubble(g,0,(z0+z1)/2,Math.round(40*n),x0,.45,[0xb8aa94,0x9a948a,0xd9cfbd]);
+    for(let i=0;i<60*n;i++){const f=LIB.sph(g,R(.02,.035),PK([0xffffff,0xffe45c,0xff9ec4,0xc9b6ff]),[rx(),R(.06,.16),rz()],null,.005);}leaves([0x8fbf4f,0xc9a35e,0x7a9a3a],30*n);}
+  else if(kind==='street'){LIB.rubble(g,0,(z0+z1)/2,Math.round(70*n),x0,.4,[0xb8b2a6,0xcfc9bd,0x9a948a,0x7a756c]);LIB.tufts(g,0,(z0+z1)/2,2*x0,z1-z0,Math.round(24*n),.28);leaves([0xe8833a,0xd8322a,0xf2c230,0xb5713d],50*n);
+    for(let i=0;i<10*n;i++)LIB.papers(g,rx(),rz(),{n:1,ry:R(0,6),s:R(.5,.9)});for(let i=0;i<6*n;i++)LIB.soda(g,rx(),rz(),{lying:1,ry:R(0,6)});for(let i=0;i<20*n;i++)LIB.sph(g,.015,PK([0xd9b54a,0xd8322a,0xffffff,0x2f6fbf]),[rx(),.006,rz()],null,.004,[1,.3,1]);
+    for(let i=0;i<8;i++){const pd=add(g,new THREE.CircleGeometry(R(.15,.35),18),new THREE.MeshBasicMaterial({color:0x8fa6c0,transparent:true,opacity:.35,depthWrite:false}),[rx(),.004,rz()]);pd.rotation.x=-PI/2;pd.scale.y=R(.5,.9);}}
+  else if(kind==='indoor'){for(let i=0;i<22*n;i++){const p=LIB.box(g,R(.15,.22),.004,R(.2,.29),PK([0xfbfaf5,0xfff6c9,0xe9f2ff,0xffffff]),[rx(),.004+i*.0004,rz()],PK([LIB.T.news,null,LIB.T.label]),.003);p.rotation.y=R(0,6);}
+    for(let i=0;i<14*n;i++){const r=LIB.rod(g,[0,0,0],[R(.08,.15),0,0],.006,PK([0xd8322a,0x2f6fbf,0x222222,0xf2c230]),.003);r.position.set(rx(),.008,rz());r.rotation.y=R(0,6);}
+    for(let i=0;i<40*n;i++)LIB.sph(g,R(.008,.018),PK([0xc98a4e,0xf2c230,0xd8322a,0x8a8f96,0xffffff]),[rx(),.006,rz()],null,0,[1,.5,1]);for(let i=0;i<8*n;i++){const c=LIB.sph(g,R(.04,.07),0xfbfaf5,[rx(),.03,rz()],null,.006);c.scale.set(1,.7,.9);}
+    for(let i=0;i<4*n;i++){const k=add(g,new THREE.PlaneGeometry(.08,.08),LIB.mat(PK([0xfff17a,0xff9ec4,0x9ef0ff])),[rx(),.005,rz()]);k.rotation.set(-PI/2,0,R(0,6));}for(let i=0;i<3*n;i++)LIB.soda(g,rx(),rz(),{lying:1,ry:R(0,6)});}
+  else if(kind==='beach'){for(let i=0;i<50*n;i++)PK([LIB.shell,LIB.shell,LIB.shell,LIB.conch,LIB.starfish])(g,rx(),rz(),{ss:R(.7,1.2)});LIB.rubble(g,0,(z0+z1)/2,Math.round(60*n),x0,.4,[0xd9c7a6,0xb8a88a,0xf3efe4,0xc79a5c,0x8a857a]);
+    for(let i=0;i<14*n;i++)LIB.dune(g,rx(),rz(),{s:R(.35,.5),n:1});for(let i=0;i<6*n;i++){const sw=[];const a=[rx(),rz()];for(let k=0;k<6;k++)sw.push(new THREE.Vector3(a[0]+k*.05,.01,a[1]+Math.sin(k)*.05));add(g,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sw),10,.012,4),LIB.mat(0x3f7a3a));}
+    for(let i=0;i<3*n;i++)LIB.crab(g,rx(),rz(),{s:.8});leaves([0xc79a5c,0xb8925a],30*n);}
+  return g;};
+// ---------------- MUSEUM: gallery with salon-hung paintings, velvet ropes, plinths, benches, guard desk
+SCN.museum=P=>{const marble=ctex(256,256,(x,w,h)=>{x.fillStyle='#f4f1ea';x.fillRect(0,0,w,h);for(let r=0;r<2;r++)for(let q=0;q<2;q++){x.fillStyle=(r+q)%2?'#e6dfd2':'#f8f5ee';x.fillRect(q*128+2,r*128+2,124,124);}x.strokeStyle='rgba(140,130,120,.35)';x.lineWidth=1.5;for(let i=0;i<10;i++){let a=rnd()*w,b=rnd()*h;x.beginPath();x.moveTo(a,b);for(let j=0;j<6;j++){a+=R(-25,25);b+=R(-25,25);x.lineTo(a,b);}x.stroke();}});
+  room(P,{w:6.4,h:2.95,back:-3.9,floor:marble,fs:1.4,wallCol:0x9a3a3a,wallMap:LIB.T.plaster,baseCol:0x2a2c33,ceilCol:0xf3efe6});
+  // back wall: salon hang from 0.8 to 2.9
+  const PT=[[0,1.75,1.1,1.35],[-1.25,1.35,.55,.7],[-1.25,2.35,.55,.42],[1.3,1.25,.6,.5],[1.3,2.15,.5,.65],[-2.3,1.7,.6,.8],[2.35,1.75,.55,.7],[-.6,2.75,.4,.3],[.65,2.75,.4,.3],[0,.62,.5,.24]];
+  for(const[x,y,w,h]of PT)LIB.painting(P,x,y,-3.88,{w,h,fw:w>.8?.1:.06,light:w>.5,label:w>.5,frame:PK([0xd9a83a,0xd9a83a,0x2a2c33,0x8a5a2b])});
+  LIB.column(P,-2.85,-3.6,{h:2.95});LIB.column(P,2.85,-3.6,{h:2.95});LIB.box(P,6.4,.25,.25,0xe9e6df,[0,2.82,-3.8],LIB.T.grime);
+  // midground: plinths, ropes, bench, guard
+  LIB.plinth(P,-1.15,-2.5,{kind:'bust'});LIB.plinth(P,1.2,-2.7,{kind:'vase',vc:0x2f6fbf});LIB.plinth(P,.05,-3.1,{kind:'abstract',h:.75});LIB.plinth(P,-2.2,-2.0,{kind:'gem',h:1.0});LIB.plinth(P,2.25,-2.0,{kind:'vase',vc:0xd8322a,h:1.05});
+  LIB.velvetRope(P,[-1.9,-1.5],[-.6,-1.6]);LIB.velvetRope(P,[-.6,-1.6],[.7,-1.6]);LIB.velvetRope(P,[.7,-1.6],[1.95,-1.5]);LIB.museumBench(P,0,-.85,{w:1.6});
+  LIB.guardDesk(P,2.3,-.9,{ry:-.9});LIB.plantTall(P,-2.6,-.9,{pot:0x2a2c33});LIB.pottedPlant(P,2.75,-3.3,{kind:'tall',pot:0x2a2c33,ps:1.4});
+  // upper frame: spotlight tracks, exhibit banners
+  for(const z of[-1.0,-2.6]){LIB.box(P,5.8,.05,.06,0x2a2c33,[0,2.88,z],LIB.T.metal,.006);for(let i=0;i<6;i++){const sp=LIB.cyl(P,.04,.07,.16,0x2a2c33,[-2.5+i,2.78,z],null,.006);sp.rotation.x=-.6;LIB.sph(P,.04,LIB.mat(0xfff4c0,null,{emissive:0xffe08a,emissiveIntensity:1}),[-2.5+i,2.7,z+.06],null,0);}}
+  for(const[x,t,c]of[[-1.6,'ANCIENT ART','#2f6fbf'],[1.6,'MODERN','#d8322a']]){LIB.rod(P,[x,2.95,-1.2],[x,2.5,-1.2],.004,0x333,0);const b=LIB.decal(P,.5,1.0,LIB.text(128,256,c,[[t.split(' ')[0],90,30,'#fff'],[t.split(' ')[1]||'',140,30,'#ffd24a']]),[x,2.0,-1.2],0);b.material.side=THREE.DoubleSide;LIB.box(P,.56,.03,.03,0xd9a83a,[x,2.5,-1.2],null,.004);}
+  SCN.fg(P,'indoor',{n:.5});
+  return{cam:HERO,fov:50};};
+// ---------------- FARM: barn and silo behind a fence, animal pen, tractor, crops, chickens around the actors
+SCN.farm=P=>{const K=KIT.set({ground:'grass',far:'tree.round',scatter:{grass:20,flowers:30,rocks:8,bushes:6},pieces:[['barn',-2.4,-8.4],['silo',-5.0,-9.2],['house',4.2,-10,{wall:0xf2e3c2,roof:0x7a4a3a}],['windmill',1.6,-14],['tree.round',6,-6.5,1.3],['tree.round',-6.5,-6.2,1.4],
+  ['fence',[-4,-1.7],[4,-1.7]],['fence',[-3.8,-1.7],[-3.8,-4.2]],['fence',[-.6,-1.7],[-.6,-4.2]],['fence',[3.8,-1.7],[3.8,-4.2]],['fence',[-3.8,-4.2],[3.8,-4.2]]]});P.add(K);
+  const A=[['cow',-2.2,-2.9,.6,{graze:.7}],['pig',-1.2,-2.4,-.8,{}],['sheep',1.0,-2.8,2.4,{graze:.6}],['sheep',2.3,-3.3,.4,{}],['horse',2.6,-5.6,1.4,{graze:.8}],['goat',-3.0,-5.6,.3,{}]];
+  for(const[n,x,z,ry,o]of A){const an=KIT.animal(n);P.add(an.g);KIT.bset(an,x,z,ry,{...o,t:0});}
+  for(let i=0;i<4;i++)LIB.cornRow(P,-1.2,-5.0-i*.5,{l:5});LIB.cabbageRow(P,3.0,-5,{l:2.4});LIB.cabbageRow(P,3.0,-5.6,{l:2.4,kind:'pumpkin'});LIB.scarecrow(P,.6,-5.6,{});
+  LIB.tractor(P,4.4,-2.6,{ry:-2.2});LIB.coop(P,-4.6,-2.9,{ry:.5});for(let i=0;i<9;i++)LIB.chicken(P,R(-2.6,2.6),R(-1.5,-.4),{});LIB.wheelbarrow(P,-1.4,-1.15,{ry:.4});
+  for(const[x,z]of[[1.6,-1.25],[2.2,-1.35],[1.9,-1.1]])KIT.prop.hay(P).position.set(x,0,z);LIB.crate(P,-2.1,-1.2,{fruit:0xe53935});LIB.crate(P,-2.6,-1.3,{fruit:0xf08a24,ry:.4});LIB.bucket(P,.9,-1.2,{col:0x8a8f96,spade:false});
+  {const tr=KIT.prop.trough(P);tr.position.set(-2.0,0,-2.3);}{const mc=KIT.prop.can(P);mc.position.set(-.3,0,-1.3);}{const mc2=KIT.prop.can(P);mc2.position.set(0,0,-1.35);}
+  LIB.bunting(P,[-4,1.9,-1.7],[4,1.9,-1.7],{sag:.15,cols:[0xe53935,0xffffff,0x2f6fbf]});LIB.streetTree(P,-1.6,-3.6,{ts:1.3,cols:[0x6fb84a,0x5fae44,0x8fcf5a]});
+  SCN.fg(P,'grass');
+  return{cam:HERO,fov:50,update:t=>K.update(t)};};
+// ---------------- LAB: benches of glassware, machines, fume hood, chemical shelves, pipes and cables
+SCN.lab=P=>{room(P,{w:6,h:2.7,back:-3.9,floor:LIB.T.tile,floorCol:0xdfe8ee,fs:.9,wallCol:0xdfeef4,holes:[{x:0,w:1.2,y0:1.55,y1:2.6}],view:'trees',baseCol:0x2a2c33});
+  LIB.window(P,0,2.075,-3.9,{w:1.2,h:1.05,frame:0xd9dde3});
+  LIB.fumeHood(P,-1.9,-3.5,{});LIB.pipe(P,[-1.9,2.6,-3.5],[-1.9,2.7,-3.5],{r:.15});LIB.machine(P,1.45,-3.5,{});LIB.machine(P,2.45,-3.4,{w:.7,h:1.9,col:0xd9c9a6});LIB.labBench(P,-.2,-3.55,{w:1.3});LIB.wallShelf(P,-.2,1.35,-3.78,{w:1.2});LIB.wallShelf(P,-.2,1.0,-3.78,{w:1.2,kind:'cans'});
+  LIB.warnSign(P,-.85,2.3,-3.87,{});LIB.warnSign(P,.85,2.3,-3.87,{});LIB.whiteboard(P,1.9,-3.85,{wall:1,w:1.0}).position.y=1.9;LIB.wallClock(P,-2.6,2.5,-3.87,{});
+  // midground: two lab benches right behind the actors
+  LIB.labBench(P,0,-1.2,{w:2.6,col:0x2aa1a8});LIB.labBench(P,.3,-2.4,{w:2.4,col:0xd9dde3});LIB.monitor(P,.9,-1.35,{y:.9,w:.45,v:1});LIB.monitor(P,-.9,-2.55,{y:.9,w:.5,v:0});LIB.stool(P,-1.6,-.7,{col:0x2a2c33});LIB.stool(P,1.6,-.75,{col:0x2a2c33});
+  LIB.officeChair(P,1.6,-1.9,{ry:2.4,col:0xf3efe4});LIB.binSmall(P,-1.8,-1.8,{col:0xf2c230});LIB.cardboard(P,2.5,-1.4,{w:.5,h:.4,flap:1,ry:.3});LIB.plantTall(P,-2.6,-1.5,{});
+  // ceiling: pipes, lights, hanging cables
+  for(const[z,c]of[[-1.0,0xb8c0c9],[-1.5,0xd8322a],[-3.0,0x2f6fbf]])LIB.pipe(P,[-3,2.52,z],[3,2.52,z],{r:.06,col:c});for(const z of[-.6,-2.2])for(const x of[-1.4,1.4])LIB.ceilingLight(P,x,2.7,z,{w:1.0});
+  for(let i=0;i<4;i++)LIB.rod(P,[-1.5+i,2.5,-1.5],[-1.4+i,1.9,-1.4],.012,PK([0x2a2c33,0xd8322a,0xf2c230]),.004);LIB.hangingSign(P,-.3,2.7,-1.8,{text:'LAB 7',w:.7,col:0x2a2c33,bg:'#2a2c33',ink:'#7ee081',l:.25});
+  for(let i=0;i<5;i++)LIB.cable(P,[R(-2.5,2.5),R(-3.4,-1.6)],[R(-2.5,2.5),R(-1.6,-.4)]);
+  SCN.fg(P,'indoor',{n:.6});
+  return{cam:HERO,fov:50};};
 }
