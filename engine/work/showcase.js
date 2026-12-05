@@ -10,7 +10,7 @@ function update(t){
   ALL.forEach(p=>p.g.visible=false);
   const i=Math.min(3,Math.floor(t/5)),S=SG[i],u=t-i*5;SG.forEach((s,j)=>s.g.visible=j===i);
   env('day');if(S.update)S.update(t);
-  const c0=[0,.95,3.05,0,1.22,.2];camera.fov=52;CAPY=74;
+  const c0=[0,.8,2.45,0,1.15,.2];camera.fov=50;CAPY=74;
   if(i===0){SK.move([c0[0]-.4,c0[1]-.1,c0[2]+.5,c0[3],c0[4],c0[5]],c0,u/5,t);SK.focus(lerp(2.2,1.2,ez(cl(u/2))));
     const kx=lerp(1.2,.38,ez(cl(u/2.2)));pput(C.kid,kx,.5,{s:.8});prun(C.kid,u,[[0,'down',{walk:1,dir:-1,eyes:'happy',smile:1}],[2.2,'wave',{wave:1,eyes:'happy',mouth:.7,smile:1}]]);
     pput(C.police,-.38,.2);prun(C.police,u,[[0,'hips',{eyes:'smug'}],[2.6,'salute',{eyes:'open',smile:.4}],[3.8,'hips',{eyes:'happy',smile:1}]],{ph:1});}

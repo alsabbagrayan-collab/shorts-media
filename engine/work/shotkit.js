@@ -12,9 +12,9 @@ const SK={
   shake(t,at,amp=.05){if(t<at)return;const e=Math.exp(-(t-at)*7)*amp;camera.position.x+=Math.sin(t*71)*e;camera.position.y+=Math.cos(t*83)*e;},
   focus(b){BLUR=b;},
   // word-by-word captions from a [{w,s,e}] list; key words (in KEY set) turn yellow like the reference
-  KEY:new Set(),
+  KEY:new Set(),capSize:126,
   cap(t,W){let cur=null;for(let i=0;i<W.length;i++){const w=W[i],n=W[i+1],end=n&&n.s-w.e<.3?n.s:w.e+.22;if(t>=w.s-.02&&t<end){cur=w;break;}}
-    if(!cur){capEl.style.display='none';return;}capEl.style.display='block';capEl.textContent=cur.w;capEl.style.color=this.KEY.has(clean(cur.w))?'#ffd91a':'#fff';
+    if(!cur){capEl.style.display='none';return;}capEl.style.display='block';capEl.textContent=cur.w;capEl.style.fontSize=SK.capSize+'px';capEl.style.color=this.KEY.has(clean(cur.w))?'#ffd91a':'#fff';
     capEl.style.top=CAPY+'%';const s=.86+.14*pop(t,cur.s-.02,.1);capEl.style.transform=`translate(-50%,-50%) scale(${s})`;},
   words:(txt,a,b)=>{const ws=txt.split(/\s+/).filter(Boolean),d=(b-a)/ws.length;return ws.map((w,i)=>({w,s:+(a+i*d).toFixed(2),e:+(a+(i+1)*d-.03).toFixed(2)}));},
 };
