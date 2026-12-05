@@ -1,0 +1,16 @@
+# render scratch (never commit videos or stills)
+engine/*.mp4
+engine/*.log
+engine/*.m4a
+engine/voice*
+engine/cues.json
+engine/list.txt
+engine/st*/
+engine/pv/
+engine/review/
+engine/sh*.jpg
+engine/fe_*.jpg
+engine/seams.jpg
+engine/sheet.jpg
+engine/node_modules/
+engine/package-lock.json
