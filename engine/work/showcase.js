@@ -7,7 +7,9 @@ SG.forEach((S,i)=>{const n=NAMES[i],F=G(S.g),out=['street','farm','beach'].inclu
     if(out){LIB.poppies(F,x0,z0,.35,.25,7,1.3);LIB.tufts(F,x0,z0+.05,.4,.3,5,1.2);}
     else if(LIB.pottedPlant)LIB.pottedPlant(F,x0+sx*.08,z0,{s:1.1});}});
 const C={};for(const k2 of['kid','police','scientist','worker','chef','forger','captain','woman','doctor','farmer','hoodie'])C[k2]=pup(OUTFIT[k2]);
-const ALL=Object.values(C);let PINIT=0;const D=4;
+const ALL=Object.values(C);
+// real sun shadows cast by the flat characters (alpha-cut so the shadow has their outline)
+ALL.forEach(P=>{P.pl.castShadow=true;P.pl.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:P.tex,alphaTest:.35,side:THREE.DoubleSide});});let PINIT=0;const D=4;
 const WORDS=[...SK.words('Why does this kid wave at every cop?',.2,3.4),...SK.words('The office found something weird.',4.2,7.4),...SK.words('Nobody at the diner believed it.',8.2,11.4),
   ...SK.words('Not even the museum.',12.2,15.0),...SK.words('So the lab tested it.',16.2,19.2),...SK.words('Then the farmer laughed.',20.2,23.2),...SK.words('Until the captain saw it too!',24.2,27.4)];
 ['cop','weird','believed','museum','tested','laughed','captain'].forEach(w=>SK.KEY.add(w));
