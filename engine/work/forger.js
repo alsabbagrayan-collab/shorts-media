@@ -124,7 +124,7 @@ const XC=[[T.free,'ding'],[T.fake,'thud'],[T.nosis+.2,'thud'],[T.mist,'thud'],[T
 // staging helpers
 let NOW=0,SHOT0=0,FV=44;
 function wordBeat(t){let ws=-9;for(const w of words){if(w.s<=t)ws=w.s;else break;}const d=t-ws;return d<0||d>.5?0:Math.exp(-d*9)*Math.min(1,d*25);}
-function on(m,x,z,ry,e,p={}){put(m,x,0,z,ry);expr(m,e);const wb=wordBeat(NOW),ph2=(x*3.1+z*1.7);pose(m,{...p,y:(p.y||0)+.03*wb,hx:(p.hx||0)-.09*wb*Math.cos(ph2),lean:(p.lean||0)+.04*wb});
+function on(m,x,z,ry,e,p={}){put(m,x,0,z,ry);expr(m,e);const wb=0,ph2=(x*3.1+z*1.7);pose(m,{...p,y:(p.y||0)+.03*wb,hx:(p.hx||0)-.09*wb*Math.cos(ph2),lean:(p.lean||0)+.04*wb});
   const st=cl((p.y||0)/.22),en=pop(NOW,SHOT0,.3);const e2=lerp(.82,1,Math.min(en,1.15));m.g.scale.set(e2*(1-.07*st),e2*(1+.13*st),e2*(1-.07*st));}
 const walkP=(t,sp=9,a=.5)=>{const w=Math.sin(t*sp);return{lL:[a*w,.45*Math.max(0,-w)],lR:[-a*w,.45*Math.max(0,w)],aL:[.15,-.5*w,.2],aR:[.15,.5*w,.2],y:.03*Math.abs(Math.cos(t*sp))};};
 const jumpY=(t,sp=7)=>.22*Math.abs(Math.sin(t*sp));
@@ -141,7 +141,11 @@ const STM=[];{const g=PL.map;const mat=TBM(FRED);MAPD.states.forEach((rs,i)=>{co
 const LIT=[];{const pick=[4,9,31,42,13,22,45,33,35,38,46,2,17,24,29,10,36,40,6,14];pick.forEach(i=>{if(STM[i%STM.length])LIT.push(STM[i%STM.length]);});}
 const PINS=[];for(let i=0;i<20;i++){const p=G(PL.map);sph(p,.12,TBM(FGOLD),[0,.45,0]);const cn=add(p,new THREE.ConeGeometry(.06,.32,12),TBM(FGOLD),[0,.22,0]);cn.rotation.x=PI;p.visible=false;PINS.push(p);}
 
-function update(t){
+function A(m,x,z,ry,e,name,tt,o){put(m,x,0,z,ry);const q=act(m,name,Math.max(0,tt),o||{});if(e)expr(m,e);return q;}
+function clapR(m,u,q){const s2=.06+.1*(.5+.5*Math.sin(u*15+m.g.position.x*3));reachTo(m,'L',local(m,-s2,1.38,.32),1,q);reachTo(m,'R',local(m,s2,1.38,.32),1,q);}
+function walkIn(m,u,D,x0,z0,x1,z1,ry0,ry1,e,hold){const w=cl(u/D),px=lerp(x0,x1,EZ(w)),pz=lerp(z0,z1,EZ(w));const wn=hold?'holdWalk':'walk';
+  const q=u<D?A(m,px,pz,ry0,e,wn,u,{dist:Math.hypot(px-x0,pz-z0)}):A(m,px,pz,lerp(ry0,ry1,EZ((u-D)/.4)),e,'idle',u-D,{from:wn,fromT:D,dur:.3});if(hold){holdProp(m,hold,{q,ry:-.15});hold.held=1;}return q;}
+function update(t){CARRY.forEach(p=>p.held=0);
   people.forEach(p=>{p.g.visible=false;});fpeople.forEach(p=>{p.g.visible=false;p.g.scale.setScalar(1);});hide();fHeld.forEach(o=>o.visible=false);fProps.forEach(o=>o.visible=false);rainM.visible=false;mtn.visible=false;SCL.visible=false;VAN.visible=false;KI2.visible=false;sparks.visible=false;
   for(const k in PL.map.hi)PL.map.hi[k].visible=false;PL.map.pin.visible=false;PL.map.plane.visible=false;PL.map.trail.visible=false;FRONT.visible=false;
   env('day');FV=FOV;BLUR=.8;CAPY=62;
@@ -149,21 +153,21 @@ function update(t){
   const PLACE=PLMAP[key];
   useSet(PLACE==='six'?'none':PLACE);const ID=idle(t);
   switch(key){
-  case 'he walked':{show(cF);setPT(cF,PT.lady);on(forger,-.75,.2,.55,'happy',{aR:[.35,1.2,.4],aL:[.35,1.2,.4],y:ID});on(dirA,.95,-.3,-.55,t>1.4?'wow':'happy',{aL:[.4,.9,.3],aR:[.4,.9,.3],y:ID});
+  case 'he walked':{show(cF);setPT(cF,PT.lady);const D=Math.min(1.4,(b-a)*.6);walkIn(forger,u,D,-1.25,-.3,-.75,.2,.9,.55,'happy',cF);if(u>D)A(dirA,.95,-.3,-.55,'wow','shock',u-D);else A(dirA,.95,-.3,-.55,'happy','idle',u);lookSafe(dirA,forger.g.position.x,forger.g.position.z,.5);
     cam([-.5,1.15,2.0,-.45,1.05,.6],[0,1.6,5.0,0,1.5,-.3],ez(k(t,a+.3,b)),t,.02,hit(t,a+.05));FV=lerp(56,44,ez(k(t,a+.3,b)));CAPY=84;break;}
-  case 'for free':{cF.visible=true;cF.who=dirA;setPT(cF,PT.lady);on(dirA,.35,.3,-.25,'wow',{aL:[.35,1.3,.4],aR:[.35,1.3,.4],hx:-.1,y:jumpY(t,9)*.15});on(forger,-1.0,.1,.5,'joy',{aR:[.3,.3],y:ID});cam([-.2,1.6,3.6,0,1.5,.2],[-.2,1.65,3.2,0,1.5,.2],x,t,.01,hit(t,T.free));CAPY=86;break;}
-  case 'then he did':{show(cF);setPT(cF,PT.land);on(forger,-.7,.2,.5,'happy',{aR:[.35,1.3,.4],aL:[.35,1.3,.4],y:ID});on(staff2,.85,-.2,-.5,'wow',{aL:[.4,1.0,.3],aR:[.4,1.0,.3],y:ID});cam([.8,1.6,5.0,0,1.5,-.4],[.6,1.6,4.6,0,1.5,-.4],x,t);CAPY=84;break;}
-  case 'at another':{show(cF);setPT(cF,PT.vase);on(forger,.7,.2,-.5,'happy',{aR:[.35,1.3,.4],aL:[.35,1.3,.4],y:ID});on(staff1,-.85,-.2,.5,'wow',{aL:[.4,1.0,.3],aR:[.4,1.0,.3],y:ID});cam([-.8,1.6,5.0,0,1.5,-.4],[-.6,1.6,4.6,0,1.5,-.4],x,t);CAPY=84;break;}
-  case 'and another':{show(cF);setPT(cF,PT.abs);on(forger,0,.3,0,'joy',{aR:[.35,1.3,.4],aL:[.35,1.3,.4],y:jumpY(t,6)*.3});cam([0,1.3,4.2,0,1.5,-.4],[0,1.9,6.0,0,1.6,-1],ez(x),t,.02);CAPY=84;break;}
-  case 'sometimes he dressed':{show(cP);on(priest,0,.3,.1,'happy',{aR:[.35,1.3,.4],aL:[.35,1.3,.4],y:ID});sparkle(t,0,2.4,.3,.5);cam([.3,1.95,2.5,0,1.85,.3],[.25,1.9,2.2,0,1.82,.3],x,t);CAPY=84;break;}
+  case 'for free':{setPT(cF,PT.lady);put(forger,-.5,0,.25,.6);put(dirA,.5,0,.1,-.6);pass(forger,dirA,cF,u,{start:0,end:Math.min(.9,(b-a)*.5),ry0:0});cF.held=1;expr(dirA,'wow');expr(forger,'joy');cam([-.2,1.6,3.6,0,1.5,.2],[-.2,1.65,3.2,0,1.5,.2],x,t,.01,hit(t,T.free));CAPY=86;break;}
+  case 'then he did':{show(cF);setPT(cF,PT.land);const D=Math.min(1.2,(b-a)*.55);walkIn(forger,u,D,-1.2,-.4,-.7,.2,.9,.5,'happy',cF);A(staff2,.85,-.2,-.5,u>D?'wow':'happy',u>D?'clap':'idle',u>D?u-D:u);lookSafe(staff2,forger.g.position.x,.2,.5);cam([.8,1.6,5.0,0,1.5,-.4],[.6,1.6,4.6,0,1.5,-.4],x,t);CAPY=84;break;}
+  case 'at another':{show(cF);setPT(cF,PT.vase);const D=Math.min(1.2,(b-a)*.55);walkIn(forger,u,D,1.2,-.4,.7,.2,-.9,-.5,'happy',cF);A(staff1,-.85,-.2,.5,u>D?'wow':'happy',u>D?'shock':'idle',u>D?u-D:u);lookSafe(staff1,forger.g.position.x,.2,.5);cam([-.8,1.6,5.0,0,1.5,-.4],[-.6,1.6,4.6,0,1.5,-.4],x,t);CAPY=84;break;}
+  case 'and another':{show(cF);setPT(cF,PT.abs);{const q=A(forger,0,.3,0,'joy','idle',u);holdProp(forger,cF,{q});cF.held=1;}cam([0,1.3,4.2,0,1.5,-.4],[0,1.9,6.0,0,1.6,-1],ez(x),t,.02);CAPY=84;break;}
+  case 'sometimes he dressed':{show(cP);{const q=A(priest,0,.3,.1,'happy','idle',u);holdProp(priest,cP,{q});cP.held=1;}sparkle(t,0,2.4,.3,.5);cam([.3,1.95,2.5,0,1.85,.3],[.25,1.9,2.2,0,1.82,.3],x,t);CAPY=84;break;}
   case 'sometimes he pulled':{FRONT.visible=true;CAR.visible=true;const cx=lerp(-1.9,-.3,ez(k(t,a,a+1.4)));CAR.position.set(cx,0,-2.6);CAR.rotation.y=0;
-    if(t>a+1.5){show(cR);on(rich,1.2,-1.2,-.3,'joy',{...(t<a+2.2?walkP(t,8,.4):{}),aR:[.35,1.3,.4],aL:[.35,1.3,.4]});}cam([1.2,1.6,7.2,0,1.2,-2.6],[.8,1.6,6.6,.3,1.3,-2.6],x,t,.02);CAPY=88;break;}
-  case 'he told one':{on(forger,-.6,.2,.5,'happy',{aR:[.6,.9,1.2,.6*Math.sin(t*6)],y:ID});on(dirA,.75,-.3,-.55,'happy',{y:ID});BUB.visible=true;BUB.position.set(-.6,2.95,.2);BUB.scale.setScalar(pop(t,ph('late sister')-.4,.35));
+    if(t>a+1.5){show(cR);walkIn(rich,t-a-1.5,.8,.3,-1.6,1.2,-1.2,1.2,-.3,'joy',cR);}cam([1.2,1.6,7.2,0,1.2,-2.6],[.8,1.6,6.6,.3,1.3,-2.6],x,t,.02);CAPY=88;break;}
+  case 'he told one':{A(forger,-.6,.2,.5,'','talk',u);talkFace(forger,t);A(dirA,.75,-.3,-.55,'happy','idle',u);lookSafe(dirA,-.6,.2,.5);BUB.visible=true;BUB.position.set(-.6,2.95,.2);BUB.scale.setScalar(pop(t,ph('late sister')-.4,.35));
     cam([0,1.9,6.2,0,2.0,-.4],[0,1.9,5.8,0,2.0,-.4],x,t);CAPY=86;break;}
-  case 'he never had':{on(forger,-.6,.2,.5,'focus',{y:ID});on(dirA,.75,-.3,-.55,'happy',{y:ID});BUB.visible=t<T.nosis+.25;BUB.position.set(-.6,2.95,.2);BUB.scale.setScalar(1+.4*k(t,T.nosis,T.nosis+.25));
+  case 'he never had':{A(forger,-.6,.2,.5,t>T.nosis?'happy':'focus',t>T.nosis?'shrug':'idle',t>T.nosis?t-T.nosis:u);A(dirA,.75,-.3,-.55,'happy','idle',u);lookSafe(dirA,-.6,.2,.5);BUB.visible=t<T.nosis+.25;BUB.position.set(-.6,2.95,.2);BUB.scale.setScalar(1+.4*k(t,T.nosis,T.nosis+.25));
     if(t>T.nosis+.2)sparkle(t,-.6,3,.2,.6);cam([0,1.9,5.8,0,2.0,-.4],[0,1.9,5.6,0,2.0,-.4],x,t,.02,hit(t,T.nosis+.2));CAPY=86;break;}
   case 'you see':{cam([0,2.2,1.8,0,2.2,-3.9],[0,2.2,1.2,0,2.2,-3.9],ez(x),t,.01,hit(t,T.fake));FV=lerp(40,52,ez(k(t,T.fake-.3,T.fake+.2)));CAPY=88;break;}
-  case 'he painted them':{EASEL.visible=true;EASEL.position.set(.4,0,-1.2);EASEL.rotation.y=-.35;EASEL.stain.visible=false;on(forger,-.55,-.7,.7,'focus',{aR:[.3,1.6,.4+.4*Math.sin(t*12),.3*Math.cos(t*9)],aL:[.3,.3],lean:.05,y:ID});
+  case 'he painted them':{EASEL.visible=true;EASEL.position.set(.4,0,-1.2);EASEL.rotation.y=-.35;EASEL.stain.visible=false;A(forger,-.55,-.7,.7,'focus','paint',u);
     cam([-.4,1.6,3.6,0,1.4,-1],[-.2,1.65,3.1,0,1.45,-1],x,t);CAPY=84;break;}
   case 'to make them':{EASEL.visible=true;EASEL.position.set(.25,0,-1.2);EASEL.rotation.y=-.25;EASEL.stain.visible=true;const sp=k(t,T.coffee+.1,b-.2);EASEL.stain.scale.set(Math.max(.01,.35+.65*sp),Math.max(.01,.25+.75*sp),1);EASEL.stain.material.opacity=Math.min(.95,sp*2.2);
     const tl=k(t,a+.2,T.coffee);on(forger,-.55,-.8,.9,'focus',{aR:[.35,lerp(1.4,2.35,tl),lerp(.5,.1,tl)],aL:[.14,0],lean:.06,y:ID});
@@ -171,36 +175,36 @@ function update(t){
     STREAM.visible=tl>.95&&t<b-.25;if(STREAM.visible){const top=new THREE.Vector3(V.x+.16,V.y+.08,V.z),bot=new THREE.Vector3(V.x+.16,1.9,-1.05);STREAM.position.copy(top).add(bot).multiplyScalar(.5);STREAM.scale.y=top.distanceTo(bot);STREAM.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),top.clone().sub(bot).normalize());}
     DRIPS.forEach((d,j)=>{const g2=k(t,T.coffee+.3+j*.15,b);d.visible=g2>0;d.scale.y=Math.max(.01,g2);});
     cam([.9,1.7,1.9,0,1.5,-1.1],[.8,1.65,1.6,0,1.45,-1.1],x,t);FV=52;CAPY=86;break;}
-  case 'and the museums':{on(forger,0,.3,0,'joy',{aR:[.3,.3],y:ID});[[dirA,-1.1,-.6,.4],[staff1,1.1,-.6,-.4],[staff2,0,-1.9,0]].forEach(([m,px,pz,ry],j)=>on(m,px,pz,ry,'joy',{aR:[.6,1.2,1.4+.5*Math.sin(t*18+j)],aL:[.6,1.2,1.4+.5*Math.cos(t*18+j)],y:ID}));sparkle(t,0,2.4,.3,.8);
+  case 'and the museums':{A(forger,0,.3,0,'joy','cheer',u);[[dirA,-1.1,-.6,.4],[staff1,1.1,-.6,-.4],[staff2,0,-1.9,0]].forEach(([m,px,pz,ry])=>{const q=A(m,px,pz,ry,'joy','idle',u);clapR(m,u,q);});sparkle(t,0,2.4,.3,.8);
     cam([0,1.8,5.4,0,1.5,-.8],[0,1.8,4.9,0,1.5,-.8],x,t);CAPY=86;break;}
   case 'they hung':{PL.m2.pts[1].visible=false;show(cS);setPT(cS,PT.lady);const up=ez(k(t,a,b-.4));on(staff1,-.75,-2.6,.35,'focus',{aR:[.3,lerp(1.2,2.4,up),.2],aL:[.3,lerp(1.2,2.4,up),.2]});cS.position.set(0,lerp(1.5,2.2,up),-3.82);cS.rotation.set(0,0,0);cS.scale.setScalar(1.2);on(forger,.85,-.6,-.5,'joy',{y:ID});
     cam([.4,2.2,4.4,0,2.0,-3],[.2,2.3,3.9,0,2.1,-3],x,t);CAPY=88;break;}
-  case 'and threw him':{on(forger,-.6,-.8,.2,'joy',{aR:[.3,1.5,.4],y:ID});on(dirA,.9,-.8,-.2,'laugh',{aR:[.3,2.2,.3],y:ID});on(staff2,-1.8,-2.6,.3,'happy',{y:ID});on(staff1,1.9,-2.6,-.3,'happy',{aL:[.3,2.0,.4],y:ID});
+  case 'and threw him':{A(forger,-.6,-.8,.2,'joy','wave',u);A(dirA,.9,-.8,-.2,'laugh','laugh',u);{const q=A(staff2,-1.8,-2.6,.3,'joy','idle',u);clapR(staff2,u,q);}{const q=A(staff1,1.9,-2.6,-.3,'joy','idle',u);clapR(staff1,u,q);}
     cam([0,2.1,4.6,0,1.4,-1.6],[0,2.0,4.1,0,1.4,-1.6],x,t,.02);CAPY=86;break;}
   case 'for nearly':{BLUR=0;const f=k(t,a+.3,b-.6);LIT.forEach((s,j)=>{s.visible=j<Math.ceil(f*20);s.scale.y=1+.6*bump(t,a+.3+j*(b-a-.9)/20,a+.6+j*(b-a-.9)/20);});
     PINS.forEach((p,j)=>{const s=LIT[j];if(!s)return;const ta=a+.5+j*(b-a-1.1)/20;p.visible=t>ta;p.position.set(s.c[0],Math.max(0,1.2*(1-pop(t,ta,.3))),s.c[1]);p.scale.setScalar(1.2);});
     const h=lerp(30,22,ez(x));camera.position.set(mx(-96),h,mz(38)+h*.62);camera.lookAt(mx(-96),0,mz(38));FV=44;CAPY=86;break;}
-  case 'he even gave':{SIX.visible=true;SIX.position.set(0,0,0);const px=lerp(0,11.5,ez(x));show(cF);cF.who=forger;setPT(cF,PT.lady);on(forger,px-.6,-.6,PI/2-.4,'happy',walkP(t,8,.4));cam([px,2.0,3.6,px,1.8,-2.2],undefined,0,t,.01);FV=48;CAPY=84;
+  case 'he even gave':{SIX.visible=true;SIX.position.set(0,0,0);const px=lerp(0,11.5,ez(x));show(cF);cF.who=forger;setPT(cF,PT.lady);{const q=A(forger,px,-1.8,PI/2-.4,'happy','holdWalk',u,{dist:px});holdProp(forger,cF,{q,ry:-.15});cF.held=1;}cam([px,2.0,3.6,px,1.8,-2.2],undefined,0,t,.01);FV=48;CAPY=84;
     if(t>ph('six different')){camera.position.set(5.75,2.3,lerp(8,13,ez(k(t,ph('six different'),b)))+0);camera.lookAt(5.75,2.0,-2.2);}break;}
-  case 'that was his':{on(forger,0,.5,0,t<T.mist?'happy':'wow',{aL:[.3,.2],aR:[.3,.2],hx:-.05,y:ID});cam([0,1.8,3.4,0,1.75,.5],[0,1.8,2.3,0,1.75,.5],ez(x),t,.01,hit(t,T.mist));FV=lerp(40,56,ez(x));CAPY=82;break;}
-  case 'in 2008':{pcSet(1);CHAIR.visible=true;const ry=PC.rotation.y,sx2=PC.position.x+Math.sin(ry)*.78,sz=PC.position.z+Math.cos(ry)*.78;CHAIR.position.set(sx2,0,sz);CHAIR.rotation.y=ry;
-    on(reg,sx2,sz,ry+PI,'focus',{lL:[1.5,1.5],lR:[1.5,1.5],y:-.33,aR:[.3,1.25,.7+.2*Math.sin(t*22)],aL:[.3,1.25,.7+.2*Math.cos(t*22)],lean:.12});
+  case 'that was his':{A(forger,0,.5,0,t<T.mist?'happy':'wow',t<T.mist?'idle':'shock',t<T.mist?u:t-T.mist);cam([0,1.8,3.4,0,1.75,.5],[0,1.8,2.3,0,1.75,.5],ez(x),t,.01,hit(t,T.mist));FV=lerp(40,56,ez(x));CAPY=82;break;}
+  case 'in 2008':{pcSet(1);CHAIR.visible=true;const ry=PC.rotation.y,sx2=PC.position.x+Math.sin(ry)*.66,sz=PC.position.z+Math.cos(ry)*.66;CHAIR.position.set(sx2,0,sz);CHAIR.rotation.y=ry;
+    {const q=A(reg,sx2,sz,ry+PI,'focus','sit',u);PC.updateMatrixWorld(true);const tap=x2=>.02*Math.max(0,Math.sin(u*18+x2));reachTo(reg,'L',PC.localToWorld(new THREE.Vector3(-.1,.86+tap(0),.12)),1,q);reachTo(reg,'R',PC.localToWorld(new THREE.Vector3(.1,.86+tap(2),.12)),1,q);}
     const dx=Math.sin(ry),dz=Math.cos(ry),lx=Math.cos(ry),lz=-Math.sin(ry),cxp=PC.position.x-dx*1.5+lx*1.1,czp=PC.position.z-dz*1.5+lz*1.1;cam([cxp,1.7,czp,sx2,1.4,sz],[cxp+lx*.2,1.7,czp+lz*.2,sx2,1.4,sz],x,t);FV=46;CAPY=86;break;}
-  case 'and found copies':{pcSet(Math.min(6,1+Math.floor(6*k(t,a+.1,a+1.2))));BIGSCR.visible=true;BIGSCR.position.set(1.4,1.45,1.6);BIGSCR.rotation.y=-.5;on(reg,.45,2.2,.4,t>T.found+.4?'wow':'focus',{aL:[.6,1.2,.6],aR:[.6,1.2,.6],y:ID});
+  case 'and found copies':{pcSet(Math.min(6,1+Math.floor(6*k(t,a+.1,a+1.2))));BIGSCR.visible=true;BIGSCR.position.set(1.4,1.45,1.6);BIGSCR.rotation.y=-.5;A(reg,.45,2.2,.4,t>T.found+.4?'wow':'focus',t>T.found+.4?'shock':'idle',t>T.found+.4?t-T.found-.4:u);
     cam([.3,1.7,4.8,.75,1.55,1.4],[.35,1.7,4.4,.75,1.55,1.4],x,t,.02,hit(t,T.found+.5));CAPY=86;break;}
-  case 'he spent years':{CORK.visible=true;CORK.position.set(-1.6,2.0,-3.85);on(reg,-.4,-2.3,-.6,'focus',{aR:[.4,1.9,.5],aL:[.14,0],y:ID});cam([-.9,2.0,1.6,-1.2,1.95,-3.8],[-1.1,2.0,1.1,-1.3,1.95,-3.8],x,t);CAPY=86;break;}
-  case 'but when they':{on(forger,0,.3,0,t<T.caught?'happy':'wow',{aL:[t>T.caught?2.4:.3,0,.2],aR:[t>T.caught?2.4:.3,0,.2],y:ID});on(reg,-.95,.6,.5,'focus',{aR:[.4,1.6,.1],y:ID});on(cop,.95,.6,-.5,'focus',{y:ID});
-    cam([0,1.7,6.4,0,1.5,.2],[0,1.7,5.9,0,1.5,.2],x,t,.02,hit(t,T.caught));CAPY=86;break;}
-  case 'nobody could':{show(cuffs);on(cop,.2,.4,-.1,'sad',{aR:[.9,.6,.8],aL:[.9,.6,.8],y:.04*Math.abs(Math.sin(t*5))});on(forger,-.75,-.4,.4,'happy',{y:ID});cam([.1,1.8,3.8,-.1,1.65,.2],[.2,1.8,3.2,0,1.65,.2],x,t);CAPY=84;break;}
-  case 'because he never':{on(forger,0,.4,0,'happy',{aL:[.7,.2,.3],aR:[.7,.2,.3],y:ID});cam([0,1.5,3.4,0,1.45,.4],[0,1.55,3.0,0,1.5,.4],x,t);CAPY=84;break;}
-  case 'no money':{on(forger,0,.4,0,'happy',{aL:[.9,.4],aR:[.9,.4],hy:.3*Math.sin(t*8),y:ID});cam([.9,1.7,3.6,0,1.6,.4],undefined,0,t);CAPY=84;break;}
-  case 'no tax':{on(forger,0,.4,0,'happy',{aL:[.9,.4],aR:[.9,.4],hy:.3*Math.sin(t*8),y:ID});cam([-.9,1.7,3.6,0,1.6,.4],undefined,0,t);CAPY=84;break;}
-  case 'nothing':{on(forger,0,.4,0,'joy',{aL:[1.1,.6,.9],aR:[1.1,.6,.9],y:.08*bump(t,a,b)});cam([0,1.85,2.6,0,1.8,.4],undefined,0,t,.01,hit(t,a+.1));FV=52;CAPY=84;break;}
-  case 'and giving away':{on(forger,0,.3,0,'joy',{aR:[2.7,0,.2],aL:[2.7,0,.2],y:ID});on(reg,-.95,-.4,.4,'sad',{y:ID});on(cop,.95,-.4,-.4,'sad',{aL:[.9,.6,.8],aR:[.9,.6,.8],y:ID});cam([0,1.8,6.4,0,1.5,-.2],[0,1.8,5.9,0,1.5,-.2],x,t,.02,hit(t,T.crime));CAPY=86;break;}
-  case 'today':{on(forger,-.9,-.9,.3,'joy',{aR:[.6,.4],y:ID});[[staff1,.5,-2.0,-.2],[staff2,1.5,-1.7,-.4],[reg,2.1,-.6,-.6]].forEach(([m,px,pz,ry],j)=>on(m,px,pz,ry+PI*.72,'happy',{y:ID}));sparkle(t,0,2.2,-3.6,1.0);
+  case 'he spent years':{CORK.visible=true;CORK.position.set(-1.6,2.0,-3.85);A(reg,-.4,-2.3,-.6,'focus','point',u);cam([-.9,2.0,1.6,-1.2,1.95,-3.8],[-1.1,2.0,1.1,-1.3,1.95,-3.8],x,t);CAPY=86;break;}
+  case 'but when they':{A(forger,0,.3,0,t<T.caught?'happy':'wow',t<T.caught?'idle':'shock',t<T.caught?u:t-T.caught);A(reg,-1.2,.6,.5,'focus','cross',u);walkIn(cop,u,.8,2.1,.9,1.15,.6,-1.2,-.5,'focus');
+    cam([0,1.7,7.6,0,1.45,.2],[0,1.7,7.1,0,1.45,.2],x,t,.02,hit(t,T.caught));CAPY=86;break;}
+  case 'nobody could':{show(cuffs);A(cop,.2,.4,-.1,'sad','shrug',u);A(forger,-.75,-.4,.4,'happy','idle',u);lookSafe(forger,.2,.4,.5);cam([.1,1.8,3.8,-.1,1.65,.2],[.2,1.8,3.2,0,1.65,.2],x,t);CAPY=84;break;}
+  case 'because he never':{A(forger,0,.4,0,'','talk',u);talkFace(forger,t);cam([0,1.5,3.4,0,1.45,.4],[0,1.55,3.0,0,1.5,.4],x,t);CAPY=84;break;}
+  case 'no money':{A(forger,0,.4,0,'happy','shrug',u);cam([.9,1.7,3.6,0,1.6,.4],undefined,0,t);CAPY=84;break;}
+  case 'no tax':{A(forger,0,.4,0,'happy','shrug',u);cam([-.9,1.7,3.6,0,1.6,.4],undefined,0,t);CAPY=84;break;}
+  case 'nothing':{A(forger,0,.4,0,'joy','cheer',u);cam([0,1.85,2.6,0,1.8,.4],undefined,0,t,.01,hit(t,a+.1));FV=52;CAPY=84;break;}
+  case 'and giving away':{A(forger,0,.3,0,'joy','cheer',u);A(reg,-.95,-.4,.4,'sad','cross',u);{const q=A(cop,.95,-.4,-.4,'sad','facepalm',u);facepalmAt(cop,u,q);}cam([0,1.8,6.4,0,1.5,-.2],[0,1.8,5.9,0,1.5,-.2],x,t,.02,hit(t,T.crime));CAPY=86;break;}
+  case 'today':{A(forger,-.9,-.9,.3,'joy','idle',u);[[staff1,.5,-2.0,-.2],[staff2,1.5,-1.7,-.4],[reg,2.1,-.6,-.6]].forEach(([m,px,pz,ry])=>A(m,px,pz,ry+PI*.72,'happy','idle',u));sparkle(t,0,2.2,-3.6,1.0);
     const e2=k(t,b-1.0,b-.1);cam([0,2.2,5.6,0,2.0,-2],[0,2.2,3.0,0,2.2,-3.9],ez(e2),t,.02);CAPY=86;break;}
   }
-  CARRY.forEach(p=>{if(p.visible&&p!==cS)holdAt(p);});cF.who=key==='for free'?dirA:forger;for(const k2 of['m1','m2','m3','m4'])PL[k2].pts.forEach(p=>p.visible=!(key==='they hung'&&k2==='m2'&&p===PL.m2.pts[1]));bills.visible=false;
+  CARRY.forEach(p=>{if(p.visible&&p!==cS&&!p.held)holdAt(p);});cF.who=key==='for free'?dirA:forger;for(const k2 of['m1','m2','m3','m4'])PL[k2].pts.forEach(p=>p.visible=!(key==='they hung'&&k2==='m2'&&p===PL.m2.pts[1]));bills.visible=false;
   if(PLACE==='six'){scene.fog=null;}
   camera.fov=FV;camera.updateProjectionMatrix();if(SETS[PLACE])SET.update(t);if(PLACE==='map'||!SETS[PLACE])scene.fog=null;
   const fr=x2=>x2-Math.floor(x2);dust.visible=PLACE!=='map';dust.children.forEach((d,j)=>{d.position.set(camera.position.x-2.6+5.2*fr(d.u[0]+t*.012*(j%2?1:-1)),.2+4.6*fr(d.u[1]+t*.02),camera.position.z-6+4*d.u[2]);});
