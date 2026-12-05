@@ -14,7 +14,7 @@ with sync_playwright() as p:
     br=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-proxy-server','--disable-dev-shm-usage'])
     pg=br.new_page(viewport={'width':1080,'height':1920})
     pg.on('console',lambda m:print('JS:',m.text) if m.type in('error','warning') and 'GPU stall' not in m.text else None)
-    pg.on('pageerror',lambda e:print('ERR:',e))
+    pg.on('pageerror',lambda e:print('ERR:',e,getattr(e,'stack','')))
     q=[x for x in [os.environ.get('Q'),'bg=0.5&noaa=1' if os.environ.get('FAST') else None] if x]   # Q='src=template&set=farm' picks another story file / options
     pg.goto('http://127.0.0.1:8123/index.html'+('?'+'&'.join(q) if q else ''))
     pg.wait_for_function('window.ready===true',timeout=60000)
