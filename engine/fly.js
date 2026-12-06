@@ -278,7 +278,7 @@ function mkJar(){const g=G(scene);g.D=[];g.Tt=[];g.balls=[];g.A0=[];g.A1=[];
   for(const[r,y]of[[.71,.2],[.955,1.0],[.725,1.62],[.56,1.96]]){const t=add(g,new THREE.TorusGeometry(r,.03,10,48),dMat(),[0,y,0]);t.rotation.x=PI/2;}
   for(let i=0;i<8;i++){const phi=i*PI/4,d=mkDragon(g,phi);g.D.push(d);}
   g.updateMatrixWorld(true);
-  for(let i=0;i<8;i++){const phi=i*PI/4,p=new THREE.Vector3();g.D[i].an.getWorldPosition(p);g.A0.push(p.clone());const ra=Math.hypot(p.x,p.z),t=mkToad(g,phi,ra-.1);g.Tt.push(t);g.A1.push(new THREE.Vector3(Math.sin(phi)*ra,.36,Math.cos(phi)*ra));
+  for(let i=0;i<8;i++){const phi=i*PI/4,p=new THREE.Vector3();g.D[i].an.getWorldPosition(p);g.A0.push(p.clone());const ra=Math.hypot(p.x,p.z),t=mkToad(g,phi,ra-.1);g.Tt.push(t);g.A1.push(new THREE.Vector3(Math.sin(phi)*(ra+.05),.31,Math.cos(phi)*(ra+.05)));
     const b=sph(g,.088,ballM(),[p.x,p.y,p.z]);g.balls.push(b);}
   g.ball=(i,f)=>{const a=g.A0[i],b=g.A1[i];g.balls[i].position.set(lerp(a.x,b.x,f),lerp(a.y,b.y,f),lerp(a.z,b.z,f));g.balls[i].visible=true;};
   g.jaw=(i,o)=>g.D[i].jw.rotation.x=o+.24;g.toad=(i,sq)=>{g.Tt[i].b.scale.set(1+.25*sq,1-.3*sq,1+.25*sq);};g.visible=false;return g;}
@@ -436,6 +436,8 @@ const COMP=G(scene,[JB[0],0,JB[2]]);{const D=['N','NE','E','SE','S','SW','W','NW
     const tx=ctex(128,128,(x,w,h)=>{x.font='900 '+(big?96:60)+'px Mont';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=14;x.strokeStyle='#3a1a08';x.strokeText(D[i],64,68);x.fillStyle=big?'#ffd24a':'#fff';x.fillText(D[i],64,68);});
     const tp=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));tp.rotation.x=-PI/2;tp.position.set(Math.sin(phi)*r,.13,Math.cos(phi)*r);p.add(tp);
     const ar=new THREE.Mesh(new THREE.PlaneGeometry(.1,.55),new THREE.MeshBasicMaterial({color:0xd62828}));ar.rotation.set(-PI/2,0,phi);ar.position.set(Math.sin(phi)*2.55,.05,Math.cos(phi)*2.55);p.add(ar);COMP.it.push(p);}}
+{const N=+(QS.get('grass')||150000)>>2,gi=new THREE.InstancedMesh(GBG,GGM,N),o=new THREE.Object3D(),c=new THREE.Color();for(let n=0;n<N;n++){const z=17+rnd()*45,sd=rnd()<.5?-1:1,x=4*Math.sin(z*.045)+sd*(1.9+Math.pow(rnd(),1.4)*11),s=1.1+rnd()*1.1;
+  o.position.set(x,hgt(x,z)-.02,z);o.rotation.set((rnd()-.5)*.5,rnd()*PI,(rnd()-.5)*.5);o.scale.set(s*(1+rnd()),s,s);o.updateMatrix();gi.setMatrixAt(n,o.matrix);c.setHSL(.23+rnd()*.08,.55+rnd()*.2,.42+rnd()*.16);gi.setColorAt(n,c);}gi.frustumCulled=false;gi.receiveShadow=true;scene.add(gi);}
 // tea table by the throne
 const RUG=mk(HALL,new THREE.BoxGeometry(2.5,.02,2.5),new THREE.MeshLambertMaterial({color:0x9a2019}),[1.2,1.1+.455,-2.2]);RUG.castShadow=false;RUG.visible=false;
 {const g=G(HALL,[1.95,FY+.4,-2.35]);mk(g,new THREE.BoxGeometry(.8,.06,.55),lacquer(0x6b2f1c),[0,.5,0]);for(const x of[-.33,.33])for(const z of[-.2,.2])mk(g,new THREE.BoxGeometry(.06,.5,.06),PH(0x4a2418),[x,.25,z]);
@@ -495,6 +497,7 @@ function titles(t){for(const[e,a,b]of TT){const s=pop(t,a,.3)*(1-k(t,b-.15,b));e
 const jl=(i,top)=>{const v=(top?JAR.A0:JAR.A1)[i];return[JB[0]+v.x*JS,JB[1]+v.y*JS,JB[2]+v.z*JS];},D1=jl(1,1),TD1=jl(1,0);
 const vh=(dx,dz,h)=>[VCX+dx,Math.max(hgt(VCX+dx,VCZ+dz),hgt(VCX+dx*.7,VCZ+dz*.7))+h+1.6,VCZ+dz],vt=[VCX,VY+1.3,VCZ],orb=(a,r,y)=>[JB[0]+Math.sin(a)*r,y,JB[2]+Math.cos(a)*r],jt=[JB[0],1.95,JB[2]];
 const MW=[MX(112.45),MAPY,MZ(34.62)],RS=.8,RWA=[JAR.A0[WI].x*JS*RS,MODY+.5+JAR.A0[WI].y*JS*RS,0],RTM=[JAR.A1[WI].x*JS*RS,MODY+.5+JAR.A1[WI].y*JS*RS,0];
+const rc=(z,dx,dy)=>{const x=4*Math.sin(z*.045)+dx;return[x,hgt(x,z)+dy,z];};
 const SEG=[
  {w:1,k:[[0,[-2.05,1.98,3.3],[WA.x-.22,WA.y-.05,WA.z],50,.9],[1.5,[-2.15,1.96,3.6],[WA.x-.22,WA.y-.05,WA.z],50,.9],[2.55,[-5.2,2.3,8.4],[0,1.9,-.6],46,.7],[3.3,[4.8,2.5,5.2],[0,2.8,-12],42,.5],[4.05,[0,3.0,-6.0],[0,2.9,-15],38,.5],
    [4.3,[.5,3.9,1.2],[-1.2,2.5,-4],46,.6],[4.55,[-2.9,2.0,4.3],[WA.x-.75,WA.y-.22,WA.z],46,.7],[4.78,[-2.95,1.97,4.2],[WA.x-.75,WA.y-.26,WA.z],46,.7],[5.18,[-2.6,1.15,3.4],[TM.x+.05,TM.y+.2,TM.z],46,.9],[5.42,[-2.65,1.15,3.45],[TM.x+.05,TM.y+.2,TM.z],46,.9],
@@ -509,7 +512,8 @@ const SEG=[
    [37.45,[-8.6,5.4,11],[0,1.8,0],44,.25],[38.2,[-8.3,5.1,10.5],[0,1.8,0],44,.25],[38.55,[-4.5,1.3,3.4],[TM.x,TM.y+.2,TM.z],46,.8],[39.55,[-4.4,1.28,3.3],[TM.x,TM.y+.2,TM.z],46,.8],[40.1,[-3.0,2.15,3.2],[WA.x-.1,WA.y-.05,WA.z],46,.9],[41.6,[-3.05,2.12,3.1],[WA.x-.1,WA.y-.05,WA.z],46,.9],
    [42.1,[-2.7,1.1,3.2],[TM.x+.05,TM.y+.18,TM.z],46,.9],[43.2,[-2.75,1.1,3.1],[TM.x+.05,TM.y+.18,TM.z],46,.9],[43.75,[.6,3.0,-6.4],[0,2.9,-15],38,.5],[44.9,[.5,3.0,-8.2],[0,2.95,-15],48,.5],[45.5,[3.5,2.85,-12.7],[1.83,2.12,-14.8],40,1.0],[46.9,[3.4,2.8,-12.9],[1.83,2.12,-14.8],40,1.0],
    [47.4,[.4,3.0,-7.4],[0,2.9,-15],40,.5],[48.5,[.35,3.0,-7.0],[0,2.9,-15],40,.5],[48.95,[-5.0,2.4,-4.6],[-1.7,2.45,-8.8],42,.6],[50.3,[-4.9,2.4,-4.8],[-1.7,2.45,-8.8],42,.6],[50.62,[-3.5,1.86,3.0],[-3.22,1.78,.3],38,1.0],[51.3,[-3.48,1.85,2.8],[-3.22,1.78,.3],38,1.0],
-   [51.95,[6.2,4.6,31],[2.8,1.4,44],46,.3],[53.0,[5.4,2.5,21.5],[.9,1.6,19],46,.4],[54.2,[5.6,2.9,1.6],[2.2,1.5,-2.6],46,.4],[54.75,[1.9,2.6,-14.1],[.05,1.9,-10.5],50,.7],[55.6,[1.95,2.6,-14.0],[.05,1.9,-10.5],50,.7],[55.9,[1.4,3.6,-13.2],[.05,1.9,-10.5],50,.5],[56.15,[.5,44,-12],[0,0,-10.5],44,.1]]},
+   [51.45,[-3.48,1.85,2.8],[-3.22,1.78,.3],38,1.0]]},
+ {w:1,k:[[51.45,rc(55.5,1.3,1.7),rc(48.5,0,1.5),46,.5],[52.4,rc(36.5,1.6,1.8),rc(30,0,1.5),46,.5],[53.0,[5.8,3.3,23.5],[2.8,1.5,17.4],46,.4],[53.6,[6.4,3.0,9.5],[2.6,1.5,5.6],46,.4],[54.2,[5.6,2.9,1.6],[2.2,1.5,-2.6],46,.4],[54.75,[1.9,2.6,-14.1],[.05,1.9,-10.5],50,.7],[55.6,[1.95,2.6,-14.0],[.05,1.9,-10.5],50,.7],[55.9,[1.4,3.6,-13.2],[.05,1.9,-10.5],50,.5],[56.15,[.5,44,-12],[0,0,-10.5],44,.1]]},
  {k:[[56.15,[MW[0]+.2,MAPY+34,MW[2]+17],MW,38,.08],[56.75,[MW[0]-.7,MAPY+19,MW[2]+10.4],[MW[0]-.9,MAPY,MW[2]+.2],38,.1],[57.6,[MW[0]-1.0,MAPY+18,MW[2]+10],[MW[0]-1.0,MAPY,MW[2]+.2],38,.1],[58.4,[EPI[0]+.5,MAPY+15,EPI[1]+8.6],[EPI[0]+.5,MAPY,EPI[1]+.3],38,.12],[58.85,[EPI[0]+.4,MAPY+14.5,EPI[1]+8.3],[EPI[0]+.4,MAPY,EPI[1]+.3],38,.12]]},
  {w:1,k:[[58.85,[-4.6,10,6],[-2.5,1.4,-.2],46,.3],[59.35,[-5.0,2.15,4.8],[-2.55,1.5,-.3],46,.6],[61.1,[-4.6,2.05,4.1],[-2.55,1.5,-.3],46,.6],[61.6,[5.0,1.95,5.4],[1.9,1.72,1.4],44,.6],[62.25,[4.9,1.95,5.3],[1.9,1.72,1.4],44,.6],
    [63.1,[.6,2.0,6.6],[0,1.75,0],44,.3],[64.5,[0,1.95,5.4],[0,1.72,0],42,.2],[64.95,[0,1.98,6.6],[0,1.72,0],42,.12],[66.6,[.05,1.97,6.4],[0,1.72,0],42,.12],[67.3,[-1.9,1.5,7.6],[-1.5,1.1,0],44,.12],[68.35,[-1.8,1.5,7.4],[-1.5,1.1,0],44,.12],[68.95,[0,2.15,4.7],[0,1.9,0],40,.15],[69.5,[0,2.14,4.6],[0,1.9,0],40,.15],
@@ -535,7 +539,7 @@ const rx=z=>z>17?4*Math.sin(z*.045):0;
 function ride(t,t0,t1,z0,z1){const u=cl((t-t0)/(t1-t0)),z=lerp(z0,z1,u<.85?u/.85*.93:.93+.07*EZ((u-.85)/.15)),x=rx(z)+(z<17?2.6*cl((17-z)/12):0),g=u<1,x2=rx(z-1)+(z-1<17?2.6*cl((18-z)/12):0),ry=Math.atan2(x2-x,-1);
   if(u<=0)return false;const by=g?.1*Math.abs(Math.sin(t*15)):0,y=hgt(x,z);KIT.bset(HORSE,x,z,ry,{walk:g?1.6:0,ph:t*15,t,y:y+by});
   if(g){put(mess,x-Math.sin(ry)*-.08,y+.9+by,z+Math.cos(ry)*.08,ry);pose(mess,{...REST,lL:[.7,1.1],lR:[.7,1.1],lean:.35,hx:-.2,aL:[.3,1.05,.7,0],aR:[.3,1.05,.7,0]});expr(mess,'wow');}return !g;}
-function kneel(m,x,y,z,ry,t){put(m,x,y,z,ry);const q=act(m,'talk',t);pose(m,{...q,lL:[1.3,1.9],lR:[.2,1.5],y:-.42,lean:.05,hx:-.25});expr(m,Math.sin(t*15)>0?'wow':'sad');}
+function kneel(m,x,y,z,ry,t){put(m,x,y+.045,z,ry);act(m,'talk',t*1.3);pose(m,{...act(m,'talk',t*1.3),lean:.1});expr(m,Math.sin(t*15)>0?'wow':'sad');}
 function hookPose(u){const w=EZ(u/1.15)*(1-EZ((u-1.6)/.6));put(hero,-2.38,GY,.5,.6);const q=act(hero,'idle',Math.max(0,u));expr(hero,u>1.3?'joy':'happy');armSet(hero,'R',q.aR.map((v,j)=>lerp(v,ARM_A[j],w)));look(hero,WA.x,WA.z,.4);
   JAR.jaw(WI,u<T.ball+.05?.5:.5-.38*EZ((u-T.ball-.05)/.2));if(u<T.ball){handAt(hero,'R',_v);_v.x+=.1;_v.y+=.03;JAR.balls[WI].position.copy(JAR.worldToLocal(_v.clone()));}else JAR.ball(WI,0);
   if(u>T.ball&&u<T.ball+.9){sparks.visible=true;sparks.children.forEach((s,i)=>{const a=i/8*6.28+u*3,r=.12+.5*(u-T.ball);s.position.set(WA.x+Math.cos(a)*r,WA.y+Math.sin(a)*r,WA.z+.15);s.scale.setScalar(.22*(1-(u-T.ball)/.9));});}}
@@ -552,7 +556,7 @@ function update(t){NOW=t;TIME.value=t;const old=t<72.1||t>=76.5,modern=!old,AN=t
   let wf=0,jw=.12,td=-9;const fl2=(a,b)=>{const x=cl((t-a)/(b-a));return x*x;};
   if(IN(t,T.drop,6)){wf=fl2(T.drop,T.land);td=t-T.land;}else if(IN(t,T.rdrop,64.55)){wf=fl2(T.rdrop,T.clang);td=t-T.clang;}else if(IN(t,T.kdrop,72.1)){wf=fl2(T.kdrop,T.kdrop+.42);td=t-T.kdrop-.42;}else if(IN(t,T.mdrop,76.5)){wf=fl2(T.mdrop,T.mdrop+.4);td=t-T.mdrop-.4;}
   if(wf>0||IN(t,T.drop-.12,T.drop)||IN(t,T.rdrop-.12,T.rdrop)||IN(t,T.kdrop-.15,T.kdrop)||IN(t,T.mdrop-.12,T.mdrop))jw=.55;
-  JAR.ball(WI,wf);JAR.jaw(WI,jw);{const p=JAR.localToWorld(JAR.A1[WI].clone());JAR.toad(WI,land(td,p));JAR.Tt[WI].up.rotation.x=-.5-.25*(wf>0&&wf<1?1:0)+.4*k(td,0,.12)*(td>=0?1:0)*(1-k(td,.5,1.2));}
+  JAR.ball(WI,wf);JAR.jaw(WI,jw);{const p=JAR.localToWorld(JAR.A1[WI].clone());JAR.toad(WI,land(td,p));JAR.Tt[WI].up.rotation.x=wf>=1?-.85+.13*k(td,0,.1)*(1-k(td,.25,.6)):-.5-.45*cl(wf*8);}
   // ---- beats
   const throne=(e,arms={})=>{put(emp,0,1.33,-14.95,0);emp.g.scale.setScalar(1.35);pose(emp,add2({...REST,...AX.sit(0),...arms},life(t,1)));expr(emp,e);blink(emp,t);};
   const SHK={aL:[.9,.8,.6,0],aR:[.9,.8,.6,0]},XR={aL:[-.05,.95,1.75,-1.2],aR:[-.05,.85,1.75,-1.2]},SHR={aL:[.5,.35,1.45,-.9],aR:[.5,.35,1.45,-.9]};
@@ -584,7 +588,7 @@ function update(t){NOW=t;TIME.value=t;const old=t<72.1||t>=76.5,modern=!old,AN=t
     else{throne('happy');atEdge(t-48.7);put(hero,-3.2,GY,.3,.05);act(hero,'think',t-50.3);expr(hero,'focus');
       if(t>50.4){SW.visible=true;hero.B.head.getWorldPosition(_v);SW.children.forEach((s,j)=>{const f=((t*.9+j*.37)%1);s.position.set(_v.x+(j-1)*.3+(j===1?.42:0),_v.y+.28-f*.35,_v.z+.3);s.scale.set(1,1.5,1).multiplyScalar(1-f*.5);});}}}
   else if(t<58.85){ // days later, the rider; the news; the map
-    const arrived=ride(t,51.5,54.25,50,-2.2);throne(arrived?'wow':'happy',arrived?SHK:{});byThrone(arrived?'shock':'idle',arrived?'wow':'happy',arrived?'shock':'idle',arrived?'wow':'happy',arrived?t-54.3:t,arrived?t-54.4:t);if(arrived){kneel(mess,.05,FY,-10.4,2.7,t);put(off1,-2.9,FY,-12.6,.3);put(off2,3.0,FY,-12.0,-.5);}}
+    const arrived=ride(t,51.2,54.25,54,-2.2);throne(arrived?'wow':'happy',arrived?SHK:{});byThrone(arrived?'shock':'idle',arrived?'wow':'happy',arrived?'shock':'idle',arrived?'wow':'happy',arrived?t-54.3:t,arrived?t-54.4:t);if(arrived){kneel(mess,.05,FY,-10.4,2.7,t);put(off1,-2.9,FY,-12.6,.3);put(off2,3.0,FY,-12.0,-.5);}}
   else if(t<72.1){ // exactly where the dragon pointed; how?
     throne('wow',{aR:[-.2,1.25,2.3,-.5]});
     if(t<61.25){put(hero,-3.25,GY,-1.1,-.5);act(hero,'cheer',t-59.6);expr(hero,'joy');byThrone('shock','wow','shock','wow',t-59,t-59.2);}

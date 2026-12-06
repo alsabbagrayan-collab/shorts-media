@@ -22,3 +22,5 @@ engine/ft[0-9]*/
 engine/fs/
 engine/fs[A-Z]_*.jpg
 engine/v[0-9]*.mp4
+engine/fs[0-9]*/
+engine/p[0-9]*.mp4
