@@ -8,5 +8,9 @@ a0=next(i for i,l in enumerate(src) if 'ACTION LIBRARY' in l);a1=next(i for i,l 
 jar=open('work/jar-story.js').read().split('\n')
 j0=next(i for i,l in enumerate(jar) if l.startswith('const JPTS'));j1=next(i for i,l in enumerate(jar) if l.startswith('const JAR=mkJar'))
 body=open('work/fly-body.js').read().replace('/*JARCODE*/','\n'.join(jar[j0:j1]))
-open('fly.js','w').write(open('work/fly-head.js').read()+'\n'.join(src[i0:i1+1])+'\n'+'\n'.join(src[a0:a1])+'\n'+body)
+chars='\n'.join(src[i0:i1+1])
+old="new THREE.SphereGeometry(.318,28,12,0,2*PI,0,PI*.36),hc,[0,.005,-.035]"
+assert old in chars   # smooth hairline: a slightly larger, finer cap that does not cut through the head in a zigzag
+chars=chars.replace(old,"new THREE.SphereGeometry(.337,48,24,0,2*PI,0,PI*.37),hc,[0,.0,-.022]")
+open('fly.js','w').write(open('work/fly-head.js').read()+chars+'\n'+'\n'.join(src[a0:a1])+'\n'+body)
 PY

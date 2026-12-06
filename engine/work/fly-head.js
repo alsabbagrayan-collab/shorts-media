@@ -13,7 +13,7 @@ const bump=(t,a,b)=>k(t,a,a+(b-a)*.35)*(1-k(t,b-(b-a)*.35,b));
 const SS=+(QS.get('ss')||1);   // render scale (1 = full 1080x1920)
 const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:false,preserveDrawingBuffer:true,alpha:true});
 renderer.setSize(W,H,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.72;
+renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=.82;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(44,W/H,.15,900);
 const hemi=new THREE.HemisphereLight(0xcfe4ff,0x7a8a4a,.75);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d2,2.6);sun.castShadow=true;sun.shadow.mapSize.set(3072,3072);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;scene.add(sun,sun.target);
