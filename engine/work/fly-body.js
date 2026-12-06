@@ -139,15 +139,30 @@ function caption(t){let c=null;for(let i=0;i<CH.length;i++){const n=CH[i+1],end=
   if(!c){capEl.style.display='none';return;}capEl.style.display='block';capEl.textContent=c.t;const s=.9+.1*pop(t,c.s-.03,.12);capEl.style.transform=`translate(-50%,-50%) scale(${s})`;}
 // =================== camera path: keys are [time, position, look-at, fov, aperture] ===================
 const WA=JAR.localToWorld(JAR.A0[WI].clone()),TM=JAR.localToWorld(JAR.A1[WI].clone());
+const MAPY=3000;
 const KEYS=[[0,[-2.05,1.98,3.3],[WA.x-.22,WA.y-.05,WA.z],50,.9],[1.5,[-2.15,1.96,3.6],[WA.x-.22,WA.y-.05,WA.z],50,.9],[2.55,[-5.2,2.3,8.4],[0,1.9,-.6],46,.7],[3.3,[4.8,2.5,5.2],[0,2.8,-12],42,.5],[4.1,[0,3.0,-6.0],[0,2.9,-15],38,.5],
-  [4.6,[.4,3.9,2.6],[-1.2,2.4,-3],46,.6],[5.15,[-2.2,2.05,3.3],[WA.x-.25,WA.y-.1,WA.z],46,1.0],[6.2,[-2.5,1.0,3.1],[TM.x+.12,TM.y+.12,TM.z],46,1.0],[7.3,[-2.75,1.05,3.5],[TM.x+.12,TM.y+.15,TM.z],46,1.0],[8.7,[-7.5,8,24],[0,2.6,-3],42,.3],[10.9,[-4,15.5,47],[0,3.4,-2],38,.15]];
+  [4.55,[.2,3.9,2.8],[-1.4,2.4,-3],46,.6],[4.95,[-2.9,2.0,4.3],[WA.x-.75,WA.y-.22,WA.z],46,.7],[5.55,[-2.98,1.96,4.15],[WA.x-.75,WA.y-.24,WA.z],46,.7],[6.3,[-2.5,1.0,3.1],[TM.x+.12,TM.y+.12,TM.z],46,1.0],[7.3,[-2.75,1.05,3.5],[TM.x+.12,TM.y+.15,TM.z],46,1.0],[8.0,[-3.5,24,17],[0,0,-3],44,.2],[8.5,[-1,160,34],[0,0,-3],44,.05]];
+const KEYS2=[[8.5,[0,MAPY+56,26],[0,MAPY,0],40,.05],[9.3,[.2,MAPY+31,15.5],[.3,MAPY,.2],38,.1],[10.9,[-.1,MAPY+21,11.5],[-.1,MAPY,.3],36,.16]];const TCUT=8.5;
 const _p=V3(),_q=V3();
-function herm(i,u,get){const n=KEYS.length,k0=KEYS[Math.max(0,i-1)],k1=KEYS[i],k2=KEYS[Math.min(n-1,i+1)],k3=KEYS[Math.min(n-1,i+2)],dt=k2[0]-k1[0];
+function herm(K,i,u,get){const n=K.length,k0=K[Math.max(0,i-1)],k1=K[i],k2=K[Math.min(n-1,i+1)],k3=K[Math.min(n-1,i+2)],dt=k2[0]-k1[0];
   const a=get(k0),b=get(k1),c=get(k2),d=get(k3),out=[];for(let j=0;j<b.length;j++){const m1=i>0?(c[j]-a[j])/(k2[0]-k0[0]):(c[j]-b[j])/dt,m2=i+2<n?(d[j]-b[j])/(k3[0]-k1[0]):(c[j]-b[j])/dt;
     const u2=u*u,u3=u2*u;out.push((2*u3-3*u2+1)*b[j]+(u3-2*u2+u)*dt*m1+(-2*u3+3*u2)*c[j]+(u3-u2)*dt*m2);}return out;}
-function camAt(t,cam){t=cl(t,KEYS[0][0],KEYS[KEYS.length-1][0]-1e-4);let i=0;while(i+2<KEYS.length&&t>=KEYS[i+1][0])i++;const u=(t-KEYS[i][0])/(KEYS[i+1][0]-KEYS[i][0]);
-  const p=herm(i,u,k2=>k2[1]),q=herm(i,u,k2=>k2[2]),f=herm(i,u,k2=>[k2[3],k2[4]]);cam.position.set(p[0],Math.max(p[1],hgt(p[0],p[2])+.5),p[2]);cam.lookAt(q[0],q[1],q[2]);cam.fov=f[0];cam.updateProjectionMatrix();cam.updateMatrixWorld();
+function camAt(t,cam){const K=t<TCUT?KEYS:KEYS2;t=cl(t,K[0][0],K[K.length-1][0]-1e-4);let i=0;while(i+2<K.length&&t>=K[i+1][0])i++;const u=(t-K[i][0])/(K[i+1][0]-K[i][0]);
+  const p=herm(K,i,u,k2=>k2[1]),q=herm(K,i,u,k2=>k2[2]),f=herm(K,i,u,k2=>[k2[3],k2[4]]);cam.position.set(p[0],K===KEYS?Math.max(p[1],hgt(p[0],p[2])+.5):p[1],p[2]);cam.lookAt(q[0],q[1],q[2]);cam.fov=f[0];cam.updateProjectionMatrix();cam.updateMatrixWorld();
   return{focus:Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]),aper:f[1]};}
+// =================== map view (far above the world): East Asia, China raised in red lacquer, a pin on the capital ===================
+const MAPD=await (await fetch('stories/lottery-14.map.json')).json();const MK=.25,mzr=b=>-MK*(180/PI)*Math.log(Math.tan(PI/4+cl(b,-80,80)*PI/360)),MX=l=>(l-105)*MK,MZ=b=>mzr(b)-mzr(35);
+const MAP=G(scene,[0,MAPY,0]);const PIN=G(MAP,[MX(112.45),.34,MZ(34.62)]);{const g=MAP;
+  const oc=new THREE.Mesh(new THREE.PlaneGeometry(600,400),PH(0x2f86d6,{roughness:.2,metalness:.1}));oc.rotation.x=-PI/2;g.add(oc);
+  const LC=[0xa9cf7c,0xc9dc92,0xb8d488,0xd9cf9a,0x9cc774],edge=PH(0xf2c24a,{metalness:1,roughness:.3});
+  MAPD.world.forEach((c,ci)=>{const cn=c.n==='China';c.r.forEach(r=>{if(r.length<4)return;const[l0,b0]=r[0];if(!cn&&(l0<40||l0>165||b0<-12||b0>62))return;const sh2=new THREE.Shape();r.forEach(([a2,b2],i)=>i?sh2.lineTo(MX(a2),-MZ(b2)):sh2.moveTo(MX(a2),-MZ(b2)));
+    const geo=new THREE.ExtrudeGeometry(sh2,{depth:cn?.3:.1,bevelEnabled:cn,bevelSize:.035,bevelThickness:.04,bevelSegments:2});geo.rotateX(-PI/2);
+    const m=new THREE.Mesh(geo,cn?[lacquer(0xc0261c),edge]:new THREE.MeshLambertMaterial({color:LC[ci%LC.length]}));m.receiveShadow=false;g.add(m);});});
+  const lt=ctex(1024,256,(x,w,h)=>{x.font='220px Anton';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=30;x.strokeStyle='#3a0d08';x.strokeText('C H I N A',w/2,h/2+6);x.fillStyle='#ffe9b0';x.fillText('C H I N A',w/2,h/2+6);});
+  const lb=new THREE.Mesh(new THREE.PlaneGeometry(6.4,1.6),new THREE.MeshBasicMaterial({map:lt,transparent:true,depthWrite:false}));lb.rotation.x=-PI/2;lb.position.set(MX(98.2),.5,MZ(36.2));lb.renderOrder=5;g.add(lb);
+  const cn2=mk(PIN,new THREE.ConeGeometry(.16,.7,16),goldM(),[0,.35,0]);cn2.rotation.x=PI;mk(PIN,new THREE.SphereGeometry(.26,20,14),lacquer(0xffd24a),[0,.9,0]);mk(PIN,new THREE.SphereGeometry(.1,12,10),PH(0x7a1612),[0,.9,.2]);
+  g.cl=[];for(let i=0;i<6;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudT,fog:false,transparent:true,depthWrite:false,opacity:.8}));sp.position.set((i%2?1:-1)*(9+rnd()*6),3+rnd()*3,-9+i*3.4);sp.scale.set(5+rnd()*3,2.2+rnd(),1);sp.x0=sp.position.x;g.add(sp);g.cl.push(sp);}}
+const fadeEl=document.getElementById('fade');
 // =================== the action ===================
 const FIN=+(QS.get('fin')||10.9);const T={ball:1.2,falls:ph('falls'),shake:ph('shaking')};const _v=V3();
 function update(t){NOW=t;TIME.value=t;
@@ -155,18 +170,19 @@ function update(t){NOW=t;TIME.value=t;
   HALL.lan.forEach((l,i)=>l.rotation.z=.07*Math.sin(t*1.6+i));
   for(let j=0;j<8;j++){JAR.jaw(j,.12);JAR.ball(j,0);JAR.toad(j,0);}
   // hero puts the ball in the west dragon's mouth, then turns to the court, then points at it
-  const w=EZ(t/1.15)*(1-EZ((t-1.6)/.6));{const wk=EZ((t-2.3)/1.1);put(hero,lerp(-2.38,-2.5,wk),GY,lerp(.5,-1.9,wk),.6);}const q=act(hero,t<2.2?'idle':t<3.4?'walk':t<4.4?'talk':'point',t<2.2?t:t<3.4?t-2.2:t<4.4?t-3.4:t-4.4,t>=4.4?{spread:1.0}:{});expr(hero,t>1.3?'joy':'happy');if(t>2.2&&t<4.4)talkFace(hero,t);
-  if(t<2.3){reachTo(hero,'L',WA.clone().add(_v.set(-.1,-.02,.05)),w,q);look(hero,WA.x,WA.z,.4);}
-  if(t>2.3&&t<4.4){hero.g.rotation.y=lerp(.6,2.6,EZ((t-2.3)/.5));}
-  if(t>=4.4){hero.g.rotation.y=lerp(2.6,.75,EZ((t-4.4)/.4));}
-  JAR.jaw(WI,t<T.ball+.05?.5:.5-.38*EZ((t-T.ball-.05)/.2));if(t<T.ball){handAt(hero,'L',_v);_v.x+=.1;_v.y+=.03;JAR.balls[WI].position.copy(JAR.worldToLocal(_v.clone()));}else{JAR.ball(WI,0);JAR.balls[WI].position.y+=.012*Math.sin(t*34)*bump(t,T.falls-.2,T.falls+.7);}
+  const w=EZ(t/1.15)*(1-EZ((t-1.6)/.6));{const wk=EZ((t-2.3)/1.0);put(hero,lerp(-2.38,-3.2,wk),GY,lerp(.5,.2,wk),.6);}const q=act(hero,t<2.2?'idle':t<3.3?'walk':t<4.3?'talk':'idle',t<2.2?t:t<3.3?t-2.2:t<4.3?t-3.3:t-4.3);expr(hero,t>1.3?'joy':'happy');if(t>3.3&&t<6.8)talkFace(hero,t);
+  if(t<2.3){reachTo(hero,'R',WA.clone().add(_v.set(-.1,-.02,.05)),w,q);look(hero,WA.x,WA.z,.4);}
+  if(t>2.3&&t<4.3){hero.g.rotation.y=lerp(.6,2.6,EZ((t-2.3)/.5));}
+  if(t>=4.3){hero.g.rotation.y=lerp(2.6,1.3,EZ((t-4.3)/.35));hero.g.updateMatrixWorld(true);reachTo(hero,'L',WA.clone().add(_v.set(-.3,-.06,.12)),EZ((t-4.45)/.35),q);hero.B.head.rotation.y=-.55;}
+  JAR.jaw(WI,t<T.ball+.05?.5:.5-.38*EZ((t-T.ball-.05)/.2));if(t<T.ball){handAt(hero,'R',_v);_v.x+=.1;_v.y+=.03;JAR.balls[WI].position.copy(JAR.worldToLocal(_v.clone()));}else{JAR.ball(WI,0);JAR.balls[WI].position.y+=.012*Math.sin(t*34)*bump(t,T.falls-.2,T.falls+.7);}
   sparks.visible=t>T.ball&&t<T.ball+.9;if(sparks.visible)sparks.children.forEach((s,i)=>{const a=i/8*6.28+t*3,r=.12+.5*(t-T.ball);s.position.set(WA.x+Math.cos(a)*r,WA.y+Math.sin(a)*r,WA.z+.15);s.scale.setScalar(.22*(1-(t-T.ball)/.9));});
   JAR.Tt[WI].up.rotation.x=-.5-.22*bump(t,5.6,7.6);
   // the court in the open hall
   put(emp,0,1.33,-14.95,0);emp.g.scale.setScalar(1.35);pose(emp,add2({...REST,...AX.sit(0),aR:[-.2,1.25,2.3,-.5]},life(t,1)));expr(emp,t>3?'wow':'happy');blink(emp,t);
   put(off1,-1.75,1.1,-12.6,.3);act(off1,'cross',t-2.6);expr(off1,'focus');put(off2,1.75,1.1,-12.6,-.3);act(off2,t>3.2?'think':'idle',t-3.2);expr(off2,'neutral');
   put(gd1,-2.6,hgt(-2.6,17.2),17.2,0);pose(gd1,add2({...REST,aR:[.25,.9,1.3,0]},life(t,2)));expr(gd1,'focus');put(gd2,2.6,hgt(2.6,17.2),17.2,0);pose(gd2,add2({...REST,aR:[.25,.9,1.3,0]},life(t,4)));expr(gd2,'focus');
-  {const a1=k(t,ph('china')+.15,ph('china')+.5),a2=pop(t,ph('year')+.35,.3);tt1.style.opacity=a1;tt1.style.transform=`translateY(${(1-a1)*30}px)`;tt2.style.opacity=cl(a2);tt2.style.transform=`scale(${Math.max(.001,a2)})`;}
+  {const a2=pop(t,ph('year')+.35,.3);tt1.style.opacity=0;tt2.style.opacity=cl(a2);tt2.style.transform=`scale(${Math.max(.001,a2)})`;}
+  fadeEl.style.opacity=(k(t,TCUT-.32,TCUT)*(1-k(t,TCUT,TCUT+.4))).toFixed(3);MAP.cl.forEach((c,i)=>c.position.x=c.x0+(t-TCUT)*.5*(i%2?1:-.6));{const pt=ph('china')+.55,s2=pop(t,pt,.35);PIN.scale.setScalar(Math.max(.001,s2)*2.3);PIN.position.y=.34+2.5*(1-cl(s2));}
   caption(t);}
 // =================== render: scene -> depth of field -> motion blur ===================
 const RW=Math.round(W*SS),RH=Math.round(H*SS);renderer.setSize(RW,RH,false);renderer.domElement.style.width=W+'px';renderer.domElement.style.height=H+'px';
@@ -186,7 +202,7 @@ void main(){float z=vz(vUv),c=coc(z);vec3 acc=texture2D(tC,vUv).rgb;float w=1.;
 }`,depthTest:false,depthWrite:false});
 const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),dof),qs=new THREE.Scene(),qc=new THREE.Camera();quad.frustumCulled=false;qs.add(quad);
 const bgc=document.getElementById('bg').getContext('2d');const camB=camera.clone();
-function one(t){update(t);const f=camAt(t,camera);sky.position.copy(camera.position);dof.uniforms.focus.value=f.focus;dof.uniforms.aper.value=QS.get('nodof')?0:f.aper;
+function one(t){update(t);const f=camAt(t,camera);sky.position.copy(camera.position);sunSprite.position.copy(SUNDIR).multiplyScalar(700).add(camera.position);dof.uniforms.focus.value=f.focus;dof.uniforms.aper.value=QS.get('nodof')?0:f.aper;
   renderer.setRenderTarget(RT);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(qs,qc);}
 const MB=+(QS.get('mb')??4),SHUT=1/60;
 function frame(t){ // motion blur: more sub-frames the faster the camera moves
@@ -194,4 +210,4 @@ function frame(t){ // motion blur: more sub-frames the faster the camera moves
   const K=cl(Math.ceil(pxm/7),1,MB);bgc.globalAlpha=1;
   for(let i=0;i<K;i++){one(t+SHUT*i/K);bgc.globalAlpha=1/(i+1);bgc.drawImage(renderer.domElement,0,0,W,H);}
   renderer.setClearColor(0,0);renderer.clear();window.lastK=K;}
-window.renderAt=frame;window.CUES=[[T.ball,'ding'],[2.5,'whoosh'],[4.5,'whoosh'],[7.4,'whoosh']];window.ready=true;
+window.renderAt=frame;window.CUES=[[T.ball,'ding'],[2.5,'whoosh'],[4.5,'whoosh'],[8.3,'whoosh'],[ph('china')+.75,'thud']];window.ready=true;
