@@ -1,0 +1,6 @@
+exec(open('rails/fix2.py').read())
+R("const HOTC=new THREE.Color(0xa82408);","const HOTC=new THREE.Color(0x8a3418);")
+R("mB.color.set(0x5d6b7d).lerp(HOTC,hb);mB.envMapIntensity=1-.6*hb;","mB.color.set(0x5d6b7d).lerp(HOTC,hb*.8);mB.envMapIntensity=1-.4*hb;")
+R("mB.emissiveIntensity=.5*heat*","mB.emissiveIntensity=.22*heat*")
+R("hat:'hard',hatC:0xffffff,","hat:'hard',hatC:0xf2c21c,")
+open(p,'w').write(s)
