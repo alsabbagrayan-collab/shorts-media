@@ -28,8 +28,9 @@ const COMP=G(scene,[JB[0],0,JB[2]]);{const D=['N','NE','E','SE','S','SW','W','NW
     const tp=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));tp.rotation.x=-PI/2;tp.position.set(Math.sin(phi)*r,.13,Math.cos(phi)*r);p.add(tp);
     const ar=new THREE.Mesh(new THREE.PlaneGeometry(.1,.55),new THREE.MeshBasicMaterial({color:0xd62828}));ar.rotation.set(-PI/2,0,phi);ar.position.set(Math.sin(phi)*2.55,.05,Math.cos(phi)*2.55);p.add(ar);COMP.it.push(p);}}
 // tea table by the throne
+const RUG=mk(HALL,new THREE.BoxGeometry(2.5,.02,2.5),new THREE.MeshLambertMaterial({color:0x9a2019}),[1.2,1.1+.455,-2.2]);RUG.castShadow=false;RUG.visible=false;
 {const g=G(HALL,[1.95,FY+.4,-2.35]);mk(g,new THREE.BoxGeometry(.8,.06,.55),lacquer(0x6b2f1c),[0,.5,0]);for(const x of[-.33,.33])for(const z of[-.2,.2])mk(g,new THREE.BoxGeometry(.06,.5,.06),PH(0x4a2418),[x,.25,z]);
-  mk(g,new THREE.CylinderGeometry(.085,.06,.11,16),PH(JADE,{roughness:.25,clearcoat:1}),[-.12,.585,.05]);const tea=mk(g,new THREE.CylinderGeometry(.075,.075,.01,16),PH(0x8a5a2b,{roughness:.05}),[-.12,.635,.05]);tea.castShadow=false;
+  mk(g,new THREE.CylinderGeometry(.085,.06,.11,16),PH(JADE,{roughness:.25,clearcoat:1}),[-.12,.585,.05]);const tea=mk(g,new THREE.CylinderGeometry(.075,.075,.01,16),new THREE.MeshLambertMaterial({color:0x9a6a34}),[-.12,.64,.05]);tea.castShadow=false;
   const pot=mk(g,new THREE.SphereGeometry(.13,16,12),PH(0xf6ecd0,{roughness:.2,clearcoat:1}),[.2,.64,-.02]);pot.scale.y=.85;mk(g,new THREE.CylinderGeometry(.02,.03,.16,8),PH(0xf6ecd0),[.34,.66,-.02]).rotation.z=-1.0;}
 // cutaway parts: back half of the jar, hanging weight, levers (shown in place of the jar body)
 const BODY=JAR.children.slice(0,6),FRONT=[0,1,7];
@@ -133,7 +134,7 @@ function land(d,p){if(d>=0&&d<.7){sparks.visible=true;sparks.children.forEach((s
 function update(t){NOW=t;TIME.value=t;const old=t<72.1||t>=76.5,modern=!old,AN=t-0;
   CLOUDS.forEach((c,i)=>c.position.x=c.x0+t*1.2);FLAGS.forEach(f=>{const a=f.geometry.attributes.position,b=f.base;for(let i=0;i<a.count;i++){const x=b[i*3],y=b[i*3+1];a.setZ(i,.16*x*Math.sin(y*2.2-t*4.2+f.ph)+.08*x*Math.sin(y*5-t*6));a.setX(i,x*(1-.04*Math.sin(y*2.2-t*4.2+f.ph)));}a.needsUpdate=true;f.geometry.computeVertexNormals();});
   HALL.lan.forEach((l,i)=>l.rotation.z=.07*Math.sin(t*1.6+i));WS.fire.scale.setScalar(2.4+.4*Math.sin(t*9));
-  ALLP.forEach(p=>{p.g.visible=false;p.g.scale.setScalar(1);});HORSE.g.visible=false;HAM.visible=false;sparks.visible=false;SW.visible=false;WAV.visible=false;COMP.visible=false;
+  ALLP.forEach(p=>{p.g.visible=false;p.g.scale.setScalar(1);});HORSE.g.visible=false;HAM.visible=false;sparks.visible=false;SW.visible=false;WAV.visible=false;RUG.visible=t>45.2&&t<47.15;COMP.visible=false;
   // ---- where the jar is, and its state
   const cut=IN(t,64.55,72.1),inYard=IN(t,16.4,30.78);JAR.visible=!(IN(t,8.5,16.4)||(inYard&&t<T.giant-.12));
   if(inYard){JAR.position.set(...JB);JAR.scale.setScalar(JS*Math.max(.001,Math.min(pop(t,T.giant-.12,.5),1.08)));}else if(modern){JAR.position.set(0,MODY+.5,0);JAR.scale.setScalar(JS*RS);}else{JAR.position.set(0,GY,0);JAR.scale.setScalar(JS);}JAR.updateMatrixWorld(true);
