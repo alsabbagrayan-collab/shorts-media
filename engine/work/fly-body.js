@@ -20,6 +20,20 @@ const jarB=ctex(512,256,(x,w,h)=>{x.fillStyle='#808080';x.fillRect(0,0,w,h);x.st
   x.lineWidth=4;for(let i=0;i<16;i++)x.strokeRect(6+i*32,112,20,26);},[3,1]);jarB.colorSpace=THREE.NoColorSpace;
 const jarC=ctex(256,256,(x,w,h)=>{x.fillStyle='#ffffff';x.fillRect(0,0,w,h);speck(x,w,h,90,['rgba(60,150,120,.5)','rgba(70,40,10,.35)'],4,22,.2,.5);const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,240,200,.0)');g.addColorStop(1,'rgba(60,120,95,.35)');x.fillStyle=g;x.fillRect(0,0,w,h);},[3,1]);
 const bMat=()=>PH(0xd39a3c,{metalness:.9,roughness:.34,bumpMap:jarB,bumpScale:.5,envMapIntensity:1.0,emissive:0x2a1a04}),dMat=()=>PH(0xe6b04a,{metalness:1,roughness:.22,envMapIntensity:1.3}),tMat=()=>PH(0x7fa878,{metalness:.85,roughness:.38}),gMat=()=>PH(0xffd35a,{metalness:1,roughness:.16,envMapIntensity:1.4}),ballM=()=>PH(0xffc93a,{metalness:.85,roughness:.3,emissive:0x7a4a00,envMapIntensity:1.0});
+// a proper toad: squat body, wide hinged mouth open to the sky (red inside, pink tongue), eyes on top of the head
+function mkToad(P,phi,rt){const g=G(P,[Math.sin(phi)*rt,0,Math.cos(phi)*rt]);g.rotation.y=phi;const tm=tMat(),K=BM(0x141414),b=G(g),R=.19,SX=1.3,SZ=1.25;
+  const bd=sph(b,.2,tm,[0,.15,-.16]);bd.scale.set(1.3,.78,1.3);
+  const hd=G(b,[0,.2,.1]);hd.rotation.x=-.3;
+  const lo=add(hd,new THREE.SphereGeometry(R,28,14,0,PI*2,PI/2,PI/2),tm,[0,0,0],new THREE.SphereGeometry(R+.014,28,14,0,PI*2,PI/2,PI/2));lo.scale.set(SX,.75,SZ);
+  const inL=new THREE.Mesh(new THREE.CircleGeometry(R*.93,28),new THREE.MeshBasicMaterial({color:0x9a1f1f}));inL.rotation.x=-PI/2;inL.scale.set(SX,SZ,1);inL.position.y=-.004;hd.add(inL);
+  const tg=new THREE.Mesh(new THREE.CircleGeometry(R*.5,20),new THREE.MeshBasicMaterial({color:0xff8f9a}));tg.rotation.x=-PI/2;tg.scale.set(SX*.9,SZ*1.1,1);tg.position.set(0,-.002,.03);hd.add(tg);
+  const up=G(hd,[0,0,-R*SZ*.8]);const uj=G(up,[0,0,R*SZ*.8]);
+  const top=add(uj,new THREE.SphereGeometry(R,28,14,0,PI*2,0,PI/2),tm,[0,0,0],new THREE.SphereGeometry(R+.014,28,14,0,PI*2,0,PI/2));top.scale.set(SX,.7,SZ);
+  const inU=new THREE.Mesh(new THREE.CircleGeometry(R*.93,28),new THREE.MeshBasicMaterial({color:0xb52a2a}));inU.rotation.x=PI/2;inU.scale.set(SX,SZ,1);inU.position.y=.004;uj.add(inU);
+  for(const s of[-1,1]){sph(uj,.062,BM(0xffffff),[s*.125,.125,-.03]);sph(uj,.03,K,[s*.132,.14,.022],0);sph(uj,.014,K,[s*.045,.09,.2],0);
+    const l1=sph(b,.075,tm,[s*.25,.05,.12]);l1.scale.set(1,.65,1.6);const l2=sph(b,.1,tm,[s*.27,.07,-.26]);l2.scale.set(1,.8,1.5);}
+  for(let i=0;i<6;i++)sph(b,.024,M(0x5f8a55),[(rnd()-.5)*.3,.29+rnd()*.015,-.16-rnd()*.14],0);
+  up.rotation.x=-.5;return{g,b,mo:G(g),up};}
 /*JARCODE*/
 const JAR=mkJar(),WI=6,JS=1.25,GY=.04;JAR.visible=true;JAR.position.set(0,GY,0);JAR.scale.setScalar(JS);JAR.updateMatrixWorld(true);
 JAR.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
@@ -126,7 +140,7 @@ function caption(t){let c=null;for(let i=0;i<CH.length;i++){const n=CH[i+1],end=
 // =================== camera path: keys are [time, position, look-at, fov, aperture] ===================
 const WA=JAR.localToWorld(JAR.A0[WI].clone()),TM=JAR.localToWorld(JAR.A1[WI].clone());
 const KEYS=[[0,[-2.05,1.98,3.3],[WA.x-.22,WA.y-.05,WA.z],50,.9],[1.5,[-2.15,1.96,3.6],[WA.x-.22,WA.y-.05,WA.z],50,.9],[2.55,[-5.2,2.3,8.4],[0,1.9,-.6],46,.7],[3.3,[4.8,2.5,5.2],[0,2.8,-12],42,.5],[4.1,[0,3.0,-6.0],[0,2.9,-15],38,.5],
-  [4.6,[.4,3.9,2.6],[-1.2,2.4,-3],46,.6],[5.15,[-2.2,2.05,3.3],[WA.x-.25,WA.y-.1,WA.z],46,1.0],[6.2,[-2.3,1.2,2.9],[TM.x-.1,TM.y+.3,TM.z],46,1.0],[7.3,[-2.5,1.25,3.3],[TM.x-.1,TM.y+.35,TM.z],46,1.0],[8.7,[-7.5,8,24],[0,2.6,-3],42,.3],[10.9,[-4,15.5,47],[0,3.4,-2],38,.15]];
+  [4.6,[.4,3.9,2.6],[-1.2,2.4,-3],46,.6],[5.15,[-2.2,2.05,3.3],[WA.x-.25,WA.y-.1,WA.z],46,1.0],[6.2,[-2.5,1.0,3.1],[TM.x+.12,TM.y+.12,TM.z],46,1.0],[7.3,[-2.75,1.05,3.5],[TM.x+.12,TM.y+.15,TM.z],46,1.0],[8.7,[-7.5,8,24],[0,2.6,-3],42,.3],[10.9,[-4,15.5,47],[0,3.4,-2],38,.15]];
 const _p=V3(),_q=V3();
 function herm(i,u,get){const n=KEYS.length,k0=KEYS[Math.max(0,i-1)],k1=KEYS[i],k2=KEYS[Math.min(n-1,i+1)],k3=KEYS[Math.min(n-1,i+2)],dt=k2[0]-k1[0];
   const a=get(k0),b=get(k1),c=get(k2),d=get(k3),out=[];for(let j=0;j<b.length;j++){const m1=i>0?(c[j]-a[j])/(k2[0]-k0[0]):(c[j]-b[j])/dt,m2=i+2<n?(d[j]-b[j])/(k3[0]-k1[0]):(c[j]-b[j])/dt;
@@ -147,7 +161,7 @@ function update(t){NOW=t;TIME.value=t;
   if(t>=4.4){hero.g.rotation.y=lerp(2.6,.75,EZ((t-4.4)/.4));}
   JAR.jaw(WI,t<T.ball+.05?.5:.5-.38*EZ((t-T.ball-.05)/.2));if(t<T.ball){handAt(hero,'L',_v);_v.x+=.1;_v.y+=.03;JAR.balls[WI].position.copy(JAR.worldToLocal(_v.clone()));}else{JAR.ball(WI,0);JAR.balls[WI].position.y+=.012*Math.sin(t*34)*bump(t,T.falls-.2,T.falls+.7);}
   sparks.visible=t>T.ball&&t<T.ball+.9;if(sparks.visible)sparks.children.forEach((s,i)=>{const a=i/8*6.28+t*3,r=.12+.5*(t-T.ball);s.position.set(WA.x+Math.cos(a)*r,WA.y+Math.sin(a)*r,WA.z+.15);s.scale.setScalar(.22*(1-(t-T.ball)/.9));});
-  JAR.Tt[WI].mo.scale.setScalar(1+.2*bump(t,5.6,7.6));
+  JAR.Tt[WI].up.rotation.x=-.5-.22*bump(t,5.6,7.6);
   // the court in the open hall
   put(emp,0,1.33,-14.95,0);emp.g.scale.setScalar(1.35);pose(emp,add2({...REST,...AX.sit(0),aR:[-.2,1.25,2.3,-.5]},life(t,1)));expr(emp,t>3?'wow':'happy');blink(emp,t);
   put(off1,-1.75,1.1,-12.6,.3);act(off1,'cross',t-2.6);expr(off1,'focus');put(off2,1.75,1.1,-12.6,-.3);act(off2,t>3.2?'think':'idle',t-3.2);expr(off2,'neutral');
