@@ -1,4 +1,5 @@
 import * as THREE from './node_modules/three/build/three.module.js';
+import {makeKit} from './kit.js';
 // FLY ENGINE (Dec 6): one continuous outdoor world, a camera that travels instead of cutting,
 // glossy materials with real reflections, dense grass, depth of field and motion blur.
 // Built from work/fly-head.js + the character code of the old engine + work/fly-body.js (see work/build-fly.sh).
