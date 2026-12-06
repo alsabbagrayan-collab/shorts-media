@@ -72,7 +72,7 @@ const HALL=G(scene,[0,0,-12.5]);{const g=HALL,FY=1.1;
   roof(g,21,12.4,3.1,FY+5.25);
   mk(g,new THREE.BoxGeometry(5.2,3.8,.14),new THREE.MeshStandardMaterial({map:scrT,roughness:.5,metalness:.3}),[0,FY+2.2,-3.66]);
   mk(g,new THREE.BoxGeometry(5,.4,2.6),PH(0x6b2f1c,{roughness:.5}),[0,FY+.2,-2.2]);mk(g,new THREE.BoxGeometry(5.1,.06,2.7),goldM(),[0,FY+.41,-2.2]);
-  mk(g,new THREE.BoxGeometry(1.4,.5,.95),lacquer(0xb3241c),[0,FY+.65,-2.5]);mk(g,new THREE.BoxGeometry(1.6,2.1,.16),goldM(),[0,FY+1.7,-3.0]);mk(g,new THREE.BoxGeometry(1.25,1.6,.17),lacquer(0xb3241c),[0,FY+1.65,-2.98]);for(const s of[-1,1])mk(g,new THREE.BoxGeometry(.15,.5,.95),goldM(),[s*.78,FY+1.05,-2.5]);
+  const navy=()=>PH(0x14204a,{roughness:.65});mk(g,new THREE.BoxGeometry(1.9,.5,1.05),navy(),[0,FY+.65,-2.5]);mk(g,new THREE.BoxGeometry(2.5,3.3,.16),goldM(),[0,FY+2.2,-3.05]);mk(g,new THREE.BoxGeometry(2.2,3.0,.17),navy(),[0,FY+2.2,-3.03]);for(const s of[-1,1]){mk(g,new THREE.BoxGeometry(.18,.6,1.05),goldM(),[s*1.04,FY+1.1,-2.5]);mk(g,new THREE.SphereGeometry(.16,14,10),goldM(),[s*1.15,FY+3.95,-3.05]);}
   g.lan=[];for(let i=0;i<5;i++){const l=G(g,[-6+i*3,FY+3.75,3.75]);mk(l,new THREE.CylinderGeometry(.012,.012,.8,6),new THREE.MeshBasicMaterial({color:0x222222}),[0,.5,0]);const b=mk(l,new THREE.SphereGeometry(.34,20,14),new THREE.MeshStandardMaterial({color:0xe23a2a,emissive:0xc02a12,emissiveIntensity:.9,roughness:.5}),[0,-.1,0]);b.scale.y=1.2;mk(l,new THREE.CylinderGeometry(.16,.16,.09,14),goldM(),[0,.32,0]);mk(l,new THREE.CylinderGeometry(.16,.16,.09,14),goldM(),[0,-.52,0]);g.lan.push(l);}}
 const signT=ctex(1024,256,(x,w,h)=>{x.fillStyle='#7a1612';x.fillRect(0,0,w,h);x.strokeStyle='#f2c24a';x.lineWidth=14;x.strokeRect(14,14,w-28,h-28);x.fillStyle='#ffd866';x.font='900 150px Mont';x.textAlign='center';x.textBaseline='middle';x.fillText('YEAR 132',w/2,h/2+8);});
 const GATE=G(scene,[0,0,18.5]);{const g=GATE;for(const s of[-1,1]){mk(g,new THREE.CylinderGeometry(.34,.34,6,20),redL,[s*3.6,3,0]);mk(g,new THREE.CylinderGeometry(.5,.55,.5,20),stone(),[s*3.6,.25,0]);mk(g,new THREE.CylinderGeometry(.38,.38,.26,20),goldM(),[s*3.6,5.5,0]);}
@@ -108,7 +108,7 @@ const CLOUDS=[];for(let i=0;i<18;i++){const s=new THREE.Sprite(new THREE.SpriteM
 const hallL=new THREE.PointLight(0xffd9a0,11,22,1.6);hallL.position.set(0,4.6,-12.2);scene.add(hallL);const hallL2=new THREE.PointLight(0xffe6c0,6,14,1.6);hallL2.position.set(0,3.2,-9.4);scene.add(hallL2);
 // ---------- people
 const robe=(c,c2,o={})=>man({shirt:c,pants:c2,long:1,belt:o.belt||IGOLD,hair:0x1c1c1c,...o});
-const hero=robe(JADE,0x1f6f5c),emp=robe(0xf2b61c,0xd99a12,{belt:IRED,must:1}),off1=robe(IRED,0x8f2620,{belt:0x1c1c1c,must:1}),off2=robe(0x3b5ba5,0x2c4680,{belt:0x1c1c1c}),gd1=man({shirt:0x8a1d18,pants:0x2a2a2a,hat:'hard',hatC:0x9aa3ad,belt:0x1c1c1c}),gd2=man({shirt:0x8a1d18,pants:0x2a2a2a,hat:'hard',hatC:0x9aa3ad,belt:0x1c1c1c});
+const hero=robe(JADE,0x1f6f5c),emp=robe(0xffc928,0xe0a418,{belt:IRED,must:1}),off1=robe(IRED,0x8f2620,{belt:0x1c1c1c,must:1}),off2=robe(0x3b5ba5,0x2c4680,{belt:0x1c1c1c}),gd1=man({shirt:0x8a1d18,pants:0x2a2a2a,hat:'hard',hatC:0x9aa3ad,belt:0x1c1c1c}),gd2=man({shirt:0x8a1d18,pants:0x2a2a2a,hat:'hard',hatC:0x9aa3ad,belt:0x1c1c1c});
 {const K=()=>TBM(0x1c1c1c);const hh=hero.B.head;sph(hh,.11,K(),[0,.36,-.04]);box(hh,.34,.035,.035,TBM(JADE),[0,.37,-.04]);
   for(const m of[off1,off2]){const h=m.B.head;box(h,.36,.13,.34,K(),[0,.33,-.02]);box(h,.22,.2,.1,K(),[0,.44,-.13]);box(h,.62,.03,.06,K(),[0,.3,-.1]);}
   const eh=emp.B.head;cyl(eh,.2,.12,K(),[0,.33,0]);const bd=box(eh,.44,.03,.8,K(),[0,.42,0]);bd.rotation.x=.08;for(const z of[-.38,.38])for(const x of[-.15,0,.15])for(let j=0;j<3;j++)sph(eh,.022,TBM(j%2?IRED:IGOLD),[x,.38-j*.05-(z>0?.03:0),z],0);
@@ -149,7 +149,7 @@ function update(t){NOW=t;TIME.value=t;
   sparks.visible=t>T.ball&&t<T.ball+.9;if(sparks.visible)sparks.children.forEach((s,i)=>{const a=i/8*6.28+t*3,r=.12+.5*(t-T.ball);s.position.set(WA.x+Math.cos(a)*r,WA.y+Math.sin(a)*r,WA.z+.15);s.scale.setScalar(.22*(1-(t-T.ball)/.9));});
   JAR.Tt[WI].mo.scale.setScalar(1+.2*bump(t,5.6,7.6));
   // the court in the open hall
-  put(emp,0,1.5,-15.6,0);pose(emp,add2({...REST,...AX.sit(0),aR:[-.2,1.25,2.3,-.5]},life(t,1)));expr(emp,t>3?'wow':'happy');blink(emp,t);
+  put(emp,0,1.33,-14.95,0);emp.g.scale.setScalar(1.35);pose(emp,add2({...REST,...AX.sit(0),aR:[-.2,1.25,2.3,-.5]},life(t,1)));expr(emp,t>3?'wow':'happy');blink(emp,t);
   put(off1,-1.75,1.1,-12.6,.3);act(off1,'cross',t-2.6);expr(off1,'focus');put(off2,1.75,1.1,-12.6,-.3);act(off2,t>3.2?'think':'idle',t-3.2);expr(off2,'neutral');
   put(gd1,-2.6,hgt(-2.6,17.2),17.2,0);pose(gd1,add2({...REST,aR:[.25,.9,1.3,0]},life(t,2)));expr(gd1,'focus');put(gd2,2.6,hgt(2.6,17.2),17.2,0);pose(gd2,add2({...REST,aR:[.25,.9,1.3,0]},life(t,4)));expr(gd2,'focus');
   {const a1=k(t,ph('china')+.15,ph('china')+.5),a2=pop(t,ph('year')+.35,.3);tt1.style.opacity=a1;tt1.style.transform=`translateY(${(1-a1)*30}px)`;tt2.style.opacity=cl(a2);tt2.style.transform=`scale(${Math.max(.001,a2)})`;}
