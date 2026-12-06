@@ -14,3 +14,7 @@ engine/seams.jpg
 engine/sheet.jpg
 engine/node_modules/
 engine/package-lock.json
+engine/ft/
+engine/flysheet.jpg
+engine/*.mp3
+engine/cues_fly.json
