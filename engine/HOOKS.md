@@ -142,3 +142,10 @@ Ideas offered earlier (users found "just things" without the formula): Vernal ba
 | 61,633 | @ricks_clips01 | Why Race Tracks Are Tilted | He tipped the corners of his racetrack up like a wall, nearly three stories high... |
 
 Length: the winning story reels run 45-65 seconds (Rick's Clips 55-65 s), which matches our over-60-seconds rule.
+
+## How to find stories (user, Dec 6): pull from the most-viewed animation videos
+The user rejected two rounds of ideas from our own lists as boring and asked for this instead. Do this every time before offering options:
+1. With the YouTube tools (Composio `YOUTUBE_SEARCH_YOU_TUBE` with `channelId` and `order: viewCount`, then `YOUTUBE_GET_VIDEO_DETAILS_BATCH` for real view counts), pull the most-viewed videos of the animated true-story channels: Ricks Clips (UC_VeFWlNnRIg558hAeIpJ4w), Segment Zero (UCu4MldRSkH4FRwAsMKlksIw), TheRealWhy (UChXtXcazacU0j8G-d3tHdtA), plus any new one a search for animated story Shorts turns up.
+2. Rank by views, drop what we already posted, fact-check the top ones, and offer the 4 biggest with their view counts.
+Dec 6 ranking (views): Ancient Jar 36M (done), Why Perfect Railroads Don't Work 33M (done Dec 6), The Job Nobody Wants in Japan 19M, Why Sailors Carried Storm Oil 17.5M, Window That Breaks Japan's Gambling Law 16.7M, The Speed Camera That Paid Good Drivers 15.6M, The Junk Mail Prank That Fooled a Bank 15M, This Shape Saved Roller Coasters 14.8M, Grave Bell 14.3M, The Instinct That Makes You Crash 13.6M, Cashiers/Lottery 12.6M, Pink Prison Cell 12M, The Burglar Who Only Moved Furniture 11.3M, How One Cart Stopped an Entire Army 10.9M.
+Our own views so far (Dec 6): zebra cows 3,961, fake paintings 3,936, Cliff Young 1,975, bee fence 1,825, earthquake jar 1,634, lottery 1,390, bottle light 1,324, clay pot 1,258, cow eyes 1,234.
