@@ -18,3 +18,4 @@ engine/ft/
 engine/flysheet.jpg
 engine/*.mp3
 engine/cues_fly.json
+engine/ft[0-9]*/
