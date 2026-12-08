@@ -35,7 +35,7 @@ function mkVault(){const V=G(scene);V.visible=false;const CY=1.4,R=1.3;
   V.wh=G(D,[0,-.3,.2]);{const hb=cyl(V.wh,.13,.12,BRASS(),[0,0,.06]);hb.rotation.x=PI/2;for(let i=0;i<3;i++){const sp=G(V.wh);sp.rotation.z=i*2*PI/3;cyl(sp,.045,.34,BRASS(),[0,.22,.1]);const k=sph(sp,.075,BRASS(),[0,.4,.1]);}}
   // bolts: 8 brass rods sliding out of the rim
   V.bolts=[];for(let i=0;i<8;i++){const a=i*PI/4+PI/8,b=G(D);b.rotation.z=a;const rod=cyl(b,.085,.5,BRASS(),[0,0,-.24]);b.rod=rod;V.bolts.push(b);}
-  V.bolt=e=>V.bolts.forEach(b=>b.rod.position.y=R-.42+.22*e);V.bolt(1);
+  V.bolt=e=>V.bolts.forEach(b=>b.rod.position.y=R-.52+.2*e);V.bolt(1);
   // back side: bolt-work plate, linkage, time-lock box with two clocks, red blocking bar
   const BK=G(D,[0,0,-.19]);BK.rotation.y=PI;V.BK=BK;box(BK,1.2,1.2,.05,STEEL2(),[0,-.15,0],0);
   V.link=[];for(let i=0;i<8;i++){const a=i*PI/4+PI/8,l=G(BK);l.rotation.z=-a;const bar=box(l,.06,.8,.04,STEEL(),[0,.55,.04],0);V.link.push(l);}
@@ -47,7 +47,7 @@ function mkVault(){const V=G(scene);V.visible=false;const CY=1.4,R=1.3;
 const VLT=mkVault();
 // ---------- small props
 const LANT=G(scene);{cyl(LANT,.07,.04,DARK(),[0,0,0],0);cyl(LANT,.06,.16,M(0xffe8a0,{emissive:0xffb040,emissiveIntensity:1.2,transparent:true,opacity:.85}),[0,.1,0],0);cyl(LANT,.07,.04,DARK(),[0,.2,0],0);glow(LANT,0xffc060,1.4,[0,.1,0],false);LANT.baseW=.15;}
-const KEY=G(scene);KEY.scale.setScalar(2.2);{const kt=add(KEY,new THREE.TorusGeometry(.06,.018,8,20),BRASS(),[0,.1,0]);cyl(KEY,.016,.24,BRASS(),[0,-.04,0],0);box(KEY,.06,.04,.02,BRASS(),[.03,-.15,0],0);KEY.baseW=.1;}
+const KEY=G(scene);KEY.scale.setScalar(1.4);{const kt=add(KEY,new THREE.TorusGeometry(.06,.018,8,20),BRASS(),[0,.1,0]);cyl(KEY,.016,.24,BRASS(),[0,-.04,0],0);box(KEY,.06,.04,.02,BRASS(),[.03,-.15,0],0);KEY.baseW=.1;}
 const PWATCH=G(scene);{mkClock(PWATCH,.16,[0,0,.03]);cyl(PWATCH,.18,.05,BRASS(),[0,0,0],0).rotation.x=PI/2;sph(PWATCH,.04,BRASS(),[0,.2,0],0);PWATCH.baseW=.36;}
 const TLBOX=G(scene);{box(TLBOX,.7,.4,.18,BRASS(),[0,0,0]);TLBOX.c1=mkClock(TLBOX,.12,[-.17,.01,.092]);TLBOX.c2=mkClock(TLBOX,.12,[.17,.01,.092]);TLBOX.baseW=.7;}
 const DYN=G(scene);{for(let i=0;i<3;i++){cyl(DYN,.045,.42,TBM(0xd62828),[(i-1)*.095,0,0]);}box(DYN,.3,.05,.1,TBM(0x2a2a2a),[0,.1,0],0);box(DYN,.3,.05,.1,TBM(0x2a2a2a),[0,-.1,0],0);

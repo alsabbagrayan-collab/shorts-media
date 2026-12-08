@@ -448,7 +448,7 @@ function mkVault(){const V=G(scene);V.visible=false;const CY=1.4,R=1.3;
   V.wh=G(D,[0,-.3,.2]);{const hb=cyl(V.wh,.13,.12,BRASS(),[0,0,.06]);hb.rotation.x=PI/2;for(let i=0;i<3;i++){const sp=G(V.wh);sp.rotation.z=i*2*PI/3;cyl(sp,.045,.34,BRASS(),[0,.22,.1]);const k=sph(sp,.075,BRASS(),[0,.4,.1]);}}
   // bolts: 8 brass rods sliding out of the rim
   V.bolts=[];for(let i=0;i<8;i++){const a=i*PI/4+PI/8,b=G(D);b.rotation.z=a;const rod=cyl(b,.085,.5,BRASS(),[0,0,-.24]);b.rod=rod;V.bolts.push(b);}
-  V.bolt=e=>V.bolts.forEach(b=>b.rod.position.y=R-.42+.22*e);V.bolt(1);
+  V.bolt=e=>V.bolts.forEach(b=>b.rod.position.y=R-.52+.2*e);V.bolt(1);
   // back side: bolt-work plate, linkage, time-lock box with two clocks, red blocking bar
   const BK=G(D,[0,0,-.19]);BK.rotation.y=PI;V.BK=BK;box(BK,1.2,1.2,.05,STEEL2(),[0,-.15,0],0);
   V.link=[];for(let i=0;i<8;i++){const a=i*PI/4+PI/8,l=G(BK);l.rotation.z=-a;const bar=box(l,.06,.8,.04,STEEL(),[0,.55,.04],0);V.link.push(l);}
@@ -460,7 +460,7 @@ function mkVault(){const V=G(scene);V.visible=false;const CY=1.4,R=1.3;
 const VLT=mkVault();
 // ---------- small props
 const LANT=G(scene);{cyl(LANT,.07,.04,DARK(),[0,0,0],0);cyl(LANT,.06,.16,M(0xffe8a0,{emissive:0xffb040,emissiveIntensity:1.2,transparent:true,opacity:.85}),[0,.1,0],0);cyl(LANT,.07,.04,DARK(),[0,.2,0],0);glow(LANT,0xffc060,1.4,[0,.1,0],false);LANT.baseW=.15;}
-const KEY=G(scene);KEY.scale.setScalar(2.2);{const kt=add(KEY,new THREE.TorusGeometry(.06,.018,8,20),BRASS(),[0,.1,0]);cyl(KEY,.016,.24,BRASS(),[0,-.04,0],0);box(KEY,.06,.04,.02,BRASS(),[.03,-.15,0],0);KEY.baseW=.1;}
+const KEY=G(scene);KEY.scale.setScalar(1.4);{const kt=add(KEY,new THREE.TorusGeometry(.06,.018,8,20),BRASS(),[0,.1,0]);cyl(KEY,.016,.24,BRASS(),[0,-.04,0],0);box(KEY,.06,.04,.02,BRASS(),[.03,-.15,0],0);KEY.baseW=.1;}
 const PWATCH=G(scene);{mkClock(PWATCH,.16,[0,0,.03]);cyl(PWATCH,.18,.05,BRASS(),[0,0,0],0).rotation.x=PI/2;sph(PWATCH,.04,BRASS(),[0,.2,0],0);PWATCH.baseW=.36;}
 const TLBOX=G(scene);{box(TLBOX,.7,.4,.18,BRASS(),[0,0,0]);TLBOX.c1=mkClock(TLBOX,.12,[-.17,.01,.092]);TLBOX.c2=mkClock(TLBOX,.12,[.17,.01,.092]);TLBOX.baseW=.7;}
 const DYN=G(scene);{for(let i=0;i<3;i++){cyl(DYN,.045,.42,TBM(0xd62828),[(i-1)*.095,0,0]);}box(DYN,.3,.05,.1,TBM(0x2a2a2a),[0,.1,0],0);box(DYN,.3,.05,.1,TBM(0x2a2a2a),[0,-.1,0],0);
@@ -575,7 +575,7 @@ function fx(t,a,i){sx.clearRect(0,0,540,960);let m=-9;for(const v of BIGM)if(v<=
 function A(m,x,z,ry,e,name,tt,o){put(m,x,0,z,ry);const q=act(m,name,Math.max(0,tt),o||{});if(e)expr(m,e);blink(m,NOW);return q;}
 const _v=new THREE.Vector3(),_w=new THREE.Vector3();
 const WP=o=>{o.updateWorldMatrix(true,false);return o.getWorldPosition(new THREE.Vector3());};
-function vault(o={}){VLT.visible=true;VLT.open(o.open||0);VLT.bolt(o.bolt??1);VLT.dial.rotation.z=o.dial||0;VLT.wh.rotation.z=o.wheel||0;VLT.dog.position.y=.22+(o.dog||0)*.3;VLT.c1.set(o.hr??17.5);VLT.c2.set(o.hr??17.5);VLT.updateMatrixWorld(true);}
+function vault(o={}){VLT.visible=true;VLT.tl.visible=true;VLT.dog.visible=true;VLT.tl.scale.setScalar(1);VLT.open(o.open||0);VLT.bolt(o.bolt??1);VLT.dial.rotation.z=o.dial||0;VLT.wh.rotation.z=o.wheel||0;VLT.dog.position.y=.22+(o.dog||0)*.3;VLT.c1.set(o.hr??17.5);VLT.c2.set(o.hr??17.5);VLT.updateMatrixWorld(true);}
 const night=v=>{nightEl.style.opacity=v;if(v>.3)env('dusk');};
 const BKZ=-3.32;
 function sitP(m,x,y,z,ry,e,arms={}){put(m,x,y,z,ry);const q={...REST,...AX.sit(0),...arms};pose(m,{...q,hz:.03*Math.sin(NOW*.7)});expr(m,e);blink(m,NOW);}   // front face of the closed door
@@ -601,8 +601,8 @@ function update(t){
     cam([-.4,2.0,.2,-.4,1.95,-3.1],[-.4,2.0,-.3,-.4,1.95,-3.1],x,t,.01);CAPY=82;break;}
   case 'so robbers stopped':{night(.15);vault();const r=robs[0];const q=A(r,-1.0,-2.3,.3,'sad',u<.9?'cross':'shrug',u<.9?u:u-.9);cam([-.2,1.6,2.6,-.4,1.45,-2.6],[-.3,1.6,2.2,-.4,1.45,-2.6],x,t,.02,hit(t,a+.9)*.4);CAPY=78;break;}
   // ---- they went after the cashier
-  case 'they went after':{env('day');night(.12);BANKB.door.rotation.y=-1.2*(1-EZ(u/1.2));A(cash,-.9,-6.5,-.5,'happy','idle',u);const r1=robs[1],r2=robs[2];A(r1,-2.2,-5.6,.5,'focus','idle',u);A(r2,-2.65,-5.15,.35,'focus','idle',u);look(r1,-.9,-6.5,.35);look(r2,-.9,-6.5,.35);
-    r1.g.position.x+=.25*Math.sin(u*1.5);cam([-1.2,1.65,-1.2,-1.55,1.4,-6.0],[-1.2,1.65,-1.7,-1.55,1.4,-6.0],x,t,.02);CAPY=78;break;}
+  case 'they went after':{env('day');night(.12);BANKB.door.rotation.y=-1.2*(1-EZ(u/1.2));A(cash,-.9,-6.5,-.5,'happy','idle',u);const r1=robs[1],r2=robs[2];A(r1,-2.1,-5.2,.5,'focus','idle',u);A(r2,-2.7,-4.9,.35,'focus','idle',u);look(r1,-.9,-6.5,.35);look(r2,-.9,-6.5,.35);
+    r1.g.position.x+=.25*Math.sin(u*1.5);cam([-1.3,2.05,-.2,-1.6,1.25,-6.0],[-1.3,2.0,-.7,-1.6,1.25,-6.0],x,t,.02);CAPY=78;break;}
   case 'at night':{night(.55);const cx=lerp(.5,3.0,x);A(cash,cx,-5.2,.6,'focus','walk',u,{dist:cx});LANT.visible=true;handAt(cash,'R',_v);LANT.position.copy(_v).add(_w.set(0,-.1,0));
     A(robs[1],cx-1.3,-4.8,.6,'focus','walk',u,{dist:cx});A(robs[2],cx-1.9,-5.5,.6,'focus','walk',u+.4,{dist:cx});cam([cx-.2,1.6,-.6,cx-.45,1.3,-5.2],undefined,0,t,.02);BLUR=1.2;CAPY=78;break;}
   case 'at home':{night(.55);BANKB.visible=false;const hp=[6.4,-8.8];A(robs[1],5.8,-6.0,.35,'focus','idle',u);A(robs[2],7.0,-6.2,-.35,'focus','idle',u);
@@ -611,8 +611,9 @@ function update(t){
   case 'in 1873':{const q=A(sarg,.2,-1.6,0,'focus','idle',u);pose(sarg,{...q,lean:.15,hx:.25,aR:[.25,1.0+.3*Math.sin(u*9),1.2,-.1],aL:[.3,.8,.9,-.3]});cam([0,2.3,4.2,0,2.2,-3.4],[0,1.75,2.6,0,1.6,-2],ez(x),t,.02);FV=lerp(50,44,ez(x));CAPY=76;break;}
   case 'tried a strange':{const q=A(sarg,.0,-1.3,0,'joy','idle',u);PWATCH.visible=true;const up=EZ(u/.4);reachTo(sarg,'R',_w.set(.25,1.5+.35*up,-.85),1,q);handAt(sarg,'R',_v);PWATCH.position.copy(_v).add(_w.set(0,.12,.05));PWATCH.rotation.set(0,0,.1*Math.sin(t*3));
     if(u>.5)sparkle(t,.25,1.95,-.85,.4);cam([.15,1.75,1.4,.1,1.65,-1.3],[.15,1.75,1.0,.1,1.65,-1.3],x,t,.01);CAPY=84;break;}
-  case 'he put a clock':{vault({open:1,bolt:0});const tl=WP(VLT.tl);const q=A(sarg,tl.x+1.2,tl.z+.5,1.6,'joy','idle',u);reachTo(sarg,'R',tl.clone().add(_w.set(.3,-.1,.1)),EZ(u/.4),q);TLBOX.visible=false;
-    VLT.tl.scale.setScalar(Math.max(.001,pop(t,ph('clock inside')-.1,.35)));if(t>ph('inside'))sparkle(t,tl.x,tl.y,tl.z+.2,.6);
+  case 'he put a clock':{vault({open:1,bolt:0});const tl=WP(VLT.tl);const land=ph('inside')+.1,q=A(sarg,tl.x+1.2,tl.z+.5,1.6,'joy','idle',u);VLT.tl.visible=t>=land;
+    if(t<land){TLBOX.visible=true;holdProp(sarg,TLBOX,{q:{...q,...AX.hold(0)},y:1.0,z:.45});const fl=EZ(cl((t-(land-.5))/.5));if(fl>0){const fr=TLBOX.position.clone(),tq=new THREE.Quaternion();VLT.tl.getWorldQuaternion(tq);TLBOX.position.lerpVectors(fr,tl,fl);TLBOX.position.y+=.25*Math.sin(fl*PI);TLBOX.quaternion.slerp(tq,fl);}}
+    else sparkle(t,tl.x,tl.y,tl.z+.2,.6);
     cam([tl.x+4.0,1.75,tl.z+.35,tl.x+.75,1.55,tl.z+.15],[tl.x+3.6,1.75,tl.z+.3,tl.x+.75,1.55,tl.z+.15],x,t,.01);CAPY=84;break;}
   // ---- bankers laugh
   case "bankers didn't":{const q=A(boss,-.75,-1.3,.35,'focus','cross',u);boss.B.head.rotation.y=.35*Math.sin(u*7);const q2=A(sarg,.85,-1.0,-.6,'happy','give',u);TLBOX.visible=true;holdProp(sarg,TLBOX,{q:q2,y:.95,z:.5});
@@ -620,11 +621,11 @@ function update(t){
   case 'who wants a':{A(boss,-.55,-1.4,.35,'laugh','point',u,{spread:1.15});boss.g.position.y=.04*Math.abs(Math.sin(u*10));A(boss2,-1.55,-2.2,.5,'laugh','laugh',u);const q2=A(sarg,.75,-1.0,-.6,'sad','idle',u);TLBOX.visible=true;holdProp(sarg,TLBOX,{q:{...q2,...AX.hold(0)},y:.8,z:.45});
     cam([-.35,1.75,5.0,-.35,1.55,-1.3],[-.35,1.75,4.5,-.35,1.55,-1.3],x,t,.02);CAPY=82;break;}
   // ---- 1876: Northampton
-  case 'then in 1876':{night(.55);BANKB.visible=false;for(let j=0;j<5;j++){const r=robs[j],f=x*1.2,px=6.2+j*.55-1.4*f,pz=-6.6-j*.25+1.1*f;A(r,px,pz,-.9,'focus','walk',u+j*.3,{dist:f*1.8});}
-    cam([6.0,1.9,.6,6.0,1.4,-6.6],[5.6,1.9,.2,5.6,1.4,-6.2],x,t,.02);BLUR=1.1;CAPY=78;break;}
-  case 'five masked':{night(.22);const d=t-T.burst;PL.home.door.rotation.y=d<0?0:-1.6*EZ(d/.25);A(cash,-1.0,-2.6,-.4,d>0?'wow':'happy','idle',u);if(d>0){const q=act(cash,'shock',d);pose(cash,q);expr(cash,'wow');}
-    for(let j=0;j<5;j++){const r=robs[j],en=cl((d-j*.12)/.5);A(r,lerp(-4.4,-3.6+j*.6,EZ(en)),lerp(-3.3,-1.5-(j%2)*.5,EZ(en)),.6+j*.12,'angry'==='x'?'focus':'focus',en<1&&d>0?'run':'idle',u);r.g.visible=d>j*.12;}
-    cam([-2.5,1.9,4.8,-2.6,1.35,-2.2],[-2.5,1.9,4.3,-2.6,1.35,-2.2],x,t,.03,hit(t,T.burst)*1.6);FV=50;CAPY=82;break;}
+  case 'then in 1876':{night(.55);BANKB.visible=false;for(let j=0;j<5;j++){const r=robs[j],f=x*1.2,px=6.4+j*.6-1.4*f,pz=-6.6-(j%2)*.6+1.1*f;A(r,px,pz,-.9,'focus','walk',u+j*.3,{dist:f*1.8});}
+    cam([7.3,1.9,1.4,7.3,1.4,-6.6],[6.8,1.9,1.0,6.8,1.4,-6.2],x,t,.02);FV=50;BLUR=1.1;CAPY=78;break;}
+  case 'five masked':{night(.22);const d=t-T.burst;PL.home.door.rotation.y=d<0?0:-1.6*EZ(d/.25);A(cash,-.55,-2.6,-.4,d>0?'wow':'happy','idle',u);if(d>0){const q=act(cash,'shock',d);pose(cash,q);expr(cash,'wow');}
+    for(let j=0;j<5;j++){const r=robs[j],en=cl((d-j*.12)/.5);A(r,lerp(-4.4,[-3.2,-2.4,-1.6,-2.8,-2.0][j],EZ(en)),lerp(-3.3,[-1.3,-1.4,-1.3,-2.3,-2.4][j],EZ(en)),.45,'focus',en<1&&d>0?'run':'idle',u);r.g.visible=d>j*.12;}
+    cam([-2.1,1.9,5.2,-2.1,1.35,-2.2],[-2.1,1.9,4.7,-2.1,1.35,-2.2],x,t,.03,hit(t,T.burst)*1.6);FV=54;CAPY=82;break;}
   case 'in northampton':{BLUR=0;PL.map.children.forEach(o=>{if(o.isLine&&o.material.opacity<.2)o.visible=false;});mapShot(t,a,b,{hi:'ma',h0:16,c0:[-80,39]});CAPY=78;break;}
   case 'they tied up':{night(.22);sitP(wife,-.45,.45,-2.55,0,'wow',{aL:[.15,.2,.3,0],aR:[.15,.2,.3,0]});put(kid,.4,0,-2.4,0);pose(kid,{...REST,...AX.sit(0),aL:[.15,.2,.3,0],aR:[.15,.2,.3,0]});kid.g.position.y=.33;expr(kid,'wow');
     ROPE.visible=true;ROPE.position.set(0,.95,-2.35);ROPE.scale.setScalar(Math.max(.001,EZ((u-.1)/.4)));A(robs[3],-1.9,-1.6,.6,'focus','cross',u);A(robs[4],1.95,-1.6,-.6,'focus','idle',u);
@@ -633,7 +634,7 @@ function update(t){
     const r=robs[0];A(r,1.0,-1.6,-.9,'focus','point',u,{left:1,spread:1.05});pose(r,{...act(r,'point',u,{left:1,spread:1.05}),lean:.2});cam([.45,1.55,1.4,.4,1.35,-1.9],[.45,1.5,1.0,.4,1.35,-1.9],x,t,.01,hit(t,ph('combination',1))*.4);CAPY=84;break;}
   // ---- by morning: gone
   case 'by morning':{BANKB.door.rotation.y=-1.3;cam([0,1.2,1.0,0,3.2,-8],[0,1.4,.2,0,3.0,-8],x,t,.02);CAPY=74;break;}
-  case 'one point six':{CASH.visible=false;EMPTY.visible=true;vault({open:1});A(boss,.2,-1.4,0,'wow','shock',u);if(t>T.gone)sweat(boss,t);
+  case 'one point six':{CASH.visible=false;EMPTY.visible=true;vault({open:1});VLT.tl.visible=false;VLT.dog.visible=false;A(boss,.2,-1.4,0,'wow','shock',u);if(t>T.gone)sweat(boss,t);
     BILLS.visible=true;BILLS.children.forEach((bl,j)=>{const q=bl.u,f=((u*.45+q[0])%1);bl.position.set((q[1]-.5)*4,4.2-f*4.2,-2.4+(q[2]-.5)*2.5);bl.rotation.set(t*2+j,t*1.3+q[3]*6,t);});
     const x2=ez(cl(u/1.6));cam([.2,1.7,2.4,.2,1.5,-1.4],[.2,2.6,4.8,.2,1.6,-2.5],x2,t,.02,hit(t,T.gone));FV=lerp(44,54,x2);CAPY=82;break;}
   // ---- after robberies like that
@@ -648,20 +649,20 @@ function update(t){
     else{const ar=bump(t,ph('locked')-.2,b);VLT.dog.children[0].material.color.setHex(Math.sin(t*10)>0||ar<.5?0xd62828:0xff6a5a);cam([.0,1.55,3.6,0,1.45,-1],[0,1.55,3.1,0,1.45,-1],x,t,.01);FV=46;
       VLT.bolts.forEach((bo,j)=>{bo.rod.scale.setScalar(1+.12*bump(t,ph('bolts')-.1,ph('bolts')+.6));});}
     CAPY=key==='the clock is set'?84:86;VLT.updateMatrixWorld(true);break;}
-  case 'at closing time':{env('day');night(.1);const f=1-EZ(cl(u/.9));vault({open:f,wheel:u>.9?-(u-.9)*4:0});const q=A(cash,.85,-3.0,-.2,'focus','idle',u);const wh=WP(VLT.wh);if(u>.9)reachTo(cash,'L',wh.clone().add(_w.set(.3,.05,.12)),EZ((u-.9)/.3),q);
+  case 'at closing time':{env('day');night(.1);const f=.55*(1-EZ(cl(u/.9)));vault({open:f,wheel:u>.9?-(u-.9)*4:0});const q=A(cash,.85,-3.0,-.2,'focus','idle',u);const wh=WP(VLT.wh);if(u>.9)reachTo(cash,'L',wh.clone().add(_w.set(.3,.05,.12)),EZ((u-.9)/.3),q);
     cam([.3,1.7,2.0,.3,1.4,-3.0],[.3,1.7,1.4,.3,1.4,-3.0],x,t,.02);CAPY=80;break;}
   case 'and even the':{night(.1);const sp=cl((t-ph('right'))/1.2);vault({dial:-sp*9,bolt:1+.03*Math.sin(t*40)*bump(t,T.nothing-.2,T.nothing+.4)});const dl=WP(VLT.dial);const q=A(cash,-.5,-3.0,.15,t>T.nothing?'wow':'focus','idle',u);reachTo(cash,'R',dl.clone().add(_w.set(-.05,0,.15)),EZ(u/.3),q);
     cam([-.4,2.0,.4,-.4,1.9,-3.1],[-.4,2.0,0,-.4,1.9,-3.1],x,t,.01,hit(t,T.nothing));CAPY=84;break;}
   // ---- grabbing the cashier was pointless
-  case 'so grabbing the':{night(.15);vault();const px=lerp(2.0,.5,EZ(x));const pz=lerp(-2.5,-1.9,EZ(x));A(cash,px,pz,-1.0,'wow','walk',u,{dist:px});sweat(cash,t);A(robs[0],px+.75,pz+.35,-1.0,'focus','walk',u+.3,{dist:px});A(robs[1],px+.15,pz+.75,-1.0,'focus','walk',u+.1,{dist:px});
-    cam([px-1.0,1.7,1.6,px+.2,1.4,-2.0],undefined,0,t,.02);CAPY=80;break;}
+  case 'so grabbing the':{night(.15);vault();const px=lerp(2.0,.5,EZ(x));const pz=lerp(-2.5,-1.9,EZ(x));A(cash,px,pz,-1.0,'wow','walk',u,{dist:px});sweat(cash,t);A(robs[0],px+.8,pz-.35,-1.0,'focus','walk',u+.3,{dist:px});A(robs[1],px+.45,pz-.85,-1.0,'focus','walk',u+.1,{dist:px});
+    cam([px-1.2,1.75,2.9,px+.2,1.4,-2.0],undefined,0,t,.02);CAPY=80;break;}
   case "he really couldn't":{night(.15);vault({dial:-u*3});const q=A(cash,-.3,-2.4,.15,'happy','shrug',u);A(robs[0],.6,-1.9,-.6,'sad','facepalm',u-.2);A(robs[1],-1.15,-1.8,.6,'wow','shock',u-.1);
     cam([-.2,1.7,3.0,-.2,1.6,-2.6],[-.2,1.7,2.6,-.2,1.6,-2.6],x,t,.02);CAPY=82;break;}
   // ---- sold by the thousands
   case 'his lock sold':{BANKB.visible=false;const f=EZ(cl(u/1.6));tlPile(f,0,-3.6);A(sarg,1.9,-1.3,-.4,'joy','cheer',u);sparkle(t,0,2.2,-3,2);const x2=ez(x);cam([2.4,1.6,1.8,1.4,1.4,-2.5],[2.0,3.2,6.8,.4,1.6,-3.4],x2,t,.02);FV=lerp(46,52,x2);CAPY=80;break;}
   case 'robbers had to':{night(.15);vault();const r=robs[2];const q=A(r,-.9,-2.5,.7,'wow','idle',u);DYN.visible=true;holdProp(r,DYN,{q:{...q,...AX.hold(0)},y:1.05,z:.5});DYN.sp.scale.setScalar(.3+.25*Math.abs(Math.sin(t*25)));sweat(r,t);
     cam([-.3,1.6,.6,-.7,1.6,-2.6],[-.35,1.6,.2,-.7,1.6,-2.6],x,t,.01,.004);CAPY=84;break;}
-  case 'banks still use':{vault({hr:33});A(boss,-1.1,-2.2,.3,'happy','idle',u);A(sarg,1.1,-2.0,-.3,'joy','cheer',u);A(cash,1.75,-2.6,-.4,'happy','clap',u);sparkle(t,0,2.6,-3.2,1.4);
+  case 'banks still use':{vault({hr:33});A(boss,-1.1,-2.2,.3,'happy','idle',u);A(sarg,1.1,-2.0,-.3,'joy','cheer',u);A(cash,1.55,-2.6,-.4,'happy','clap',u);sparkle(t,0,2.6,-3.2,1.4);
     const x2=ez(x);cam([0,1.8,2.6,0,1.7,-3.3],[0,2.4,5.0,0,1.7,-3.3],x2,t,.02,hit(t,ph('today'))*.4);FV=lerp(46,52,x2);CAPY=84;break;}
   }
   
