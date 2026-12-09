@@ -540,7 +540,7 @@ LIB.tikiBar=(P,x,z,o={})=>{const g=N(P,x,z,o),w=o.w||2.4,bam=0xd9b06a;const node
   const thT=tx(256,64,(x2,W2,H2)=>{for(let i=0;i<120;i++){const sx=rnd()*W2;x2.strokeStyle=`hsl(${38+rnd()*12},${55+rnd()*20}%,${45+rnd()*25}%)`;x2.lineWidth=R(2,4);x2.beginPath();x2.moveTo(sx,0);x2.lineTo(sx+R(-4,4),H2*R(.7,1));x2.stroke();}x2.strokeStyle='#3a2a10';x2.lineWidth=1;for(let i=0;i<40;i++){const sx=rnd()*W2;x2.beginPath();x2.moveTo(sx,0);x2.lineTo(sx+R(-3,3),H2*R(.6,1));x2.stroke();}});
   const thM=new THREE.MeshToonMaterial({map:thT,gradientMap:TGR,alphaTest:.4,side:THREE.DoubleSide});for(let r=0;r<4;r++){const rad=1.75-r*.35,y=2.35+r*.25;const ring=add(g,new THREE.CylinderGeometry(rad-.25,rad,.45,24,1,true),thM,[0,y,-.3]);ring.scale.z=.75;}
   const cap=add(g,new THREE.ConeGeometry(.6,.6,16),TT(0xd9a84a,KIT.tex.thatch),[0,3.45,-.3],new THREE.ConeGeometry(.63,.62,16));cap.scale.z=.75;B(g,w+.4,.1,.1,0x8a5a2b,[0,2.3,.4],T.grain);
-  LIB.hangingSign(g,0,2.3,.42,{text:o.text||'TIKI BAR',w:1.1,h:.3,col:0x6b4226,bg:'#6b4226',ink:'#ffd24a',l:.03});for(const sx of[-1,1]){const lf=card(g,.9,.3,frondT,[sx*1.5,2.4,.3]);lf.rotation.set(0,0,sx*-.6);}
+  if(!o.noSign)LIB.hangingSign(g,0,2.3,.42,{text:o.text||'TIKI BAR',w:1.1,h:.3,col:0x6b4226,bg:'#6b4226',ink:'#ffd24a',l:.03});for(const sx of[-1,1]){const lf=card(g,.9,.3,frondT,[sx*1.5,2.4,.3]);lf.rotation.set(0,0,sx*-.6);}
   for(const sx of[-.8,0,.8])LIB.stool(g,sx,.85,{col:PK([0x2aa1a8,0xff5d73,0xf2c230])});return g;};
 
 // ---------- NIGHT CITY
@@ -745,8 +745,8 @@ LIB.galleon=(P,x,z,o={})=>{const g=N(P,x,z,o),c=o.col||0x9a5a2a;const ex=(pts,dp
   ex([[-2.2,.36],[-.6,.28],[.8,.2,2.05,.5],[2.12,.6],[.8,.32,-.6,.4],[-2.22,.5]],1.16,GOLD);ex([[-2.28,1.36],[-1.4,1.26],[-1.4,1.34],[-2.3,1.48]],1.14,GOLD);ex([[-2.1,-.1],[1.65,-.1],[1.72,.02],[-2.12,.02]],1.14,0x5a2f18);
   for(let i=0;i<6;i++){const X=-1.5+i*.5;B(g,.22,.2,.05,0xc8352a,[X,.16,.6],null,.02);B(g,.14,.12,.06,0x120c0a,[X,.16,.61],null,0);const k=C(g,.045,.05,.26,0x2c2f38,[X,.16,.72],null,.015,10);k.rotation.x=PI/2;}for(let i=0;i<4;i++){B(g,.16,.22,.04,0xffd86a,[-2.1+i*.22,.8,.6],null,.025);}
   for(let i=0;i<9;i++)rod(g,[-.6+i*.24,.6+.02*Math.abs(i-4),.5],[-.6+i*.24,.82+.02*Math.abs(i-4),.5],.02,GOLD,.01);rod(g,[2.1,.8,0],[3.3,1.35,0],.06,0x7a4a24,.02,.04);
-  const bg=o.sail||'#f4e6c4';[[1.15,3.2,1.5],[-.1,3.8,1.8],[-1.45,3.0,1.3]].forEach(([X,h,w],i)=>{rod(g,[X,.5,0],[X,.6+h,0],.07,0x7a4a24,.02,.04);for(const[y,k]of[[.5,1],[.95,.72]]){rod(g,[X-w*k*.56,.5+h*y,.06],[X+w*k*.56,.5+h*y,.06],.04,0x7a4a24,.015);sail(g,w*k,h*.4,[X,.5+h*y-h*.21,.1],{bg,em:i===1&&y<.9});}for(const s of[-1,1])rod(g,[X+s*.45,.7,.5],[X,.5+h*.85,.02],.012,0x2a1a12,0);
-    C(g,.2,.15,.16,0x7a4a24,[X,.5+h*.98,0],T.grain,.02);const f=sail(g,.7,.4,[X-.38,.75+h,0],{bg:i===1?'#1d1a22':'#c8352a'});});return g;};
+  const bg=o.sail||'#f4e6c4';[[1.15,3.2,1.5],[-.1,3.8,1.8],[-1.45,3.0,1.3]].forEach(([X,h,w],i)=>{rod(g,[X,.5,0],[X,.6+h,0],.07,0x7a4a24,.02,.04);for(const[y,k]of[[.5,1],[.95,.72]]){rod(g,[X-w*k*.56,.5+h*y,.06],[X+w*k*.56,.5+h*y,.06],.04,0x7a4a24,.015);sail(g,w*k,h*.4,[X,.5+h*y-h*.21,.1],{bg,em:!o.plain&&i===1&&y<.9});}for(const s of[-1,1])rod(g,[X+s*.45,.7,.5],[X,.5+h*.85,.02],.012,0x2a1a12,0);
+    C(g,.2,.15,.16,0x7a4a24,[X,.5+h*.98,0],T.grain,.02);const f=sail(g,.7,.4,[X-.38,.75+h,0],{bg:o.plain?(o.flag||'#c8352a'):i===1?'#1d1a22':'#c8352a'});});return g;};
 // skull-shaped sea cliff: eye caves, glowing mouth with a waterfall, grass, bushes and palms on top; faces +z, ~5 wide x 5.5 tall
 LIB.skullRock=(P,x,z,o={})=>{const g=N(P,x,z,o),gm=new THREE.SphereGeometry(2.4,96,72),a=gm.attributes.position,col=new Float32Array(a.count*3),v=new THREE.Vector3(),cA=new THREE.Color(o.col||0xcdb892),cB=new THREE.Color(0x8d7660),cD=new THREE.Color(0x1c1220),cG=new THREE.Color(0x6aa83a),cc=new THREE.Color();
   const bump=(px,py,cx,cy,rx,ry)=>{const d=((px-cx)/rx)**2+((py-cy)/ry)**2;return 1/(1+Math.pow(d,4));};
@@ -936,4 +936,59 @@ LIB.scene_launch=P=>{const K=KIT.set({ground:'grass',blades:'cobble',hills:'gree
   const vap=[];for(let i=0;i<7;i++)vap.push(S(P,.25,0xf6f3ee,[0,0,0],null,.02));
   return{cam:[.1,.7,2.95,0,1.15,-.2],fov:58,rocket:RK,update:t=>{K.update(t);LIB.wave(t);const on=(t*1.5)%1<.5;GT.beacon.material=on?E(0xff3b30,1.4):TT(0x7a1a14);GT.bglow.visible=on;RD.dish.rotation.y=Math.sin(t*.4)*.8;RD2.dish.rotation.y=-.5+t*.25;WS.sock.rotation.set(0,-.5+Math.sin(t*1.3)*.25,-.15+Math.sin(t*2.1)*.06);
     vap.forEach((s,i)=>{const u=(i/7+t*.08)%1;s.position.set(.9+.5+u*1.2,.5+u*1.6,-8+.6);s.scale.setScalar((.6+u*1.6)*(1-k(u,.7,1)));});if(RK.flame.visible)RK.flame.scale.set(1+.08*Math.sin(t*40),1+.2*Math.sin(t*33),1);}};};
+
+// ---------- ICE TRADE (Dec 9): ice blocks, frozen pond with cut channel, sea, newspaper, prison cell, double-walled ice house, sawdust, dock board
+const iceT=tx(128,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#f2fcff');g.addColorStop(.5,'#bfeaf8');g.addColorStop(1,'#8fd2ee');x.fillStyle=g;x.fillRect(0,0,w,h);speck(x,w,h,30,['#ffffff','#d8f4ff'],1,4,.4,.8);x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=5;x.beginPath();x.moveTo(8,10);x.lineTo(60,10);x.moveTo(8,10);x.lineTo(8,50);x.stroke();x.strokeStyle='rgba(90,170,210,.5)';x.lineWidth=2;x.beginPath();x.moveTo(70,30);x.lineTo(96,62);x.lineTo(88,100);x.stroke();});
+const ICEM=new THREE.MeshToonMaterial({color:0xc4ecff,map:iceT,gradientMap:TGR,emissive:0x3f9fd0,emissiveIntensity:.22});
+// one ice block ~.42 x .3 x .32; g.blk is the mesh (scale it to melt), g.pud a meltwater puddle (scale with melt)
+LIB.iceBlock=(P,x,z,o={})=>{const g=N(P,x,z,o),w=o.w||.42,h=o.h||.3,d=o.d||.32;const q=G(g);g.blk=q;const m=add(q,new THREE.BoxGeometry(w,h,d),ICEM,[0,h/2,0],new THREE.BoxGeometry(w+.024,h+.024,d+.024));
+  const pd=add(g,new THREE.CircleGeometry(w*.9,24),TT(0x8fd2ee,null,{transparent:true,opacity:.75}),[0,.012,0]);pd.rotation.x=-PI/2;pd.castShadow=false;pd.visible=!!o.pud;g.pud=pd;
+  g.melt=f=>{q.scale.set(1-f*.55,Math.max(.04,1-f*.92),1-f*.55);pd.visible=f>.02;pd.scale.setScalar(.6+f*2.2);};return g;};
+// a neat stack of blocks laid like bricks (rows offset); returns the group with .blocks in build order
+LIB.iceStack=(P,x,z,o={})=>{const g=N(P,x,z,o),nx=o.nx||4,ny=o.ny||3,nz=o.nz||1,w=.44,h=.31,d=.34;g.blocks=[];for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)for(let i=0;i<nx-(j%2?1:0);i++){const b=LIB.iceBlock(g,(i-(nx-1)/2+(j%2?.5:0))*w,-k*d,{y:j*h,w:w-.02,h:h-.01,d:d-.02});g.blocks.push(b);}return g;};
+// frozen pond: ice sheet with saw-cut grid, an open channel of dark water with floating blocks; ~w x d, top at y .03
+const pondT=tx(1024,1024,(x,w,h)=>{x.fillStyle='#d7eef8';x.fillRect(0,0,w,h);speck(x,w,h,60,['#eaf8ff','#c2e2f2','#ffffff'],40,160,.25,.5);x.strokeStyle='rgba(140,190,215,.55)';x.lineWidth=3;for(let i=0;i<26;i++){let a=rnd()*w,b=rnd()*h;x.beginPath();x.moveTo(a,b);for(let j=0;j<5;j++){a+=R(-60,60);b+=R(-60,60);x.lineTo(a,b);}x.stroke();}x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=2;for(let i=0;i<120;i++){const a=rnd()*w,b=rnd()*h;x.beginPath();x.moveTo(a,b);x.lineTo(a+R(20,70),b+R(-6,6));x.stroke();}});
+const gridT=tx(512,512,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='rgba(60,120,160,.75)';x.lineWidth=5;for(let i=0;i<=8;i++){x.beginPath();x.moveTo(i*64,0);x.lineTo(i*64,h);x.stroke();x.beginPath();x.moveTo(0,i*64);x.lineTo(w,i*64);x.stroke();}});
+LIB.icePond=(P,x,z,o={})=>{const g=N(P,x,z,o),w=o.w||8,d=o.d||5;const t=pondT.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(w/4,d/4);
+  const sh=add(g,new THREE.BoxGeometry(w,.06,d),TT(0xffffff,t),[0,0,0]);sh.castShadow=false;
+  const gm=add(g,new THREE.PlaneGeometry(o.gw||2.4,o.gd||1.6),new THREE.MeshBasicMaterial({map:gridT,transparent:true,depthWrite:false}),[o.gx||-.6,.034,o.gz||-.4]);gm.rotation.x=-PI/2;gm.castShadow=false;
+  const wat=add(g,new THREE.PlaneGeometry(o.cw||1.1,o.cd||d*.8),TT(0x1d5f86,null,{emissive:0x0a2a40,emissiveIntensity:.3}),[o.cx??1.4,.033,o.cz??-.2]);wat.rotation.x=-PI/2;wat.castShadow=false;g.blocks=[];
+  for(let i=0;i<(o.nf??5);i++){const b=LIB.iceBlock(g,(o.cx??1.4)+R(-.25,.25),(o.cz??-.2)-1.4+i*.62,{y:-.17,ry:R(-.3,.3)});g.blocks.push(b);}
+  for(let i=0;i<10;i++)S(g,R(.15,.35),0xf4f8ff,[PK([-1,1])*R(w*.42,w*.5),0,R(-d/2,d/2)],T.plaster,O,[1.6,.35,1]);return g;};
+// sea surface (animated by LIB.seaT offset) and a sea plane helper
+LIB.seaT=tx(512,512,(x,w,h)=>{x.fillStyle='#1fa8c4';x.fillRect(0,0,w,h);speck(x,w,h,50,['#36c0d4','#138fb0','#4fd2de'],40,120,.25,.5);x.strokeStyle='rgba(255,255,255,.75)';x.lineCap='round';for(let i=0;i<80;i++){x.lineWidth=2+rnd()*3;const a=rnd()*w,b=rnd()*h,l=10+rnd()*34;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+l/2,b-6,a+l,b);x.stroke();}},[40,20]);
+LIB.seaTcold=tx(512,512,(x,w,h)=>{x.fillStyle='#2b6f96';x.fillRect(0,0,w,h);speck(x,w,h,50,['#3a86ad','#1f5a80','#5aa2c4'],40,120,.25,.5);x.strokeStyle='rgba(235,245,255,.6)';x.lineCap='round';for(let i=0;i<70;i++){x.lineWidth=2+rnd()*3;const a=rnd()*w,b=rnd()*h,l=10+rnd()*30;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+l/2,b-5,a+l,b);x.stroke();}},[40,20]);
+LIB.sea=(P,w,d,p,t=LIB.seaT)=>{const m=add(P,new THREE.PlaneGeometry(w,d),new THREE.MeshToonMaterial({map:t,gradientMap:TGR}),p);m.rotation.x=-PI/2;m.castShadow=false;return m;};
+// newspaper page standing in the world (or held up): masthead, date, headline + body; w wide
+LIB.newspaper=(P,x,y,z,o={})=>{const g=G(P,[x,y,z]);g.rotation.set(o.rx||0,o.ry||0,o.rz||0);const w=o.w||1,h=w*1.3;const nt=tx(768,1000,(q,W2,H2)=>{q.fillStyle='#f3ecd8';q.fillRect(0,0,W2,H2);speck(q,W2,H2,40,['#e6dcc0','#fbf6e8'],20,80,.3,.5);q.fillStyle='#1a1612';q.textAlign='center';
+  q.font='92px Anton';q.fillText(o.mast||'BOSTON GAZETTE',W2/2,110);q.fillRect(30,132,W2-60,6);q.font='30px Anton';q.fillText(o.date||'BOSTON, FEBRUARY 1806',W2/2,172);q.fillRect(30,190,W2-60,3);
+  q.font='120px Anton';q.fillStyle='#b3261e';q.fillText(o.head||'NO JOKE.',W2/2,330);q.fillStyle='#1a1612';q.font='52px Anton';(o.lines||['A vessel has cleared','for Martinique','with a cargo of ICE.']).forEach((l,i)=>q.fillText(l,W2/2,420+i*66));
+  q.fillStyle='rgba(30,25,20,.45)';for(let c=0;c<3;c++)for(let r=0;r<12;r++)q.fillRect(40+c*240,640+r*26,200-(r%4)*18,9);q.strokeStyle='#1a1612';q.lineWidth=3;q.strokeRect(14,14,W2-28,H2-28);});
+  const m=add(g,new THREE.PlaneGeometry(w,h),TT(0xffffff,nt,{side:THREE.DoubleSide}),[0,0,0]);m.castShadow=false;return g;};
+// prison cell: stone walls, high barred window with a light shaft, plank bench, straw, bucket, chain; open toward +z. LIB.cellBars(P,z) = bars in front
+LIB.cell=(P,o={})=>{const g=G(P);const st=T.brick.clone();st.repeat.set(3,2);st.needsUpdate=true;const wc=0x9a8f80;
+  B(g,6,4,.3,wc,[0,2,-1.6],st,0);for(const s of[-1,1])B(g,.3,4,4,wc,[s*2.4,2,.3],st,0);const fl=T.slab.clone();fl.repeat.set(4,3);fl.needsUpdate=true;B(g,6,.1,5,0x8a8276,[0,-.05,.4],fl,0);B(g,6,.3,5,0x5a544c,[0,4.1,.4],null,0);
+  const win=G(g,[.9,2.55,-1.44]);B(win,.9,.7,.05,0xfff6d8,[0,0,-.02],null,0).material=new THREE.MeshBasicMaterial({color:0xfff2c8});for(let i=-1;i<=1;i++)rod(win,[i*.25,-.36,.03],[i*.25,.36,.03],.03,0x2a2c33,.01);rod(win,[-.46,0,.03],[.46,0,.03],.025,0x2a2c33,.01);
+  B(g,1.5,.12,.45,0x8a5a2b,[-1.2,.55,-1.15],T.plank);for(const s of[-1,1])B(g,.1,.5,.4,0x6b4226,[-1.2+s*.6,.27,-1.15],T.grain);for(let i=0;i<30;i++)rod(g,[R(-2,-.4),.02,R(-1.3,-.6)],[R(-2,-.4),.04,R(-1.3,-.6)],.012,PK([0xe0b85a,0xc99a40,0xf2d27a]),0);
+  LIB.bucket(g,1.7,-1.1,{spade:false,col:0x6b6f76});for(let i=0;i<7;i++)TO(g,.05,.014,0x5a5e66,[-2.2,1.8-i*.09,-1.3+i*.02],.005).rotation.y=i%2?PI/2:0;
+  const ray=add(g,new THREE.CylinderGeometry(.45,.9,3.4,4,1,true),new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide}),[.5,1.3,-.5]);ray.rotation.set(.62,PI/4,.3);ray.castShadow=false;g.ray=ray;return g;};
+LIB.cellBars=(P,z,o={})=>{const g=G(P,[0,0,z]);for(let i=-6;i<=6;i++)rod(g,[i*.28,0,0],[i*.28,3.8,0],.035,0x2a2c33,.012);for(const y of[.15,3.6])B(g,3.8,.09,.08,0x2a2c33,[0,y,0],T.metal,.012);return g;};
+// sawdust: textured heaps and a pile in a barrow; LIB.sawdustT
+LIB.sawdustT=tx(256,256,(x,w,h)=>{x.fillStyle='#d9a860';x.fillRect(0,0,w,h);speck(x,w,h,900,['#b9853e','#f0c987','#a06a2a','#f7dca4'],1,4,.4,.9);},[2,2]);
+LIB.sawdust=(P,x,z,o={})=>{const g=N(P,x,z,o),s=o.ss||1;for(let i=0;i<(o.n||5);i++)S(g,R(.25,.45)*s,0xffffff,[R(-.4,.4)*s,0,R(-.25,.25)*s],LIB.sawdustT,O,[1.5,R(.4,.6),1.1]);return g;};
+// double-walled ice house, cut open on the front: outer planks, a thick sawdust layer, inner planks, ice stacked inside, steep roof; ~2.6 wide, 2.2 tall to the eaves
+LIB.iceHouse=(P,x,z,o={})=>{const g=N(P,x,z,o),W2=o.w||2.6,D2=o.d||2,H2=o.h||2.1,t1=.12,ts=.3;const pl=T.plank.clone();pl.repeat.set(2,2);pl.needsUpdate=true;
+  const wallRing=(off,th,c,map)=>{B(g,W2-2*off,H2,th,c,[0,H2/2,-D2/2+off+th/2],map,.012);for(const s of[-1,1])B(g,th,H2,D2-off,c,[s*(W2/2-off-th/2),H2/2,-off/2],map,.012);};
+  wallRing(0,t1,0x9a5a34,pl);const sd=LIB.sawdustT.clone();sd.repeat.set(1,3);sd.needsUpdate=true;wallRing(t1,ts,0xffffff,sd);wallRing(t1+ts,t1,0xc4914f,pl);
+  B(g,W2,.12,D2,0x7a4a24,[0,.06,0],T.plank,.012);const inn=W2-2*(2*t1+ts);g.stack=LIB.iceStack(g,0,-D2/2+2*t1+ts+.5,{nx:Math.floor(inn/.44),ny:5,nz:3});
+  const rf=new THREE.Shape();rf.moveTo(-W2/2-.25,0);rf.lineTo(0,1.1);rf.lineTo(W2/2+.25,0);rf.lineTo(W2/2+.1,0);rf.lineTo(0,.9);rf.lineTo(-W2/2-.1,0);rf.closePath();
+  for(const zz of[-D2/2-.1,.08]){const m=add(g,new THREE.ExtrudeGeometry(rf,{depth:.05,bevelEnabled:false}),TT(0x6b3f22,T.grain),[0,H2,zz]);m.add(new THREE.Mesh(new THREE.ExtrudeGeometry(rf,{depth:.05,bevelEnabled:false}),OUTM)).scale.setScalar(1.02);}
+  for(const s of[-1,1]){const r=B(g,Math.hypot(W2/2+.25,1.1)+.05,.08,D2+.35,0x8a3a2a,[s*(W2/4+.06),H2+.56,-D2/2+.05+D2/2-.1],T.plank,.012);r.rotation.z=-s*Math.atan2(1.1,W2/2+.25);}
+  return g;};
+// wooden dock board on two posts with chalk lettering (lines = [[text,size,colour]])
+LIB.board=(P,x,z,o={})=>{const g=N(P,x,z,o),w=o.w||1.3,h=o.h||.8;for(const s of[-1,1])B(g,.07,1.3+h,.07,0x6b4226,[s*(w/2-.08),(1.3+h)/2,-.02],T.grain);B(g,w+.08,h+.08,.05,0x6b4226,[0,1.2+h/2,0],T.grain);
+  const bt=tx(512,Math.round(512*h/w),(q,W2,H2)=>{q.fillStyle='#2f3a34';q.fillRect(0,0,W2,H2);speck(q,W2,H2,60,['#ffffff'],10,40,.02,.05);q.textAlign='center';q.textBaseline='middle';const L=o.lines||[['180 TONS',110,'#fff']];L.forEach(([t,sz,c],i)=>{q.font=`${sz}px Anton`;q.fillStyle=c||'#fff';q.fillText(t,W2/2,H2*(i+.5)/L.length);});});
+  const m=add(g,new THREE.PlaneGeometry(w,h),TT(0xffffff,bt),[0,1.2+h/2,.03]);m.castShadow=false;return g;};
+// gold crown-shaped heap of coins handled by LIB.gold; a gangplank
+LIB.plank=(P,a,b,o={})=>{const g=G(P),A=new THREE.Vector3(...a),Bv=new THREE.Vector3(...b),l=A.distanceTo(Bv);const m=B(g,o.w||.45,.05,l,0xa8794a,[0,0,0],T.plank,.01);m.position.copy(A).add(Bv).multiplyScalar(.5);m.lookAt(Bv);return g;};
 }

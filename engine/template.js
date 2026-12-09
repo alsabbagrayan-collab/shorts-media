@@ -145,7 +145,7 @@ const L=[];function label(txt,x,y,size,a,b,col='#222',rot=-3){const e=document.c
   if(col==='badge'||col==='gbadge')e.style.cssText+=`background:${col==='badge'?'#e53935':'#1faa59'};color:#fff;border-top:none;border:8px solid #141414;border-radius:26px;padding:14px 34px 18px;`;
   if(col==='ha')e.style.cssText+='background:none;border:none;box-shadow:none;color:#ffd91a;-webkit-text-stroke:14px #141414;paint-order:stroke fill;font-family:Anton;letter-spacing:2px;padding:30px;';
   ui.appendChild(e);const o={e,a,b,rot:rot||-3};L.push(o);return o;}
-function labels(t){for(const o of L){const s=pop(t,o.a,.25)*(1-k(t,o.b-.12,o.b));o.e.style.display=s>0?'block':'none';o.e.style.transform=`translate(-50%,-50%) scale(${Math.max(s,.001)}) rotate(${o.rot+(o.wob?4*Math.sin(t*9+o.a):0)}deg)`;}}
+function labels(t){for(const o of L){const s=pop(t,o.a,.25)*(1-.35*k(t,o.b-.12,o.b));o.e.style.display=s>0?'block':'none';o.e.style.opacity=Math.min(1,1-k(t,o.b-.12,o.b)*1.0);o.e.style.transform=`translate(-50%,-50%) scale(${Math.max(s,.001)}) rotate(${o.rot+(o.wob?4*Math.sin(t*9+o.a):0)}deg)`;}}
 
 
 // =================== timeline (S = scene starts, T = moments; always from word timings) ===================
