@@ -23,7 +23,7 @@ SH.close=(t,o)=>{_hide(o.B);const x=o.x||0;pput(o.A,x,0);prun(o.A,t,_rel(o,o.pA,
 SH.react=(t,o)=>{const P=o.B||o.A;_hide(o.B&&o.A);const x=o.x||0;pput(P,x,0);prun(P,t,_rel(o,o.pB||o.pA,[[0,'scared',{eyes:'open',mouth:.9}]]),{ph:1});
   const p=pop(t,o.a,.25);_cm({...o,hit:o.hit??0},t,[.1,1.2,2.25-p*.3,.05,1.3,0],[.1,1.2,2.0-p*.3,.05,1.3,0],ez(_U(t,o)));};
 // the doubter laughs while the hero stands behind, out of focus
-SH.laugh=(t,o)=>{const x=o.x||0;pput(o.A,x-.9,-1.2);prun(o.A,t,_rel(o,o.pA,[[0,'cross',{eyes:'angry'}]]));
+SH.laugh=(t,o)=>{const x=o.x||0;pput(o.A,x-.45,-1.2);prun(o.A,t,_rel(o,o.pA,[[0,'cross',{eyes:'angry'}]]));
   if(o.B){pput(o.B,x+.25,.1);prun(o.B,t,_rel(o,o.pB,[[0,'laugh',{}]]),{ph:2});}
   _cm(o,t,[.55,1.0,2.2,.1,1.2,-.3],[.45,1.0,1.95,.1,1.2,-.3],ez(_U(t,o)));};
 // hero walks in from the side to the mark, camera trails

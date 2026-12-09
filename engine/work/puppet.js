@@ -152,14 +152,14 @@ function pdraw(P,p){const {x,W,H,o}=P;x.clearRect(0,0,W,H);x.save();x.lineCap='r
   const inHead=(X,Y,m)=>{const up=Y<hcy,dx=(X-300)/(hrx*(up&&Y<hcy-50*hs?hatW:1)+m),dy=(Y-hcy)/((up?hry+hatT:hry)+m);return dx*dx+dy*dy<1;};
   const hits=(S,E,H,m,skip)=>{for(let i=0;i<=12;i++){const u=i/12;if(inHead(lerp(S[0],E[0],u),lerp(S[1],E[1],u),m))return true;}const L=Math.hypot(H[0]-E[0],H[1]-E[1])||1,n=Math.max(0,1-skip/L);for(let i=0;i<=12;i++){const u=i/12*n;if(inHead(lerp(E[0],H[0],u),lerp(E[1],H[1],u),m))return true;}return false;};
   const solveArm=(S,T,s2)=>{const ak=p.armK||1,l1=130*ak,l2=125*ak;let r=ik(S,T,l1,l2,s2);
-    if(!p.touch){if(hits(S,r,[r[2],r[3]],20,0)){const a0=Math.atan2(T[1]-S[1],T[0]-S[0]),d0=Math.hypot(T[0]-S[0],T[1]-S[1]);let best=null;
+    if(p._g){}else if(!p.touch){if(hits(S,r,[r[2],r[3]],20,0)){const a0=Math.atan2(T[1]-S[1],T[0]-S[0]),d0=Math.hypot(T[0]-S[0],T[1]-S[1]);let best=null;
         for(let k=1;k<=24&&!best;k++)for(const sg of[1,-1]){const a=a0+sg*k*.06,T2=[S[0]+Math.cos(a)*d0,S[1]+Math.sin(a)*d0],r2=ik(S,T2,l1,l2,s2);if(!hits(S,r2,[r2[2],r2[3]],20,0)){best=r2;break;}}
         if(best)r=best;}}
     else{if(hits(S,r,[r[2],r[3]],8,46)){const r2=ik(S,T,l1,l2,-s2);if(!hits(S,r2,[r2[2],r2[3]],8,46))r=r2;}}
     return r;};
   const drawArm=(s2,key,S,dark)=>{let T=[p[key][0],p[key][1]+UY];
-    if(!p.touch){const cx=300,cy=hcy,rx=136*hs+44,ry=136*.93*hs+44,nx=(T[0]-cx)/rx,ny=(T[1]-cy)/ry,dd=Math.hypot(nx,ny);if(dd<1&&T[1]<cy+ry*.9){T=[cx+nx/(dd||1)*rx,cy+ny/(dd||1)*ry];}}   // hands never inside the head
-    if(!p.touch&&T[1]<S[1]-40){const dx=T[0]-S[0],dy=T[1]-S[1],dl=Math.hypot(dx,dy)||1,rch=.95*255*(p.armK||1);if(dl<rch)T=[S[0]+dx/dl*rch,S[1]+dy/dl*rch];}   // raised arms reach out: long, gently bent
+    if(!p.touch&&!p._g){const cx=300,cy=hcy,rx=136*hs+44,ry=136*.93*hs+44,nx=(T[0]-cx)/rx,ny=(T[1]-cy)/ry,dd=Math.hypot(nx,ny);if(dd<1&&T[1]<cy+ry*.9){T=[cx+nx/(dd||1)*rx,cy+ny/(dd||1)*ry];}}   // hands never inside the head
+    if(!p.touch&&!p._g&&T[1]<S[1]-40){const dx=T[0]-S[0],dy=T[1]-S[1],dl=Math.hypot(dx,dy)||1,rch=.95*255*(p.armK||1);if(dl<rch)T=[S[0]+dx/dl*rch,S[1]+dy/dl*rch];}   // raised arms reach out: long, gently bent
     const eh=p['e'+key.slice(1)],[exx,eyy,hx2,hy2]=eh&&!prof?[eh[0],eh[1]+UY,T[0],T[1]]:solveArm(S,T,s2),ang=Math.atan2(hy2-eyy,hx2-exx),cuL=24,cx2=hx2-Math.cos(ang)*cuL,cy2=hy2-Math.sin(ang)*cuL;
     const sleeve=dark?dk(sleeve0,.72):sleeve0,glove=dark?dk(gloveC,.72):gloveC;
     // tapered sleeve: wide at the shoulder, narrow at the wrist; one ink silhouette, then colour, underside shadow, top rim, elbow folds, cuff band
@@ -455,9 +455,11 @@ function prun(P,t,beats,o={}){P._actJ=0;P._faint=0;let i=0;while(i+1<beats.lengt
     p._g={ph,d,sw:d?sw:0,lift};p.bob+=-(run?16:8)*Math.abs(Math.cos(ph));
     p.lean=(p.lean||0)+(d?d*(run?.11:.035):0);p.tilt=(p.tilt||0)+.025*Math.sin(ph)*(run?1.6:1);
     const hold=p.prop?(p.propHand||'R'):null;
+    const gw=cl((t-b[0])/.25);   // blend the arms into the gait over a quarter second (no snap)
     for(const[s,key]of[[-1,'hL'],[1,'hR']]){if(hold===key.slice(1)||p.noSwing)continue;const sf=-Math.sin(ph+(s>0?PI:0));
-      if(run){p[key]=d?[300+d*sf*95,735-Math.max(0,sf)*55-Math.abs(sf)*10]:[300+s*62,705-sf*55];}
-      else if(Math.abs(p[key][1]-800)<120){p[key]=d?[300+(p[key][0]-300)*.1+d*sf*96,p[key][1]+10-Math.abs(sf)*40]:[p[key][0]+s*10*sf,p[key][1]-Math.abs(sf)*18];}}}
+      // each arm stays on its own side of the body and swings gently forward/back (never across the chest)
+      const tgt=run?[300+s*92+(d||s)*sf*26,722-Math.max(0,sf)*30]:[300+s*84+(d||s)*sf*20,788-Math.abs(sf)*14];
+      p[key]=[lerp(p[key][0],tgt[0],gw),lerp(p[key][1],tgt[1],gw)];}}
   p._bt=t-b[0];
   if(p.act){const bt=t-b[0],act=POSE[b[1]]&&POSE[b[1]].act||(b[2]&&b[2].act),dd=p.dir||-1;
     if(act==='scared'){const u=cl(bt/.35);p.lean=(p.lean||0)+dd*.13*Math.sin(u*PI/2)+.02*Math.sin(t*40)*(1-u*.5);p.crouch=(p.crouch||0)+30*Math.sin(cl(bt/.4)*PI);p.sq-= .06*Math.sin(cl(bt/.3)*PI);
