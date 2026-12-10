@@ -122,7 +122,7 @@ export function makeKit(c){
       // wind: blade tips sway in slow waves that roll across the field
       S.wind={value:0};im.material.onBeforeCompile=sh=>{sh.uniforms.uT=S.wind;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n float ph=instanceMatrix[3].x*1.1+instanceMatrix[3].z*.8;transformed.x+=position.y*(sin(uT*1.7+ph)*1.6+sin(uT*3.1+ph*2.3)*.6);');};}
       // small ground life outside the acting area: wildflowers on grass, pebbles on sand and dirt
-      {const fl=ground==='grass',k=fl?420:260,g2=new THREE.IcosahedronGeometry(1,fl?0:1),m2=fl?new THREE.MeshBasicMaterial():new THREE.MeshLambertMaterial(),im2=new THREE.InstancedMesh(g2,m2,k),m=new THREE.Matrix4(),q=new THREE.Quaternion(),col=new THREE.Color(),pal=fl?[0xffffff,0xffe45c,0xff9ec4,0xfff3a0,0xc9b6ff]:[0xb9a98c,0x9c8f7a,0xcdbf9f,0x8a7f6c];
+      if(!spec.nopeb){const fl=ground==='grass',k=fl?420:260,g2=new THREE.IcosahedronGeometry(1,fl?0:1),m2=fl?new THREE.MeshBasicMaterial():new THREE.MeshLambertMaterial(),im2=new THREE.InstancedMesh(g2,m2,k),m=new THREE.Matrix4(),q=new THREE.Quaternion(),col=new THREE.Color(),pal=fl?[0xffffff,0xffe45c,0xff9ec4,0xfff3a0,0xc9b6ff]:[0xb9a98c,0x9c8f7a,0xcdbf9f,0x8a7f6c];
         for(let i=0;i<k;i++){let x,z;do{x=(rnd()-.5)*19;z=7-22*Math.pow(rnd(),1.5);}while(Math.abs(x)<2.6&&z>-4.2);const r=fl?.045+rnd()*.03:.03+rnd()*.07;m.compose(new THREE.Vector3(x,fl?.13+rnd()*.1:r*.3,z),q,new THREE.Vector3(r,fl?r*.7:r*.55,r));im2.setMatrixAt(i,m);im2.setColorAt(i,col.set(pal[Math.floor(rnd()*pal.length)]));}
         im2.castShadow=false;im2.receiveShadow=!fl;im2.frustumCulled=false;S.add(im2);}}
     const get=n=>{const s=n.replace(/^(tree|prop|build)\./,''),f=n.startsWith('tree.')?tree[s]:prop[s]||build[s]||tree[s];if(!f)throw new Error('kit: no piece called '+n);return f;};
@@ -136,7 +136,7 @@ export function makeKit(c){
     scat(scatter.flowers??(ground==='grass'?60:20),(x,z)=>{const f=add(S,new THREE.SphereGeometry(.035+rnd()*.02,8,6),M([0xfff3a0,0xffffff,0xffb3c7,0xffd24a][Math.floor(rnd()*4)]),[x,.1+rnd()*.12,z]);f.castShadow=false;});
     scat(scatter.rocks??14,(x,z)=>{const r=prop.rock(S,{s:.25+rnd()*.5});r.position.set(x,0,z);});
     scat(scatter.bushes??5,(x,z)=>{if(z>-5)return;const b=tree.bush(S);b.position.set(x,0,z);b.scale.setScalar(1+rnd()*.5);});
-    for(let i=0;i<12;i++){const p=sph(S,.04+rnd()*.06,M(0xb9a888,{map:T.rock}),[(rnd()-.5)*5,.02,-3.5+rnd()*7],0);p.scale.y=.6;}   // pebbles in the acting area keep the floor alive
+    if(!spec.nopeb)for(let i=0;i<12;i++){const p=sph(S,.04+rnd()*.06,M(0xb9a888,{map:T.rock}),[(rnd()-.5)*5,.02,-3.5+rnd()*7],0);p.scale.y=.6;}   // pebbles in the acting area keep the floor alive
     const hc=HILLS[hills];for(const[x,y,z,s,i]of[[-12,-3,-36,13,0],[9,-4,-40,15,1],[0,-6,-48,18,2],[-22,-2,-58,16,1],[26,-2,-57,15,0]]){const hm=add(S,new THREE.SphereGeometry(s,32,16),M(hc[i]),[x,y,z]);hm.scale.set(1.7,.6,1);hm.castShadow=false;}
     if(far)for(let i=0;i<9;i++){const t=get(far)(S);t.position.set(-16+i*4+rnd()*2,0,-26-rnd()*7);t.scale.setScalar(1.2+rnd()*.5);}
     S.sunG=glow(S,0xfff3b0,7,[sun[0],sun[1],sun[2]],false);glow(S,0x5a4a2c,26,[sun[0],sun[1],sun[2]-.3],false);glow(S,0xffffff,2.6,[sun[0],sun[1],sun[2]],false);

@@ -743,8 +743,9 @@ const SAIL={};const sail=(P,w,h,p,o={})=>{const k=(o.bg||'#f4e6c4')+(o.em?1:0),t
 LIB.galleon=(P,x,z,o={})=>{const g=N(P,x,z,o),c=o.col||0x9a5a2a;const ex=(pts,dp,cl2,map,zz=0)=>{const sh=new THREE.Shape();pts.forEach((p,i)=>p.length>2?sh.quadraticCurveTo(...p):i?sh.lineTo(...p):sh.moveTo(...p));const e=k=>{const q=new THREE.ExtrudeGeometry(sh,{depth:dp,bevelEnabled:true,bevelThickness:.06+k,bevelSize:.02+k,bevelSegments:2});q.translate(0,0,zz-dp/2);return q;};const m=add(g,e(0),TT(cl2,map));m.add(new THREE.Mesh(e(.035),OUTM));return m;};
   ex([[-2,-.3],[1.4,-.3],[1.9,0,2.3,.85],[1.5,.72],[.3,.5,-.7,.62],[-.75,1.0],[-1.4,1.02],[-1.45,1.4],[-2.3,1.5],[-2.15,.4,-2,-.3]],1.0,c,T.grain);
   ex([[-2.2,.36],[-.6,.28],[.8,.2,2.05,.5],[2.12,.6],[.8,.32,-.6,.4],[-2.22,.5]],1.16,GOLD);ex([[-2.28,1.36],[-1.4,1.26],[-1.4,1.34],[-2.3,1.48]],1.14,GOLD);ex([[-2.1,-.1],[1.65,-.1],[1.72,.02],[-2.12,.02]],1.14,0x5a2f18);
-  for(let i=0;i<6;i++){const X=-1.5+i*.5;B(g,.22,.2,.05,0xc8352a,[X,.16,.6],null,.02);B(g,.14,.12,.06,0x120c0a,[X,.16,.61],null,0);const k=C(g,.045,.05,.26,0x2c2f38,[X,.16,.72],null,.015,10);k.rotation.x=PI/2;}for(let i=0;i<4;i++){B(g,.16,.22,.04,0xffd86a,[-2.1+i*.22,.8,.6],null,.025);}
+  if(!o.merchant)for(let i=0;i<6;i++){const X=-1.5+i*.5;B(g,.22,.2,.05,0xc8352a,[X,.16,.6],null,.02);B(g,.14,.12,.06,0x120c0a,[X,.16,.61],null,0);const k=C(g,.045,.05,.26,0x2c2f38,[X,.16,.72],null,.015,10);k.rotation.x=PI/2;}for(let i=0;i<4;i++){B(g,.16,.22,.04,0xffd86a,[-2.1+i*.22,.8,.6],null,.025);}
   for(let i=0;i<9;i++)rod(g,[-.6+i*.24,.6+.02*Math.abs(i-4),.5],[-.6+i*.24,.82+.02*Math.abs(i-4),.5],.02,GOLD,.01);rod(g,[2.1,.8,0],[3.3,1.35,0],.06,0x7a4a24,.02,.04);
+  if(o.funnel){C(g,.17,.19,1.5,0x1d1a22,[.55,1.25,.3],T.metal,.02,16);C(g,.195,.195,.2,0xc8352a,[.55,1.75,.3],null,.015,16);C(g,.21,.21,.05,0x1d1a22,[.55,2.0,.3],null,.012,16);g.funnel=[.55,1.25,.3];}
   const bg=o.sail||'#f4e6c4';[[1.15,3.2,1.5],[-.1,3.8,1.8],[-1.45,3.0,1.3]].forEach(([X,h,w],i)=>{rod(g,[X,.5,0],[X,.6+h,0],.07,0x7a4a24,.02,.04);for(const[y,k]of[[.5,1],[.95,.72]]){rod(g,[X-w*k*.56,.5+h*y,.06],[X+w*k*.56,.5+h*y,.06],.04,0x7a4a24,.015);sail(g,w*k,h*.4,[X,.5+h*y-h*.21,.1],{bg,em:!o.plain&&i===1&&y<.9});}for(const s of[-1,1])rod(g,[X+s*.45,.7,.5],[X,.5+h*.85,.02],.012,0x2a1a12,0);
     C(g,.2,.15,.16,0x7a4a24,[X,.5+h*.98,0],T.grain,.02);const f=sail(g,.7,.4,[X-.38,.75+h,0],{bg:o.plain?(o.flag||'#c8352a'):i===1?'#1d1a22':'#c8352a'});});return g;};
 // skull-shaped sea cliff: eye caves, glowing mouth with a waterfall, grass, bushes and palms on top; faces +z, ~5 wide x 5.5 tall
@@ -991,4 +992,5 @@ LIB.board=(P,x,z,o={})=>{const g=N(P,x,z,o),w=o.w||1.3,h=o.h||.8;for(const s of[
   const m=add(g,new THREE.PlaneGeometry(w,h),TT(0xffffff,bt),[0,1.2+h/2,.03]);m.castShadow=false;return g;};
 // gold crown-shaped heap of coins handled by LIB.gold; a gangplank
 LIB.plank=(P,a,b,o={})=>{const g=G(P),A=new THREE.Vector3(...a),Bv=new THREE.Vector3(...b),l=A.distanceTo(Bv);const m=B(g,o.w||.45,.05,l,0xa8794a,[0,0,0],T.plank,.01);m.position.copy(A).add(Bv).multiplyScalar(.5);m.lookAt(Bv);return g;};
+LIB.H={B,C,S,TT,add,N,T,tx,rod,O};
 }
