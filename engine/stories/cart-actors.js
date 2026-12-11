@@ -23,7 +23,7 @@ const grips=c=>{c.updateMatrixWorld(true);const p=c.handle.getWorldPosition(new 
   return a.clone().project(camera).x<b.clone().project(camera).x?[a,b]:[b,a];};
 const pushPose=(P,c,e={})=>{const[l,r]=grips(c);return{...e,hL:EVH.aim(P,l),hR:EVH.aim(P,r)};};
 // PARADE: three actors push carts down the aisle toward the camera; o.full fills them as they go; Goldman watches from the front (o.A)
-const PUSH=[YM,OLD,MOM],PX=[-.32,.3,-.02];
+const PUSH=[YM,OLD,MOM],PX=[-.24,.3,-.02];
 function parade(t,o){const s=t-o.a;
   PUSH.forEach((P,i)=>{const c=PCART[i],z=(o.z0??-3.4)-1.6*i+(o.v??.55)*s,x=PX[i];c.position.set(x,0,z+.45);c.rotation.y=FACE;roll(c,z);c.setFull(o.full?cl((z+3.4)/2.6):0);
     pput(P,x,z);prun(P,t,[[o.a,'hold',pushPose(P,c,{walk:1,dir:0,smile:1,eyes:'happy',mouth:.3})]],{ph:i});});}
@@ -36,11 +36,11 @@ SH.idea=(t,o)=>{const u=_U(t,o),F0=EVH.fr([[.8,0,-.4],[.8,.95,-.4],...EVH.pp(.05
   OBASK.position.set(.8,.47+f.y,-.4);OBASK.scale.set(L.sx,L.sy,L.sx);const p=t<o.sw?0:Math.min(1.08,pop(t,o.sw,.3));OCART.scale.setScalar(Math.max(.01,p));
   pput(GM,.05,-.75);prun(GM,t,[[o.a,'think',{eyes:'open',look:[.6,-.3]}],[o.sw-.05,'eureka',{eyes:'open',mouth:.9,smile:1,look:[.6,-.2]}]]);};
 // CART ORBIT (workshop): the cart unfolds (frame), baskets go on, then it rolls on its four wheels; camera circles it
-SH.cartorbit=(t,o)=>{const u=_U(t,o),a=(-28+56*ez(u))*PI/180,C=[0,.5,-.35],r=3.2;cam([C[0]+r*Math.sin(a),1.15,C[2]+r*Math.cos(a),C[0],.78,C[2]],undefined,0,t,.006);if(_PROBE)return;
+SH.cartorbit=(t,o)=>{const u=_U(t,o),a=(-24+48*ez(u))*PI/180,C=[0,.5,-.35],r=3.2;cam([C[0]+r*Math.sin(a),1.65,C[2]+r*Math.cos(a),C[0],.86,C[2]],undefined,0,t,.006);if(_PROBE)return;
   const c=FCART,ux=k(t,o.a+.05,o.a+.9),dx=.35*ez(k(t,o.w0,o.w0+1.1));c.setFold(1-ux);c.baskets.forEach((b,i)=>{const q=Math.min(1.08,pop(t,o.b0+i*.35,.25));b.visible=q>.01;b.scale.setScalar(Math.max(.01,q));});
   c.position.set(dx,0,-.35);roll(c,dx);
   pput(GM,-.5,-1.2);prun(GM,t,[[o.a,'present',{smile:1,mouth:.5,eyes:'happy'}],[o.w0+.4,'cheer',{smile:1,mouth:.8,eyes:'happy'}]]);
-  pput(FRED,.5,-1.3);prun(FRED,t,[[o.a,'hips',{eyes:'open'}],[o.b0,'clap',{smile:1,mouth:.6}]],{ph:2});};
+  pput(FRED,.42,-1.35);prun(FRED,t,[[o.a,'hips',{eyes:'open'}],[o.b0,'clap',{smile:1,mouth:.6}]],{ph:2});};
 // GREETER (street, store door): the greeter rolls a cart over to a real shopper, she takes the handle
 SH.greeter=(t,o)=>{const u=_U(t,o);cam([-.15,.8,3.7,-.05,1.1,-.4],[0,.82,3.25,0,1.12,-.4],ez(u),t,.01);if(_PROBE)return;
   const g=ez(k(t,o.hand,o.hand+.8)),x=lerp(-.45,.12,g);GCART.position.set(x,0,-.45);GCART.rotation.y=PI;roll(GCART,-x);
@@ -53,7 +53,7 @@ SH.final=(t,o)=>{const u=_U(t,o);cam([.85,.85,3.0,.3,1.1,-1.2],[.7,1.0,2.45,.5,1
 const TW=(s,n=0)=>ph(s,n);
 const SL=[
  // [start, name, options]   (end = next start; the last ends after the voice)
- [0,'parade',{set:'st',A:GM,pA:[[0,'cross',{eyes:'smug',look:[-.6,0]}],[5.15,'cross',{eyes:'smug',smirk:1,look:[0,0]}]],hit:5.25,ax:.62,az:-1.0,props:PCART}],
+ [0,'parade',{set:'st',A:GM,pA:[[0,'cross',{eyes:'smug',look:[-.6,0]}],[5.15,'cross',{eyes:'smug',smirk:1,look:[0,0]}]],hit:5.25,ax:.62,az:-1.0,v:.45,props:PCART}],
  [TW('His name'),'walkin',{set:'str',A:GM,x:-.6,pA:[[0,'wave',{smile:1,mouth:.5}]],cut:1}],
  [TW('He ran'),'map',{set:'str',state:'oklahoma',label:'OKLAHOMA CITY',cut:1}],
  [TW('And he had'),'think',{set:'st',A:GM,pA:[[0,'think',{eyes:'open',sweat:1}]],cut:1}],
