@@ -1,7 +1,7 @@
 #!/bin/bash
 # Push the built main.js (and what it needs) to branch "mac-render" so the built-in browser on the Mac can load it from jsDelivr. Prints the commit.
 set -e; E=$(cd "$(dirname "$0")/.." && pwd); T=$(mktemp -d)
-cp "$E/kit.js" "$E/words.json" "$E/Anton-Regular.ttf" "$E/Montserrat.ttf" "$T/"; cp "$E/tools/macrec.js" "$T/rec.js"
+cp "$E/kit.js" "$E/words.json" "$E/Anton-Regular.ttf" "$E/Montserrat.ttf" "$T/"; cp "$E/tools/macrec.js" "$T/rec.js"; mkdir -p "$T/stories"; cp "$E/stories/lottery-14.map.json" "$T/stories/"
 sed 's#./node_modules/three/build/three.module.js#https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js#' "$E/main.js" > "$T/main.js"
 cd "$T"; git init -q -b mac-render; git add .; git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm render
 git -c push.negotiate=true push -q -f https://github.com/alsabbagrayan-collab/shorts-media mac-render 2>&1 | grep -v -e negotiat -e acknowledg -e '^remote:' || true
