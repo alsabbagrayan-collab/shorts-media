@@ -102,7 +102,7 @@ function sea(t){place('sea');const P=PL.sea;LIB.wave(t);LIB.seaT.offset.set(t*.0
 const SL=[];const shot=(a,fn)=>SL.push([a,fn]);
 const TW=(q,n=0)=>ph(q,n),WE=q=>{const i=words.findIndex(w=>w.s===TW(q));return words[i+q.split(' ').length-1].e;};
 // hook: [new start, new end, old start, old end] (old = plimsoll-line's clock)
-const HK=[[0,TW('His sailors'),4.3,8.0],[TW('His sailors'),TW('so they'),17.2,20.2],[TW('so they'),TW('And he sent'),20.7,22.4],[TW('And he sent'),TW('On purpose'),8.0,9.55],
+const HK=[[0,TW('until the'),4.3,6.3],[TW('until the'),TW('His sailors'),0,2.05],[TW('His sailors'),TW('so they'),17.2,20.2],[TW('so they'),TW('And he sent'),20.7,22.4],[TW('And he sent'),TW('On purpose'),8.0,9.55],
  [TW('On purpose'),TW('You see'),9.6,10.75],[TW('You see'),TW('The trick'),2.1,4.25],[TW('The trick'),TW('Sailors called'),10.8,17.15],[TW('Sailors called'),TW('Then Samuel'),0,2.05]];
 // after the hook the script is word for word the old one: pair the words from "Then Samuel"
 const _ow=OLDW,_i0=_ow.findIndex((w,i)=>w.w==='Then'&&_ow[i+1].w==='Samuel'),_j0=words.findIndex((w,i)=>w.w==='Then'&&words[i+1].w==='Samuel');
