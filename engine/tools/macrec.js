@@ -28,3 +28,9 @@ window.record=async(a,b,name='',fps=30)=>{
   return {frames:Math.round((b-a)*fps),ms:Math.round(ms),perFrame:+(ms/((b-a)*fps)).toFixed(1),renderMs:+(tr/((b-a)*fps)).toFixed(1),bytes:target.buffer.byteLength};
 };
 window.recReady=true;
+// ---- review helpers (Dec 11): SHEET(times,{cols,sc,crop}) draws frames as a contact sheet over the page for a screenshot; FRAME(t,crop) shows one frame 1:1; HIDE() removes it
+window.SHEET=(times,{cols=8,sc=.17,crop=null}={})=>{let v=document.getElementById('viewer');if(!v){v=document.createElement('canvas');v.id='viewer';v.style.cssText='position:fixed;left:0;top:0;z-index:99;background:#222';document.body.appendChild(v);}
+  const[cx,cy,cw,ch]=crop||[0,0,W,H],w=Math.round(cw*sc),h=Math.round(ch*sc),rows=Math.ceil(times.length/cols);v.width=cols*w*2;v.height=rows*(h+14)*2;v.style.width=cols*w+'px';v.style.height=rows*(h+14)+'px';const g=v.getContext('2d');g.scale(2,2);g.fillStyle='#222';g.fillRect(0,0,v.width,v.height);
+  times.forEach((t,i)=>{renderAt(t);comp();const X=(i%cols)*w,Y=Math.floor(i/cols)*(h+14);g.drawImage(cv,cx,cy,cw,ch,X,Y,w,h);g.fillStyle='#ff0';g.font='11px sans-serif';g.fillText((+t).toFixed(2),X+3,Y+h+11);});return[v.width/2,v.height/2];};
+window.FRAME=(t,crop=[0,0,W,H],sc=1)=>SHEET([t],{cols:1,sc,crop});
+window.HIDE=()=>{const v=document.getElementById('viewer');if(v)v.remove();};
