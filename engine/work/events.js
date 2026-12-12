@@ -341,7 +341,7 @@ const _hiFor=(Mp,o)=>{const nm=(o.state||'').toLowerCase(),key=nm||JSON.stringif
   for(const r of rings){if(r.length<4)continue;const cv=new THREE.CatmullRomCurve3(r.map(([a,b])=>new V3(mx(a),.17,mz(b))),true,'centripetal');add(g,new THREE.TubeGeometry(cv,r.length*6,.022,5,true),TT(0x5a0e0e),[0,0,0]).castShadow=false;}
   let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9,ca=0,cb=0,n=0;for(const r of rings)for(const[a,b]of r){a0=Math.min(a0,a);a1=Math.max(a1,a);b0=Math.min(b0,b);b1=Math.max(b1,b);ca+=a;cb+=b;n++;}
   g.bb=[a0,a1,b0,b1];g.c=[ca/n,cb/n];const lab=(o.label??(nm?nm.toUpperCase():'')).toUpperCase();
-  g.lt=lab?ctex(512,128,(x)=>{x.font='86px Anton';x.textAlign='center';x.textBaseline='middle';x.lineWidth=16;x.lineJoin='round';x.strokeStyle='#141414';x.strokeText(lab,256,66);x.fillStyle='#ffffff';x.fillText(lab,256,66);}):null;
+  g.lt=lab?ctex(512,128,(x)=>{x.font=(lab.length>10?Math.round(86*10/lab.length):86)+'px Anton';x.textAlign='center';x.textBaseline='middle';x.lineWidth=16;x.lineJoin='round';x.strokeStyle='#141414';x.strokeText(lab,256,66);x.fillStyle='#ffffff';x.fillText(lab,256,66);}):null;
   seed=s0;both(g);g.visible=false;return Mp.hi[key]=g;};
 let _arcC={};
 // MAP: a map zooming to a pinned place: starts high over the whole USA, zooms down, the place rises in red, a pin drops with a bounce and ripples.
@@ -352,7 +352,7 @@ SH.map=(t,o)=>{const Mp=_mk('map',o,_map),s=t-o.a,D=o.b-o.a,u=cl(s/D);Mp.root.vi
   for(const k2 in Mp.hi)Mp.hi[k2].visible=false;const hi=_hiFor(Mp,o);hi.visible=true;Mp.oT.offset.set(t*.004,t*.002);
   const pin=o.pin||CITY[(o.state||'').toLowerCase()]||hi.c,P=[mx(pin[0]),mz(pin[1])],c0=o.c0||[-98.5,39],C0=[mx(c0[0]),mz(c0[1])];
   const h0=o.h0||_fitD(13,7)/1.09,bw=(hi.bb[1]-hi.bb[0])*MKX,bh=(hi.bb[3]-hi.bb[2])*MKZ,h1=o.h1||Math.max(2.4,_fitD(bw*1.5,bh*1.7)/1.09);
-  let cx,cz,h;const tp=o.a+D*(o.from?.8:.66);
+  let cx,cz,h;const tp=o.a+(o.tp??D*(o.from?.8:.66));   // o.tp: seconds into the shot when the pin drops
   if(o.from){const A=o.from,k2=A.join()+pin.join();if(!_arcC[k2]){const p0=new V3(mx(A[0]),.2,mz(A[1])),p2=new V3(P[0],.2,P[1]),mid=p0.clone().add(p2).multiplyScalar(.5);mid.y=p0.distanceTo(p2)*.25;
       const cu=new THREE.QuadraticBezierCurve3(p0,mid,p2);_arcC[k2]={cu,geo:new THREE.TubeGeometry(cu,120,.05,6,false),L:p0.distanceTo(p2)};}
     const Ar=_arcC[k2],pr=ez(cl(u/.55)),pt=Ar.cu.getPoint(pr),tg=Ar.cu.getTangent(Math.min(pr,.999));Mp.plane.visible=pr<1;Mp.plane.position.copy(pt);

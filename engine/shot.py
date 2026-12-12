@@ -18,7 +18,7 @@ with sync_playwright() as p:
     pg.on('pageerror',lambda e:print('ERR:',e,getattr(e,'stack','')))
     q=[x for x in [os.environ.get('Q'),'bg=0.5&noaa=1' if os.environ.get('FAST') else None] if x]   # Q='src=template&set=farm' picks another story file / options
     pg.goto(f'http://127.0.0.1:{PORT}/index.html'+('?'+'&'.join(q) if q else ''))
-    pg.wait_for_function('window.ready===true',timeout=60000)
+    pg.wait_for_function('window.ready===true',timeout=int(os.environ.get('READY_MS','240000')))
     if mode=='cues':
         import json; json.dump(pg.evaluate('window.CUES||[]'),open('cues.json','w')); print('cues.json written')
     elif mode=='stills':

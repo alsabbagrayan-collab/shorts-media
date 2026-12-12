@@ -1,6 +1,6 @@
 # Final sound: voice + light sound effects (+ optional music bed) -> sound.m4a
 # usage: python3 mix.py voice_raw.mp3 [cues.json] [music/bed.mp3]
-# cues.json = [[seconds, "pop"|"whoosh"|"ding"|"thud"|"sparkle"], ...]  (python3 shot.py cues > writes it from the timeline)
+# cues.json = [[seconds, "pop"|"whoosh"|"ding"|"thud"|"sparkle"|"splash"|"clank"|"creak"], ...]  (python3 shot.py cues > writes it from the timeline)
 import sys, json, subprocess, os, wave
 import numpy as np
 SR = 48000
@@ -27,8 +27,20 @@ def sparkle():
         n = int(.22 * SR); t = np.arange(n) / SR; s = int(i * .06 * SR)
         out[s:s + n] += np.sin(2 * np.pi * f * t) * env(n, .002, .06) * .45
     return out
-SFX = dict(pop=pop, whoosh=whoosh, ding=ding, thud=thud, sparkle=sparkle)
-GAIN = dict(pop=.16, whoosh=.04, ding=.13, thud=.20, sparkle=.11)
+def splash():
+    n = int(.9 * SR); x = np.random.default_rng(5).standard_normal(n); t = np.arange(n) / SR
+    k = np.exp(-np.arange(60) / 12.); x = np.convolve(x, k / k.sum(), 'same')
+    return x * (np.minimum(t / .01, 1) * (np.exp(-t / .09) * .9 + np.exp(-t / .35) * .35)) * 1.6
+def clank():
+    n = int(.6 * SR); t = np.arange(n) / SR
+    return sum(np.sin(2 * np.pi * f * t) * a for f, a in [(310, .6), (497, .45), (1210, .3), (1874, .2)]) * env(n, .001, .11) * .9
+def creak():
+    n = int(.5 * SR); t = np.arange(n) / SR; f = 180 + 60 * np.sin(2 * np.pi * 3 * t)
+    s = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * .3 + np.sin(2 * np.pi * np.cumsum(f * 2.01) / SR) * .3
+    k = np.exp(-np.arange(40) / 8.); s = np.convolve(s, k / k.sum(), 'same')
+    return s * np.sin(np.pi * t / .5) ** 2 * .8
+SFX = dict(pop=pop, whoosh=whoosh, ding=ding, thud=thud, sparkle=sparkle, splash=splash, clank=clank, creak=creak)
+GAIN = dict(pop=.16, whoosh=.04, ding=.13, thud=.20, sparkle=.11, splash=.13, clank=.10, creak=.06)
 
 voice = sys.argv[1]; cues = json.load(open(sys.argv[2])) if len(sys.argv) > 2 and os.path.exists(sys.argv[2]) else []
 music = sys.argv[3] if len(sys.argv) > 3 and os.path.exists(sys.argv[3]) else None
