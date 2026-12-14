@@ -20,7 +20,7 @@ const ZS=RZ(41.6)-14;   // where Max gives up
 const SH=[
 [0,(t,d,u)=>{const f=q=>-70+24*q;TR(f(t),3);steam(0,t,f);crowd(t,[[2,-4.4,35],[5,-3.8,31],[7,-5.0,28]]);
   MX(t,-2.55,44,[[-1,'hips',{eyes:'smug',smirk:1,turn:-.4}],[1.75,'point',{eyes:'angry',brow:'angry',mouth:.7,mouthS:'teeth',turn:-.5}],[3.6,'fist',{eyes:'angry',mouth:.5,mouthS:'teeth',turn:-.4}]],{y:1.1});
-  const a=ez(u);CAM([lerp(-3.75,-3.35,a),lerp(2.15,2.3,a),lerp(49.6,48.4,a)],[-1.3,2.3,28],48,{blur:16,foc:5.6});SHK=t>3.9?.03*Math.exp(-(t-3.9)*2):.004;}],
+  const a=ez(u);CAM([lerp(-4.65,-4.55,a),lerp(2.15,2.3,a),lerp(50.6,49.6,a)],[-2.7,2.0,40],48,{blur:16,foc:5.6});SHK=t>3.9?.03*Math.exp(-(t-3.9)*2):.004;}],
 [4.75,(t,d,u)=>{const f=q=>-70+24*q;TR(f(t),5);steam(0,t,f);const lf=(p,x,z,ph)=>{pput(p,x,z,{y:1.1});prun(p,t,[[4,'down',{eyes:'open',turn:-.3}],[6.0+ph*.07,'laugh',{}]],{ph});};
   lf(P.woman,-3.4,38.4,1);lf(P.gent,-4.3,37.0,2);lf(P.kid2,-3.1,35.8,3);lf(P.porter,-4.8,39.6,4);
   MX(t,-2.45,41.8,[[4,'fist',{eyes:'angry',brow:'angry',mouthS:'flat',turn:.5}]],{y:1.1});
@@ -38,7 +38,7 @@ const SH=[
   MX(t,-2.6,zM,[[16,'knees',{eyes:'angry',mouthS:'teeth',crouch:30}],[16.5,'down',RUN({dir:0})]]);dust(t,-2.6,.1,845.3,{w:1.4,d:1.4,up:.7,s:1.4,op:t>16.5?.75:0});
   CAM([-3.55,.75,853.2],[-2.6,1.0,zM],44,{blur:15,foc:Math.max(1,853.2-zM)});SHK=t>16.55?.04*Math.exp(-(t-16.55)*3):0;}],
 [17.8,(t,d,u)=>{const zT=RZ(t),zM=zT+lerp(-58,-17,ez(u));TR(zT,3);steam(0,t,RZ);MX(t,-2.6,zM,[[17,'down',RUN()]]);dust(t,-2.6,.15,zM-.8,{w:.6,d:1.4,vz:7,s:1,op:.55,up:.6});
-  const a=ez(u);const p=[lerp(-15,-11,a),lerp(9.5,6.2,a),zM+lerp(-7,1,a)];CAM(p,[-1.6,.9,zM+4],48,{blur:7,foc:Math.hypot(p[0]+2.6,p[1]-1,p[2]-zM)});SHK=.01;}],
+  const a=ez(u);const p=[lerp(-15,-11,a),lerp(9.5,6.2,a),zM+lerp(-7,1,a)];CAM(p,[-1.9,1,zM+1.2],48,{blur:7,foc:Math.hypot(p[0]+2.6,p[1]-1,p[2]-zM)});SHK=.01;}],
 [21.85,(t,d,u)=>{const zT=RZ(t),zM=zT+lerp(-11,1.5,ez(u));TR(zT,1);steam(0,t,RZ);MX(t,-2.6,zM,[[21,'down',RUN({eyes:'happy',smile:1,mouthS:'D'})]]);dust(t,-2.6,.15,zM-.8,{w:.6,d:1.4,vz:7,s:1,op:.5,up:.6});
   const cz=zT+lerp(-8,-1.5,u);CAM([-6.6,1.1,cz],[-1.2,1.6,cz+3.2],54,{blur:11,foc:Math.hypot(4,zM-cz)});SHK=.02;}],
 [24.8,(t,d,u)=>{const zT=RZ(t),zM=zT+lerp(-7,6,k(t,25.0,26.3));TR(zT,1);steam(0,t,RZ);
