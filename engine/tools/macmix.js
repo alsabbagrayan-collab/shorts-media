@@ -9,8 +9,9 @@ window.MIX=async voice=>{const SR=48000,vb=await new AudioContext({sampleRate:SR
     whoosh:()=>{const n=.32*SR|0,r=Array.from({length:n},()=>Math.random()*2-1),o=new Float32Array(n);let y=0;for(let i=0;i<n;i++){y+=(r[i]-y)/30;o[i]=y*4*Math.sin(Math.PI*i/n)**2*2.2;}return o;},
     ding:()=>{const n=.7*SR|0,e=env(n,.002,.16);return e.map((x,i)=>{const t=i/SR;return(Math.sin(2*Math.PI*1318.5*t)+.5*Math.sin(2*Math.PI*1975.5*t)+.25*Math.sin(2*Math.PI*2637*t))*x*.6;});},
     thud:()=>{const n=.25*SR|0,e=env(n,.003,.07);let ph=0;return e.map((x,i)=>{ph+=2*Math.PI*(130*Math.exp(-i/SR/.08)+50)/SR;return Math.sin(ph)*x*1.4;});},
-    sparkle:()=>{const o=new Float32Array(.5*SR|0);[1568,2093,2637,3136].forEach((f,k)=>{const n=.22*SR|0,e=env(n,.002,.06),s=k*.06*SR|0;for(let i=0;i<n&&s+i<o.length;i++)o[s+i]+=Math.sin(2*Math.PI*f*i/SR)*e[i]*.45;});return o;}},
-    G={pop:.16,whoosh:.04,ding:.13,thud:.2,sparkle:.11},last={};
+    sparkle:()=>{const o=new Float32Array(.5*SR|0);[1568,2093,2637,3136].forEach((f,k)=>{const n=.22*SR|0,e=env(n,.002,.06),s=k*.06*SR|0;for(let i=0;i<n&&s+i<o.length;i++)o[s+i]+=Math.sin(2*Math.PI*f*i/SR)*e[i]*.45;});return o;},
+    whistle:()=>{const n=1.1*SR|0,o=new Float32Array(n);let y=0;for(let i=0;i<n;i++){const t=i/SR,e=Math.min(t/.06,1)*Math.min((1.1-t)/.25,1),v=1+.004*Math.sin(2*Math.PI*5.5*t);y+=(Math.random()*2-1-y)/6;o[i]=e*((Math.sin(2*Math.PI*587*v*t)+.8*Math.sin(2*Math.PI*740*v*t)+.5*Math.sin(2*Math.PI*880*v*t))*.32+y*.12);}return o;}},
+    G={whistle:.1,pop:.16,whoosh:.04,ding:.13,thud:.2,sparkle:.11},last={};
   for(const[t,n]of[...(window.CUES||[])].sort((a,b)=>a[0]-b[0])){if(!sfx[n]||t-(last[n]??-9)<.35)continue;last[n]=t;const s=sfx[n](),a=Math.max(0,t-(n==='whoosh'?.13:0))*SR|0;for(let i=0;i<s.length&&a+i<N;i++)out[a+i]+=s[i]*G[n];}
   for(let i=0;i<L;i++)out[i]+=v[i]*gain;
   let g=1,pk=0;const lim=.89,rel=1/(.05*SR);for(let i=0;i<N;i++){const a=Math.abs(out[i]),need=a>lim?lim/a:1;g=Math.min(need,g+(1-g)*rel);out[i]*=g;pk=Math.max(pk,Math.abs(out[i]));}
