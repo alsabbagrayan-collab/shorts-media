@@ -36,6 +36,8 @@ Each past video is kept whole in `stories/`, with its script and word timings. C
 The clay pot market street was never saved as code; only its reference frames exist.
 After posting, save the new story the same way: `cp main.js stories/<slug>.js` plus its script and words, and add a line here.
 
+- `stories/slip-coach.js` + `work/slip/` (Dec 9, THE GOLD STANDARD, recovered Dec 14): "The Train That Never Stopped". Read `TRAIN-METHOD.md` before any new video: real-camera core with depth of field, ink outlines, glossy env-mapped materials, puppet.js characters, tiled instanced countryside, cloud render.
+
 ## Hooks and story ideas
 Read `HOOKS.md` before offering stories or writing a script: the hook formula from the Dec 4 reel study (cold open on a weird action, a spoken reaction, "You see...", a rival who does the normal thing and loses, an everyday-object "Why..." title), stories competitors already made, and a sourced idea bank.
 
