@@ -12,7 +12,7 @@ if _s.connect_ex(('127.0.0.1',PORT))!=0:
     threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1',PORT),Q).serve_forever,daemon=True).start()
 _s.close()
 with sync_playwright() as p:
-    br=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-proxy-server','--disable-dev-shm-usage'])
+    br=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--use-gl=angle','--in-process-gpu','--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-proxy-server','--disable-dev-shm-usage'])
     pg=br.new_page(viewport={'width':1080,'height':1920})
     pg.on('console',lambda m:print('JS:',m.text) if m.type in('error','warning') and 'GPU stall' not in m.text else None)
     pg.on('pageerror',lambda e:print('ERR:',e,getattr(e,'stack','')))
