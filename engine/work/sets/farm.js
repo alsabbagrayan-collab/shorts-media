@@ -1,8 +1,8 @@
 // ===== FARM: bright spring morning. Red barn with white trim, silo, farmhouse with porch, windmill, tractor, duck pond, vegetable patch, wheat and sunflower fields, blossom orchard, patchwork hills to the horizon, petals in the air.
 defSet('farm',{title:'Farm',desc:'Bright spring morning on a family farm: big red barn with white trim and hay loft, silo, white farmhouse with porch and picket fence, Dutch windmill on a knoll, green tractor, duck pond, vegetable patch with scarecrow, golden wheat and a sunflower field, blossom orchard, cows, rolling patchwork hills to the horizon.',
  pal:['#c0392b barn red','#f5c518 sunflower yellow','#8cc85a spring green','#8ec5f0 sky blue','#fbf8f0 white trim'],
- mood:{sun:0xfff0d8,si:2.75,sd:[.55,.42,.7],h:1.6,hc:0xd6ecff,hg:0x9ab070,fog:0xdcecf6,fn:90,ff:580,tint:[1.01,1,.99],css:'saturate(1.16) contrast(1.05) brightness(1.05)',warm:'rgba(255,190,170,.08)',leak:.5,rays:.3},
- sky:{top:0x4f94e0,mid:0x9fcdf2,hor:0xf0f0ee,sun:[.55,.42,.7],sunC:0xfff4dc,sunSize:1.2,glow:.8,cl:{cover:.42,cover2:.24,speed:1,scale:1.25,c:0xffffff,shade:0xc4cce2,soft:.16},
+ mood:{sun:0xfff0d8,si:2.75,sd:[.55,.42,.7],h:1.6,hc:0xd6ecff,hg:0x9ab070,fog:0xc4dcee,fn:110,ff:640,tint:[1.01,1,.99],css:'saturate(1.16) contrast(1.05) brightness(1.05)',warm:'rgba(255,190,170,.08)',leak:.5,rays:.3},
+ sky:{top:0x3f86dc,mid:0x8cc2ee,hor:0xc6e0f2,sun:[.55,.42,.7],sunC:0xfff4dc,sunSize:1.2,glow:.8,cl:{cover:.42,cover2:.24,speed:1,scale:1.25,c:0xffffff,shade:0xc4cce2,soft:.16},
   ranges:[{c:0x9ab6d0,h:40,r:650,rough:.5},{c:0x90b8a4,h:26,r:590,rough:.7}]},
  weather:'petals',wx:{n:520,s:.1}},(S,P)=>{
  const ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t);};
@@ -37,7 +37,7 @@ defSet('farm',{title:'Farm',desc:'Bright spring morning on a family farm: big re
   pondGlide:[[13,hgt(13,27)+2.4,27],[17,hgt(17,28.5)+2.1,28.5],[POND[0],-.2,POND[1]],[POND[0]+3,.8,POND[1]-5],42,14],
   sunflowerRow:[[51,hgt(51,66)+1.75,66],[51,hgt(51,46)+1.85,46],[49,hgt(49,28)+1.9,28],[40,hgt(40,-6)+3,-6],44,14],
   windmillRise:[[40,hgt(40,-24)+1.4,-24],[41,hgt(40,-24)+6,-25],[WMP[0],yW+7,WMP[1]],[WMP[0],yW+15,WMP[1]],46,10],
-  porchView:[[HX,1.95,-10.4],[HX,1.9,-8.6],[14,1.4,12],[4,1.6,6],44,16],
+  porchView:[[HX,2.3,-10.4],[HX,2.2,-9.1],[14,1.5,10],[9,1.7,6],42,16],
   skyWide:[[-62,36,74],[-44,42,64],[0,3,-8],[2,2,-12],46,8]};
  const KEEP=[];for(const c of Object.values(cams))if(c[0][1]<15)for(let u=0;u<=1.001;u+=.2){const p=[lerp(c[0][0],c[1][0],u),lerp(c[0][2],c[1][2],u)],l=[lerp(c[2][0],c[3][0],u),lerp(c[2][2],c[3][2],u)],dx=l[0]-p[0],dz=l[1]-p[1],L=Math.hypot(dx,dz)||1,m=Math.min(L,90);KEEP.push([p[0],p[1],p[0]+dx/L*m,p[1]+dz/L*m]);}
  const clearC=(x,z,r=4)=>KEEP.every(([a,b,c,d])=>{const dx=c-a,dz=d-b,L=dx*dx+dz*dz||1,u=cl(((x-a)*dx+(z-b)*dz)/L);return Math.hypot(x-a-dx*u,z-b-dz*u)>r;});
@@ -46,9 +46,9 @@ defSet('farm',{title:'Farm',desc:'Bright spring morning on a family farm: big re
  const cell=(x,z)=>{const u=x*PC_+z*PS,v=-x*PS+z*PC_,cu=Math.floor(u/46),cv=Math.floor(v/38);const e=Math.min(fr(u/46)*46,(1-fr(u/46))*46,fr(v/38)*38,(1-fr(v/38))*38);return[fr(Math.sin(cu*127.1+cv*311.7)*43758.5),e];};
  const nearF=(x,z)=>x>-84&&x<88&&z>-62&&z<72;
  const FCOL=[0x86c656,0xa8d468,0xeadc5a,0xb89468,0x6aaa48,0xd8cc78,0x94cc62,0xc4e08a];
- const gcol=(x,z,y,s)=>{const pd=pondD(x,z),ld=laneD(x,z);if(pd<6.4)return 0x6a7450;if(pd<7.4)return 0x9aa860;
+ const gcol=(x,z,y,s)=>{const pd=pondD(x,z),ld=laneD(x,z);if(pd<6.6)return 0x4a5a3a;if(pd<7.3)return nz(x*9,z*9,3)>0?0x8a7454:0x7a6648;if(pd<8.1)return nz(x*7,z*7,3)>.2?0xb8a070:0x8ea85a;
   if(ld<.45&&z>2)return 0x8cc85a;if(ld<1.9&&z>1)return 0xcaa878;if(ld<2.5&&z>1)return 0xa8b870;
-  if(inWheat(x,z))return 0xc8b060;if(inSun(x,z))return 0x6a9a40;if(inVeg(x,z))return 0x8a6a48;
+  if(inWheat(x,z))return 0xc8b060;if(inSun(x,z))return 0x6a9a40;if(inVeg(x,z))return 0xc8b070;
   if(inYard(x,z)){const m=nz(x*6,z*6,3);return m>.4?0x9cc060:m>-.3?0xccb48a:0xbaa07a;}
   if(!nearF(x,z)){const[h,e]=cell(x,z);if(e<1.8)return 0x5a8a3a;return FCOL[Math.floor(h*FCOL.length)];}
   const m=nz(x*1.6,z*1.6,2),m2=nz(x*5,z*5+30,3);return m>.5?(m2>0?0x96d062:0x8ccc5a):m>-.4?(m2>.3?0x80c252:0x88c858):0x9ed468;};
@@ -57,7 +57,7 @@ defSet('farm',{title:'Farm',desc:'Bright spring morning on a family farm: big re
   g.computeVertexNormals();const nn=g.attributes.normal,col=[],c=new THREE.Color();for(let i=0;i<p.count;i++){c.setHex(o.col(p.getX(i),p.getZ(i),p.getY(i),1-nn.getY(i)));const v=.94+.12*rnd();col.push(c.r*v,c.g*v,c.b*v);}
   g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));const t=o.tex.clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;const m=add(P,g,LM(0xffffff,{vertexColors:true,map:t}));m.castShadow=false;return m;};
  fT({cz:5,h:hgt,ts:4,tex:TX.grass,col:gcol});
- water(P,22,20,[POND[0],-.35,POND[1]],{deep:0x2a7a8a,shal:0x5ab0b8,sky:0x3a8ab0,rs:1.6,amp:.6,glint:1.4});
+ water(P,22,20,[POND[0],-.35,POND[1]],{deep:0x1e5a5e,shal:0x3e8a7e,sky:0x9ccae6,rs:1.3,amp:1.1,glint:1.1});
  // ---------- barn ----------
  const b=new Bld(),barnM=LM(0xffffff,{map:boardTx}),barnX=LM(0xffffff,{map:rep(boardTx,1/3,1/3)}),trim=LM(0xfbf8f0),roofM=LM(0x6e7280,{map:rep(TXS.shingle,.45,.45)}),dark=LM(0x2a1c14);
  const BW=12,BD=18,BH=6,FZ=BZ+BD/2;
@@ -72,8 +72,11 @@ defSet('farm',{title:'Farm',desc:'Bright spring morning on a family farm: big re
   for(const k of[-1,1])for(const yy of[1.1,3.1])b.box(2.4,.16,.07,trim,[cx,yy,FZ+.2],[0,0,k*.74]);}
  b.box(6.2,.3,.25,trim,[BX,4.45,FZ+.15]);
  b.box(2.4,2.2,.1,dark,[BX,8,FZ+.05]);for(const[w,h,x,y]of[[2.8,.22,0,9.1],[2.8,.22,0,6.9],[.22,2.4,-1.3,8],[.22,2.4,1.3,8]])b.box(w,h,.08,trim,[BX+x,y,FZ+.12]);
- b.box(.3,.3,2.2,trim,[BX,10.5,FZ+.9]);b.cyl(.02,.02,2.2,LM(0x8a6a40),[BX,9.4,FZ+1.9]);b.box(1.1,.7,.6,LM(0xffffff,{map:hayTx}),[BX,8.3,FZ+1.9]);
- const hayM=LM(0xffffff,{map:hayTx});for(let i=0;i<7;i++)b.sph(R(.35,.6),hayM,[BX+R(-.9,.9),7.2+R(0,.4),FZ+R(.1,.4)],[1.4,.5,.7]);
+ b.box(.3,.3,2.2,trim,[BX,10.5,FZ+.9]);b.cyl(.06,.06,.22,LM(0x5a5a60),[BX,10.25,FZ+1.9],[0,0,PI/2],10);b.cyl(.02,.02,1.3,LM(0x8a6a40),[BX,9.55,FZ+1.9]);b.tor(.09,.018,LM(0x4a4a50),[BX,8.88,FZ+1.9],[0,0,0]);
+ for(const d of[-.2,.2])b.cyl(.012,.012,.95,LM(0x8a6a40),[BX,8.62,FZ+1.9+d],[d*1.8,0,0],4);b.box(1.1,.7,.6,LM(0xffffff,{map:hayTx}),[BX,8.15,FZ+1.9]);for(const x of[-.3,.3])b.box(.03,.72,.62,LM(0xb83a2a),[BX+x,8.15,FZ+1.9]);
+ const ledW=LM(0x9a7050,{map:TX.wood});b.box(2.9,.14,.9,ledW,[BX,6.92,FZ+.45]);for(const s of[-1,1])b.box(.12,.5,.12,ledW,[BX+s*1.3,6.62,FZ+.82],[.7,0,0]);
+ for(const s of[-1,1]){b.box(1.2,2.2,.08,barnM,[BX+s*1.44,8,FZ+.71],[0,s>0?-1.25:-(PI-1.25),0]);}
+ const hayM=LM(0xffffff,{map:hayTx});for(let i=0;i<7;i++){const r=R(.32,.5);b.sph(r,hayM,[BX-.95+i*.32,6.99+r*.42,FZ+R(.2,.55)],[1.3,.55,.8]);}b.box(1,.5,.6,hayM,[BX+.55,7.24,FZ+.4],[0,.2,0]);
  for(const sx of[-1,1])for(let i=0;i<4;i++){const z=BZ-6+i*4;b.box(.1,1.2,1.2,WIN.day,[BX+sx*6.03,3,z]);for(const[h,d,y,zz]of[[.15,1.5,3.65,0],[.15,1.5,2.35,0],[1.45,.15,3,.65],[1.45,.15,3,-.65]])b.box(.1,h,d,trim,[BX+sx*6.08,y,z+zz]);}
  b.a(wb(1.8,1.5,1.8),trim,[BX,12,BZ]);for(let k=0;k<4;k++)b.box(1.5,.08,.05,LM(0x9a9a9a),[BX,11.65+k*.25,BZ+.92]);b.a(new THREE.ConeGeometry(1.6,1.2,4).rotateY(PI/4),roofM,[BX,13.35,BZ]);b.cyl(.03,.03,1.6,LM(0x333),[BX,14.5,BZ]);b.box(1,.06,.06,LM(0x333),[BX,14.9,BZ]);b.a(new THREE.ConeGeometry(.12,.3,4).rotateZ(-PI/2),LM(0x333),[BX+.55,14.9,BZ]);
  // silo
@@ -96,6 +99,10 @@ defSet('farm',{title:'Farm',desc:'Bright spring morning on a family farm: big re
   for(const y of[.3,.65])b.box(L,.07,.05,trim,[(x0+x1)/2,y,(z0+z1)/2-.04*Math.cos(ry)],[0,ry,0]);};
  const GZ=HZ+8.6;pick(HX-6,GZ,HX-1.1,GZ);pick(HX+1.1,GZ,HX+6,GZ);pick(HX-6,HZ+5,HX-6,GZ);pick(HX+6,HZ+5,HX+6,GZ);
  for(let i=0;i<7;i++)b.a(new THREE.CylinderGeometry(.42,.45,.06,9),LM(0xc8c0b0),[HX+R(-.15,.15),.05,PZ+2.1+i*.5]);
+ {const FB=[],FL=[];const bed=(x0,x1,z0,z1)=>{for(let x=x0;x<=x1;x+=.42)for(let z=z0;z<=z1;z+=.42){const xx=x+R(-.12,.12),zz=z+R(-.12,.12);FB.push([xx,0,zz,R(.8,1.2),R(0,6),[0x5ea040,0x6ab048,0x4e9438][(FB.length)%3]]);const fc=[0xf05a8a,0xffd23a,0xffffff,0xb070e0,0xff7a3a,0xe83a4a][(FB.length*7)%6];for(let k=0;k<3;k++)FL.push([xx+R(-.2,.2),R(.38,.55),zz+R(-.2,.2),R(.8,1.3),0,fc]);}};
+  bed(HX-5.6,HX-1.6,GZ-.85,GZ-.3);bed(HX+1.6,HX+5.6,GZ-.85,GZ-.3);bed(HX-5.6,HX-5.1,HZ+5.6,GZ-1.3);bed(HX+5.1,HX+5.6,HZ+5.6,GZ-1.3);
+  scatInk(P,new THREE.IcosahedronGeometry(.3,1).scale(1,.8,1).translate(0,.2,0),LM(0xffffff,{map:TX.leaf}),FB.length,i=>FB[i]);
+  scat(P,new THREE.IcosahedronGeometry(.085,0),LM(0xffffff),FL.length,i=>FL[i]);}
  // mailbox at the lane entrance
  const MBX=lx(8)+2.4;b.box(.1,1.1,.1,LM(0x8a6a40),[MBX,.55,8]);b.a(wc(.18,.18,.6,12).rotateX(PI/2),GL(0xc0392b,.35),[MBX,1.2,8]);b.box(.3,.26,.6,GL(0xc0392b,.35),[MBX,1.1,8]);b.box(.03,.25,.05,GL(0xf5c518,.3),[MBX+.17,1.35,7.85]);
  b.done(P,INK1,[WIN.day]);
@@ -126,8 +133,13 @@ defSet('farm',{title:'Farm',desc:'Bright spring morning on a family farm: big re
  const exh=smoke(P,[TR[0]+1.5*Math.cos(.35)+.3*Math.sin(.35),3.1,TR[1]-1.5*Math.sin(.35)+.3*Math.cos(.35)],{c:0xd8dce4,op:.35,size:.35,rise:.6,spread:.2,drift:[.2,.1],n:8});
  // ---------- vegetable patch + scarecrow ----------
  const vg=new Bld(),soil=LM(0xffffff,{map:rep(soilTx,2,8)});const rowX=[-17.4,-15.2,-13,-10.4,-8.2,-6];rowX.forEach(x=>vg.box(1.15,.28,14,soil,[x,.1,19]));
- const cab=[],car=[];rowX.forEach((x,i)=>{for(let z=12.6;z<25.6;z+=i%2?.5:.9)(i%2?car:cab).push([x+R(-.08,.08),.24,z+R(-.1,.1),R(.8,1.2),R(0,6),i%3===0?0x9ad06a:i%3===2?0x6ab84a:0x88c060]);});
- scatInk(P,new THREE.IcosahedronGeometry(.32,1).scale(1,.7,1),LM(0xffffff,{map:TX.leaf}),cab.length,i=>cab[i]);
+ const cab=[],car=[],tom=[],pum=[];rowX.forEach((x,i)=>{for(let z=12.6;z<25.6;z+=i===3?.75:i%2?.42:.62){const L=i===3?tom:i===4?pum:i%2?car:cab;L.push([x+R(-.08,.08),.24,z+R(-.1,.1),R(.85,1.2),R(0,6),i===0?0x9ad06a:i===2?0xb06a9a:i===4?0x6aa848:0x88c060]);}});
+ scatInk(P,new THREE.IcosahedronGeometry(.42,1).scale(1,.72,1),LM(0xffffff,{map:TX.leaf}),cab.length,i=>cab[i]);
+ scatInk(P,new THREE.IcosahedronGeometry(.36,1).scale(1,1.5,1).translate(0,.4,0),LM(0xffffff,{map:TX.leaf}),tom.length,i=>[...tom[i].slice(0,5),0x5aa040]);
+ scat(P,new THREE.CylinderGeometry(.02,.025,1.5,5).translate(0,.75,0),LM(0xb08a60),tom.length,i=>[tom[i][0]+.12,.24,tom[i][2],1,0,0xffffff]);
+ scat(P,new THREE.SphereGeometry(.07,8,6),GL(0xe8402a,.3),tom.length*4,i=>{const q=tom[i>>2];return[q[0]+R(-.25,.25),.5+R(0,.6),q[2]+R(-.25,.25),R(.8,1.2),0,[0xe8402a,0xf0602a,0xd83020,0x8ac040][i%4]];},0);
+ scatInk(P,new THREE.SphereGeometry(.34,14,8).scale(1,.72,1),GL(0xffffff,.45),pum.length,i=>i%2?[pum[i][0]+R(-.15,.15),.34,pum[i][2],R(.8,1.25),R(0,6),[0xf08a1a,0xe87a12,0xf4a030][i%3]]:[pum[i][0],.3,pum[i][2],1.1,R(0,6),0x4e9a3e]);
+
  const carG=mergeGeometries([0,1,2,3,4].map(k=>new THREE.ConeGeometry(.04,.45,4).translate(0,.22,0).rotateZ(R(-.4,.4)).rotateY(k*1.3)));scat(P,carG,swayM({color:0x5ab040}),car.length,i=>car[i]);
  const SC=[-11.7,27.2];vg.box(.12,2.4,.12,LM(0x8a6a40),[SC[0],1.2,SC[1]]);vg.box(1.8,.1,.1,LM(0x8a6a40),[SC[0],1.85,SC[1]]);vg.box(.7,.9,.35,LM(0x5a8ac8),[SC[0],1.7,SC[1]]);for(const s of[-1,1])vg.box(.5,.3,.3,LM(0x5a8ac8),[SC[0]+s*.55,1.85,SC[1]]);
  vg.sph(.25,LM(0xe8d0a0),[SC[0],2.45,SC[1]]);vg.a(new THREE.ConeGeometry(.55,.45,14),hayM,[SC[0],2.75,SC[1]]);vg.cyl(.55,.55,.04,hayM,[SC[0],2.58,SC[1]]);vg.box(.5,.25,.36,LM(0xc0392b),[SC[0],1.25,SC[1]]);for(let k=0;k<6;k++)vg.box(.05,.3,.05,hayM,[SC[0]+R(-.3,.3),1.05,SC[1]+R(-.1,.1)],[0,0,R(-.5,.5)]);
@@ -154,10 +166,17 @@ defSet('farm',{title:'Farm',desc:'Bright spring morning on a family farm: big re
  const lp=new THREE.CircleGeometry(.45,14,.3,2*PI-.4).rotateX(-PI/2);scat(P,lp,LM(0x4f9a40),26,i=>{const a=R(0,6.283),r=R(1.5,5.2);return[POND[0]+Math.cos(a)*r,-.33,POND[1]+Math.sin(a)*r/1.15,R(.7,1.3),R(0,6),[0x5aa848,0x4a9a3c,0x6ab84e][i%3]];},0);
  scat(P,new THREE.IcosahedronGeometry(.1,0),LM(0xff9ac0),9,()=>{const a=R(0,6.283),r=R(1.5,5);return[POND[0]+Math.cos(a)*r,-.25,POND[1]+Math.sin(a)*r/1.15,1,0,[0xff9ac0,0xffffff][Math.floor(R(0,2))]];},0);
  scatInk(P,rockG[0],rockM,30,()=>{const a=R(0,6.283),r=R(6.4,8),x=POND[0]+Math.cos(a)*r,z=POND[1]+Math.sin(a)*r/1.15;if(!clearC(x,z,1.6))return null;return[x,hgt(x,z),z,R(.25,.55),R(0,6),0xd8d4c8];});
- const ducks=[];for(let i=0;i<9;i++){const d=new Bld(),young=i>5,wc0=young?0xffd84a:0xfbfbf6;d.sph(.26,LM(wc0),[0,.14,0],[1.35,.75,.9]);d.sph(.14,LM(young?0xffd84a:0x2f7a4a),[.3,.42,0]);d.a(new THREE.ConeGeometry(.06,.18,6).rotateZ(-PI/2),LM(0xff9a2a),[.48,.4,0]);d.a(new THREE.ConeGeometry(.1,.22,5).rotateZ(PI/2+.5),LM(wc0),[-.36,.25,0]);
-  for(const s of[-1,1])d.sph(.025,LM(0x111),[.38,.46,s*.08]);const g=d.done(P,INK1);g.scale.setScalar(young?.5:1);ducks.push([g,R(0,6),young?R(1.2,2):R(2,4.3),R(.6,1)*(i%2?1:-1)]);}
+ const ducks=[];for(let i=0;i<9;i++){const d=new Bld(),young=i>5,k=young?3:i%3,body=[0x9a9488,0x9a7a52,0xfbfbf6,0xffd84a][k],head=[0x2a7a4a,0x8a6a44,0xfbfbf6,0xffd84a][k],wing=[0x6a5e52,0x6e5236,0xe8e6de,0xf0c83a][k],bill=k===0?0xe8c43a:0xff9a2a;
+  d.sph(.26,LM(body),[0,.14,0],[1.35,.7,.88]);d.sph(.2,LM(k===0?0x7a4a34:body),[.2,.2,0],[1,.85,.85]);for(const s of[-1,1])d.sph(.2,LM(wing),[-.06,.22,s*.13],[1.25,.42,.45]);
+  d.a(new THREE.ConeGeometry(.12,.3,6).rotateZ(PI/2+.6),LM(wing),[-.38,.28,0]);d.cyl(.07,.09,.22,LM(head),[.28,.36,0],[0,0,-.25],10);if(k===0)d.cyl(.075,.075,.03,LM(0xffffff),[.27,.3,0],[0,0,-.25],10);
+  d.sph(.13,LM(head),[.33,.49,0],[1.1,1,.95]);d.a(new THREE.BoxGeometry(.18,.04,.11),LM(bill),[.5,.46,0],[0,0,-.12]);d.a(new THREE.SphereGeometry(.06,8,6).scale(1.6,.5,1),LM(bill),[.47,.47,0]);
+  for(const s of[-1,1]){d.sph(.026,LM(0x111111),[.41,.53,s*.085]);d.sph(.009,LM(0xffffff),[.425,.54,s*.09]);}if(k===0)for(const s of[-1,1])d.box(.1,.03,.02,LM(0x3a5aa8),[-.05,.22,s*.215]);
+  const g=d.done(P,INK1);g.scale.setScalar(young?.45:1);ducks.push([g,R(0,6),young?R(1.2,2):R(2,4.3),R(.6,1)*(i%2?1:-1)]);}
+ // muddy bank: flat stones, pebbles, a little plank jetty
+ scatInk(P,rockG[1],rockM,46,()=>{const a=R(0,6.283),r=R(6.6,7.6),x=POND[0]+Math.cos(a)*r,z=POND[1]+Math.sin(a)*r/1.15;if(!clearC(x,z,1.2))return null;return[x,hgt(x,z)-.05,z,R(.18,.42),R(0,6),[0xd8d4c8,0xbab4a6,0xa8a294][Math.floor(R(0,3))],R(.5,.8)];});
+ {const jb=new Bld(),jw=LM(0xa88058,{map:TX.wood}),ja=Math.atan2(POND[1]-(POND[1]-7.4),0);const jx=POND[0]+2.2,jz=POND[1]-6.6;for(let i=0;i<7;i++)jb.box(1.5,.08,.32,jw,[jx,.02,jz+1.3-i*.36],[0,0,0]);for(const s of[-1,1])for(const dz of[1.1,-.9])jb.cyl(.07,.07,1.2,LM(0x6a4a30,{map:TX.wood}),[jx+s*.68,-.5,jz+dz]);jb.done(P,INK1);}
  // ---------- animals in the yard: chickens, cows ----------
- const CK=[];for(let i=0;i<14;i++){const x=R(-11,-2),z=R(-4.5,2.5);CK.push([x,hgt(x,z),z,R(.8,1.1),R(0,6),i%4===0?0xc87a3a:0xfaf8f0]);}
+ const CK=[];for(let i=0;i<24;i++){const x=i<14?R(-11,-2):R(9,16),z=i<14?R(-4.5,2.5):R(-3.5,4);CK.push([x,hgt(x,z),z,R(.8,1.1),R(0,6),i%4===0?0xc87a3a:0xfaf8f0]);}
  scatInk(P,new THREE.SphereGeometry(.2,10,8).scale(1.2,1,.9).translate(0,.24,0),LM(0xffffff),CK.length,i=>CK[i]);scat(P,new THREE.SphereGeometry(.1,8,6).translate(.2,.45,0),LM(0xffffff),CK.length,i=>CK[i]);scat(P,new THREE.BoxGeometry(.05,.08,.12).translate(.22,.56,0),LM(0xd8302a),CK.length,i=>[...CK[i].slice(0,5),0xffffff]);scat(P,new THREE.ConeGeometry(.03,.08,4).rotateZ(-PI/2).translate(.32,.45,0),LM(0xffa020),CK.length,i=>[...CK[i].slice(0,5),0xffffff]);
  const cowM=LM(0xffffff,{map:cowTx});for(let i=0;i<7;i++){const c=new Bld(),x=R(-42,-6),z=R(-38,-62);c.a(wb(2,1,.95,2),cowM,[0,1.15,0]);c.a(wb(.6,.55,.5,1),cowM,[1.2,1.45,0]);c.box(.35,.28,.42,LM(0xf0b8b0),[1.48,1.3,0]);for(const s of[-1,1]){c.box(.08,.18,.08,LM(0xe8e0c8),[1.1,1.8,s*.2]);c.box(.3,.12,.06,LM(0x2a201e),[1.05,1.6,s*.3]);}
   for(const[a,s]of[[.7,1],[.7,-1],[-.75,1],[-.75,-1]])c.box(.2,.7,.2,LM(0xf2eee4),[a,.35,s*.3]);c.sph(.16,LM(0xf0b0b0),[-.4,.6,0]);c.cyl(.03,.03,.8,LM(0x2a201e),[-1.05,1.1,0],[0,0,.3]);const g=c.done(P,INK1);g.position.set(x,hgt(x,z),z);g.rotation.y=R(0,6);}
@@ -190,5 +209,6 @@ defSet('farm',{title:'Farm',desc:'Bright spring morning on a family farm: big re
   ducks.forEach(([g,ph,r,sp])=>{const a=ph+t*.12*sp;g.position.set(POND[0]+Math.cos(a)*r,-.36+Math.sin(t*2+ph)*.02,POND[1]+Math.sin(a)*r/1.15);g.rotation.y=-a-Math.sign(sp)*PI/2;g.rotation.z=Math.sin(t*1.7+ph)*.05;});};
  S.spots={yard:[0,hgt(0,0),0],barnDoor:[BX,hgt(BX,FZ+3),FZ+3],tractor:[TR[0]+2.5,hgt(TR[0]+2.5,TR[1]+3),TR[1]+3],pondBank:[16,hgt(16,22),22],porch:[HX,.3,PZ],vegPatch:[-11.7,hgt(-11.7,10),10],sunflowerRow:[51,hgt(51,50),50],windmill:[WMP[0]-4,hgt(WMP[0]-4,WMP[1]+6),WMP[1]+6],lane:[lx(40),hgt(lx(40),40),40],orchard:[24,hgt(24,-40),-40]};
  S.cams=cams;
- S.orbit={c:[0,2,-4],r:42,h:12};
+ S.orbit={c:[0,3,-2],r:50,h:27};
+
 });

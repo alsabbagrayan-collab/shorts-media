@@ -1,15 +1,16 @@
 // ===== DESERT: blazing noon in an old-west canyon town. Red canyon walls and mesas, dirt main street, false-front buildings, water tower, windmill, saguaros, tumbleweeds, vultures.
 defSet('desert',{title:'Desert',desc:'Blazing noon in an old-west canyon town: dusty main street of false-front wooden buildings, saloon, water tower, windmill, covered wagon, saguaro cacti, rolling tumbleweeds, red mesas and circling vultures.',
  pal:['#b4452a rust red','#d8a860 sandy ochre','#e8d8b8 sun-bleached wood','#4f8a3a cactus green','#1f4fb8 deep cobalt sky'],
- mood:{sun:0xfff4dc,si:3.5,sd:[.25,.92,.3],h:1.35,hc:0xa8ccff,hg:0xb8703a,fog:0xead8bc,fn:90,ff:560,tint:[1.03,1,.95],css:'saturate(1.1) contrast(1.12) brightness(1.02)',warm:'rgba(255,170,90,.09)',leak:.45,rays:.25},
- sky:{top:0x1a4bb5,mid:0x4c88dc,hor:0xeadfca,sun:[.25,.92,.3],sunC:0xfffbe8,sunSize:1.2,glow:.5,cl:{cover:.14,cover2:.24,speed:.7,scale:.75,c:0xffffff,shade:0xc8d4e4},
+ mood:{sun:0xfff4dc,si:3.5,sd:[-.594,.407,.694],ink:.95,h:1.35,hc:0xa8ccff,hg:0xb8703a,fog:0xead8bc,fn:90,ff:560,tint:[1.03,1,.95],css:'saturate(1.1) contrast(1.12) brightness(1.02)',warm:'rgba(255,170,90,.09)',leak:.45,rays:.25},
+ sky:{top:0x1440b0,mid:0x3f86e0,hor:0xd8e4ec,sun:[-.594,.407,.694],sunC:0xfff2d0,sunSize:1.3,glow:.6,cl:{cover:.3,cover2:.3,speed:.7,scale:.8,c:0xffffff,shade:0xb8c8e0,soft:.15},
   ranges:[{c:0xc27a50,h:78,r:660,mesa:1},{c:0xb0603a,h:56,r:600,mesa:1},{c:0xc88a58,h:34,r:540,rough:.5}]},
  weather:'dust',wx:{n:1100,c:0xf4dcb4,s:.05,op:.5}},(S,P)=>{
  const ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t);};
+ const inBut=(x,z,m=0)=>BUT.some(([bx,bz,r])=>Math.hypot(x-bx,z-bz)<r*.5+18+m);
  const terr=y=>{const k=Math.floor(y/7),f=y/7-k;return (k+ss(.5,.92,f))*7;};
  const BUT=[[230,-30,80,70],[-260,40,95,85],[140,190,60,55],[-120,-210,70,60],[330,150,70,90],[-380,-120,90,75],[60,-330,110,95]];
  const hgt=(x,z)=>{let y=nz(x,z,1.6)*.6+.3*Math.sin(x*.21)*Math.sin(z*.17);const town=ss(48,30,Math.abs(z))*ss(95,70,Math.abs(x));y*=1-town*.85;
-  const az=Math.abs(z)+nz(x*.7,z,1)*7+3*Math.sin(x*.05);let w=62*ss(66,84,az)+Math.max(0,az-84)*.25;for(const[bx,bz,r,h]of BUT){const d=Math.hypot(x-bx,z-bz)+nz(x*1.3,z*1.3,1)*6;w=Math.max(w,h*ss(r*.5+8,r*.5-8,d));}
+  const az=Math.abs(z)+nz(x*.7,z,1)*7+3*Math.sin(x*.05);let w=62*ss(66,84,az)+Math.max(0,az-84)*.25;
   return y+(w>1?terr(w):w);};
  // ---------- textures ----------
  const sandTx=ctex(512,512,(x,w,h)=>{x.fillStyle='#ece0cc';x.fillRect(0,0,w,h);for(let i=0;i<3000;i++){x.fillStyle=['#fff6e6','#d8c0a0','#c8a888','#fffaf0'][i%4];x.globalAlpha=R(.25,.6);x.beginPath();x.arc(rnd()*w,rnd()*h,R(.8,3),0,7);x.fill();}x.globalAlpha=1;
@@ -19,11 +20,18 @@ defSet('desert',{title:'Desert',desc:'Blazing noon in an old-west canyon town: d
  const ribTx=ctex(64,64,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#e8f0d8':'#a8c090';x.fillRect(i*8,0,8,h);}x.fillStyle='rgba(255,255,230,.6)';for(let i=0;i<40;i++)x.fillRect(rnd()*w,rnd()*h,1.5,1.5);},[3,2]);
  // ---------- ground ----------
  const fT=(o)=>{const n=o.n||360,A=o.A||540,k=o.k||5,g=new THREE.PlaneGeometry(2,2,n,n);g.rotateX(-PI/2);const p=g.attributes.position,uv=g.attributes.uv,f=u=>A*(u+k*u*u*u)/(1+k);
-  for(let i=0;i<p.count;i++){const x=f(p.getX(i))+(o.cx||0),z=f(p.getZ(i))+(o.cz||0);p.setXYZ(i,x,o.h(x,z),z);uv.setXY(i,x/o.ts,z/o.ts);}
+  for(let i=0;i<p.count;i++){const x=f(p.getX(i))+(o.cx||0),z=f(p.getZ(i))+(o.cz||0);const yy=o.h(x,z);p.setXYZ(i,x,yy,z);uv.setXY(i,(x+yy*.7)/o.ts,(z+yy)/o.ts);}
   g.computeVertexNormals();const nn=g.attributes.normal,col=[],c=new THREE.Color();for(let i=0;i<p.count;i++){c.setHex(o.col(p.getX(i),p.getZ(i),p.getY(i),1-nn.getY(i)));const v=.93+.14*rnd();col.push(c.r*v,c.g*v,c.b*v);}
   g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));const t=o.tex.clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;const m=add(P,g,LM(0xffffff,{vertexColors:true,map:t}));m.castShadow=false;m.receiveShadow=true;return m;};
  const BAND=[0xb4552e,0xd08a4a,0x9a3e26,0xe0a872,0xc0663a,0xa84a2c];
- fT({h:hgt,ts:7,tex:sandTx,col:(x,z,y,s)=>{if(y>2.5){const b=BAND[Math.floor((y+nz(x*.3,z*.3,1)*1.5)/3.5)%BAND.length];return s>.3?b:0xd49a62;}if(Math.abs(z)<4.5&&Math.abs(x)<520){const az=Math.abs(Math.abs(z)-1.2);return az<.35?0xb8946a:0xd8b488;}if(Math.abs(z)<30&&Math.abs(x)<75)return 0xd4ad80;const m=nz(x*2,z*2,2);return m>.4?0xdca070:m>-.3?0xe2b07a:0xcf8c58;}});
+ fT({h:hgt,ts:7,tex:sandTx,col:(x,z,y,s)=>{if(y>2.5){const b=BAND[Math.floor((y+nz(x*.3,z*.3,1)*1.5)/3.5)%BAND.length];return s>.3?b:0xd49a62;}if(Math.abs(x-2)<(Math.abs(z)<22?1.1:2.4)&&Math.abs(z)<66&&y<2.5){return Math.abs(Math.abs(x-2)-.9)<.3?0xb8946a:0xd2ae82;}if(Math.abs(z)<4.5&&Math.abs(x)<520){const az=Math.abs(Math.abs(z)-1.2);return az<.35?0xb8946a:0xd8b488;}if(Math.abs(z)<30&&Math.abs(x)<75)return 0xd4ad80;const m=nz(x*2,z*2,2);return m>.4?0xdca070:m>-.3?0xe2b07a:0xcf8c58;}});
+ // mesas/buttes: own meshes with ledged strata walls, talus aprons and flat caps
+ {const gs=[];BUT.forEach(([bx,bz,r0,h],bi)=>{const r=r0*.5,y0=Math.min(hgt(bx-r,bz),hgt(bx+r,bz),hgt(bx,bz-r),hgt(bx,bz+r))-2,ph=bi*1.7;const prof=[[-8,r+18],[0,r+14],[h*.12,r+5],[h*.18,r+1]];let k=0;for(let y=h*.18;y<h-6;y+=7,k++){const rr=r-k*.45;prof.push([y+.4,rr],[y+5.6,rr-.25],[y+6.3,rr-1.5]);}const rt=r-k*.45-1.5;prof.push([h,rt],[h+.7,rt-2.5],[h+1.1,rt*.6],[h+1.3,0]);
+  const NA=120,pos=[],col=[],uv=[],idx=[],c=new THREE.Color();const f=a=>1+.1*Math.sin(3*a+ph)+.06*Math.sin(7*a+2*ph)+.035*Math.sin(17*a+ph)+.02*Math.sin(41*a+ph*3);
+  for(let i=0;i<=NA;i++){const a=i/NA*2*PI,fa=f(a);for(let j=0;j<prof.length;j++){const[y,rr]=prof[j];const R0=rr*fa+(j>3&&j<prof.length-3?.5*Math.sin(a*90+y*.3):0);pos.push(bx+Math.cos(a)*R0,y0+y,bz+Math.sin(a)*R0);uv.push(a*r/18,y/14);
+   const cap=j>=prof.length-3,tal=j<3;c.setHex(cap?0xc89060:tal?0xc8784a:BAND[Math.floor((y+3*Math.sin(a*4+ph))/4.5)%BAND.length]);col.push(c.r,c.g,c.b);if(i<NA&&j<prof.length-1){const q=i*prof.length+j;idx.push(q,q+1,q+prof.length,q+1,q+prof.length+1,q+prof.length);}}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();gs.push(g.toNonIndexed());});
+  const m=add(P,mergeGeometries(gs),LM(0xffffff,{vertexColors:true,map:rep(rockTx,1,1)}));m.castShadow=false;}
  // canyon wall detail: talus boulders at the foot of the cliffs
  const rkM=LM(0xffffff,{map:rockTx,flatShading:true});
  scatInk(P,rockG[0],rkM,260,i=>{const x=R(-300,300),sd=i%2?1:-1;let z=sd*R(62,72);const y=hgt(x,z);if(y>6)return null;return[x,y,z,R(1,3.5),R(0,6),[0xc0603a,0xd8905a,0xa84a2c][i%3]];});
@@ -52,9 +60,28 @@ defSet('desert',{title:'Desert',desc:'Blazing noon in an old-west canyon town: d
  for(const sd of[-1,1])b.box(.6,1.1,.06,LM(0xc8a070,{map:TX.wood}),[-3+sd*.32,1.55,-7.6]);
  // hitching posts, troughs, barrels, crates along the boardwalks
  const bar=LM(0x8a5a34,{map:TX.wood}),hoop=GL(0x2a2a2a,.4,.6),crate=LM(0xc9a06a,{map:TX.wood});
- for(let x=-36;x<=40;x+=R(9,13))for(const s of[-1,1]){const z=s*(4.4);b.box(.16,1.1,.16,post,[x-1.2,.55,z]);b.box(.16,1.1,.16,post,[x+1.2,.55,z]);b.box(2.6,.14,.14,post,[x,1.02,z]);if(rnd()<.5){b.box(2,.6,.7,plank,[x+R(-4,4),.3,z-s*.7]);}}
+ for(let x=-36;x<=40;x+=R(9,13))for(const s of[-1,1]){const z=s*(4.4);if(s>0&&x>-18&&x<-6)continue;b.box(.16,1.1,.16,post,[x-1.2,.55,z]);b.box(.16,1.1,.16,post,[x+1.2,.55,z]);b.box(2.6,.14,.14,post,[x,1.02,z]);if(rnd()<.5){b.box(2,.6,.7,plank,[x+R(-4,4),.3,z-s*.7]);}}
  for(let i=0;i<40;i++){const x=R(-40,42),s=rnd()<.5?1:-1,z=s*R(6,7.4);if(rnd()<.55){b.cyl(.32,.32,.9,bar,[x,.25+.45,z]);b.cyl(.335,.335,.06,hoop,[x,.45,z]);b.cyl(.335,.335,.06,hoop,[x,.95,z]);}else{const q=R(.6,.9);b.box(q,q,q,crate,[x,.25+q/2,z],[0,R(0,1),0]);}}
  b.done(P,INK1);
+ // ---------- outskirts: back-row shacks, church, stable + corral, haystacks, outhouses ----------
+ const ob=new Bld(),shW=[0xc8a880,0xa07a58,0xd8c4a4,0x9a6a4a,0xb8906a].map(c=>LM(c,{map:rep(clapTx,1,1)})),shR=LM(0x7a6a5c,{map:rep(TXS.shingle,1,1)}),tinR=LM(0x9aa0a6,{map:rep(TXS.shingle,1,1)});
+ const shacks=[[-38,-27,7,6,.1],[-27,-29,6,5,-.15],[-15,-28,8,6,.05],[22,-27,7,5,.12],[33,-29,6,5,-.08],[-40,27,6,5,-.1],[-28,28,7,6,.15],[24,27,8,6,-.06],[35,28,6,5,.1],[8,29,6,5,.2]];
+ shacks.forEach(([x,z,w,d,ry],i)=>{const y=hgt(x,z)-.1;gable(ob,x,y,z,w,d,3,shW[i%5],i%3?shR:tinR,ry,{door:0,rh:1.6});ob.box(w+.6,.2,d+.6,plank,[x,y+.05,z],[0,ry,0]);});
+ // church with steeple at the west end
+ {const x=-62,z=-14,y=hgt(x,z)-.1;gable(ob,x,y,z,8,13,5,LM(0xf0e8d8,{map:rep(clapTx,1.5,1.5)}),shR,PI/2,{door:0,rh:3.4});ob.box(3,4,3,LM(0xf0e8d8,{map:rep(clapTx,1,1)}),[x+6.2,y+7,z]);ob.cyl(.1,2.3,3.2,shR,[x+6.2,y+10.6,z],null,4);ob.box(.12,1.1,.12,dark,[x+6.2,y+12.6,z]);ob.box(.12,.12,.6,dark,[x+6.2,y+12.8,z]);ob.box(1.2,1.6,.1,dark,[x+7.75,y+7.4,z],[0,PI/2,0]);}
+ // stable + corral fence east of town
+ {const x=56,z=22,y=hgt(x,z)-.1;gable(ob,x,y,z,10,7,4,LM(0x9a4a34,{map:rep(clapTx,1.5,1)}),shR,0,{door:0,rh:2.6});
+  const cx=56,cz=36,cr=8;for(let i=0;i<28;i++){const a0=i/28*2*PI,a1=(i+1)/28*2*PI;if(i===3)continue;const x0=cx+Math.cos(a0)*cr,z0=cz+Math.sin(a0)*cr,x1=cx+Math.cos(a1)*cr,z1=cz+Math.sin(a1)*cr,yy=hgt(x0,z0);ob.box(.16,1.4,.16,post,[x0,yy+.6,z0]);for(const h of[.55,1.1])ob.box(Math.hypot(x1-x0,z1-z0)+.1,.1,.08,post,[(x0+x1)/2,yy+h,(z0+z1)/2],[0,-Math.atan2(z1-z0,x1-x0),0]);}}
+ [[50,30],[62,28],[-52,4],[-55,9],[46,-24]].forEach(([x,z],i)=>{ob.cyl(.7,.75,1.1,LM(0xe0c070,{map:TX.leaf}),[x,hgt(x,z)+.55,z],[PI/2,R(0,3),0],14);});
+ [[-46,-33],[42,-35],[-34,35],[16,35]].forEach(([x,z])=>{const y=hgt(x,z);ob.box(1.1,2.2,1.1,shW[2],[x,y+1.1,z]);ob.box(1.3,.12,1.3,shR,[x,y+2.25,z],[.15,0,0]);});
+ // street dressing: wheel ruts, stones, a lost wagon wheel, crates by the near end
+ const rutM=LM(0x9a7450);for(const zz of[-1.9,-.5,1.1,2.5])for(let x=-90;x<90;x+=6)ob.box(6.1,.02,.18,rutM,[x+3,.015+hgt(x+3,zz)*0,zz],[0,R(-.02,.02),0]);
+ ob.tor(.55,.05,LM(0x5a3a22),[28,.08,3.6],[PI/2,0,0]);for(let i=0;i<8;i++)ob.box(.04,1.1,.04,LM(0x7a5030),[28,.09,3.6],[PI/2,0,i*PI/8]);
+ for(const[x,z,q]of[[31,-3.2,.7],[31.8,-3.6,.55],[31.3,-3.4,.5]])ob.box(q,q,q,crate,[x,q/2+(q===.5?.7:0),z],[0,R(0,1),0]);ob.cyl(.32,.32,.9,bar,[32.6,.45,-2.8]);
+ ob.done(P,INK1);
+ scat(P,rockG[2],rkM,500,()=>{const x=R(-60,60),z=R(-4.5,4.5);return[x,.01,z,R(.06,.16),R(0,6),[0xc8a070,0xb08a60,0xd8b488][Math.floor(R(0,3))]];},0);
+ // rooftop clutter so roofs read from above
+ const rb=new Bld();[...N.map(q=>[q[0],-1,q[2],q[3],q[4]]),...Sd.map(q=>[q[0],1,q[2],q[3],q[4]])].forEach(([x,s0,w,d,h],i)=>{const zc=s0*8+s0*d/2;if(i%2)rb.cyl(.15,.15,1.2,dark,[x-w*.25,h+.85,zc+R(-1,1)],null,8);if(i%3===0)rb.cyl(.5,.5,.9,bar,[x+w*.2,h+.7,zc]);if(i%3===1)rb.box(1.2,.6,1,LM(0xb89a7a,{map:TX.wood}),[x,h+.55,zc+R(-1,1)]);});rb.done(P,INK1);
  // ---------- water tower ----------
  const wt=new Bld(),wood=LM(0xb88a5a,{map:rep(TXS.plank,.5,1)}),wood2=LM(0x9a6a44,{map:TX.wood});const WX=47,WZ=-15;
  for(const a of[-1,1])for(const c of[-1,1])wt.box(.3,9,.3,wood2,[WX+a*1.9,4.5,WZ+c*1.9],[-c*.03,0,a*.03]);
@@ -62,8 +89,8 @@ defSet('desert',{title:'Desert',desc:'Blazing noon in an old-west canyon town: d
  wt.box(4.6,.3,4.6,wood2,[WX,9.1,WZ]);wt.cyl(2.5,2.6,4.2,wood,[WX,11.3,WZ],null,24);for(const y of[9.8,11.3,12.8])wt.tor(2.6,.07,hoop,[WX,y,WZ],[PI/2,0,0]);wt.cyl(.1,2.9,1.6,roofM,[WX,14.2,WZ],null,24);wt.cyl(.15,.15,6,hoop,[WX+2.4,6,WZ+.5]);wt.cyl(.15,.15,.15,hoop,[WX+2.4,9,WZ+.5]);
  wt.done(P,INK1);
  // ---------- windmill (rotating fan) ----------
- const wmB=new Bld(),steel=GL(0x8a8e92,.4,.6);const MX=-50,MZ=17;for(const a of[-1,1])for(const c of[-1,1])wmB.box(.14,11.1,.14,steel,[MX+a*.9,5.5,MZ+c*.9],[-c*.075,0,a*.075]);for(let y=1.5;y<11;y+=2.2)wmB.box(1.9-y*.13,.08,1.9-y*.13,steel,[MX,y,MZ]);wmB.box(.8,.5,.6,steel,[MX,11.2,MZ]);wmB.box(.08,.8,2.4,LM(0xd8c8a8),[MX,11.4,MZ+1.6]);wmB.box(3.2,.4,.4,LM(0xe8d8b8,{map:TX.wood}),[MX+.6,.2,MZ+2]);
- wmB.done(P,INK1);const fan=new Bld(),bladeM=GL(0xe8e0d0,.5,.2);for(let i=0;i<14;i++){const a=i/14*2*PI;fan.box(.36,1.7,.03,bladeM,[Math.cos(a)*1.25,Math.sin(a)*1.25,0],[0,.3,a-PI/2]);}fan.tor(2.05,.04,steel,[0,0,0]);fan.tor(.45,.05,steel,[0,0,0]);fan.cyl(.12,.12,.3,steel,[0,0,0],[PI/2,0,0]);
+ const wmB=new Bld(),steel=GL(0x8a8e92,.4,.6);const MX=-50,MZ=17;for(const a of[-1,1])for(const c of[-1,1])wmB.box(.14,11.1,.14,steel,[MX+a*.9,5.5,MZ+c*.9],[-c*.075,0,a*.075]);for(let y=1.5;y<11;y+=2.2)wmB.box(1.9-y*.13,.08,1.9-y*.13,steel,[MX,y,MZ]);wmB.box(.8,.5,.6,steel,[MX,11.2,MZ]);wmB.box(.1,.1,2.3,steel,[MX,11.25,MZ+1.4]);wmB.box(.06,1.1,1.5,LM(0xd8c8a8,{side:THREE.DoubleSide}),[MX,11.35,MZ+2.45]);wmB.box(3.2,.4,.4,LM(0xe8d8b8,{map:TX.wood}),[MX+.6,.2,MZ+2]);
+ wmB.done(P,INK1);const fan=new Bld(),bladeM=GL(0xe8e0d0,.5,.2);for(let i=0;i<14;i++){const a=i/14*2*PI;fan.box(.34,1.45,.03,bladeM,[Math.cos(a)*1.2,Math.sin(a)*1.2,0],[0,.3,a-PI/2]);}fan.tor(1.97,.035,steel,[0,0,-.07]);fan.tor(.45,.05,steel,[0,0,-.07]);for(let i=0;i<4;i++){const a=i/4*2*PI+.2;fan.box(.04,1.5,.04,steel,[Math.cos(a)*1.2,Math.sin(a)*1.2,-.07],[0,0,a-PI/2]);}fan.cyl(.12,.12,.3,steel,[0,0,0],[PI/2,0,0]);
  const fanG=fan.done(P,INK1);fanG.position.set(MX,11.3,MZ-.55);
  // ---------- covered wagon ----------
  const wg=new Bld(),wheel=(x,y,z,r)=>{wg.tor(r,.06,LM(0x5a3a22),[x,y,z],[0,0,0]);for(let i=0;i<12;i++)wg.box(.05,r*2,.05,LM(0x7a5030),[x,y,z],[0,0,i*PI/12]);wg.cyl(.13,.13,.24,LM(0x3a2a1a),[x,y,z],[PI/2,0,0]);};
@@ -79,7 +106,7 @@ defSet('desert',{title:'Desert',desc:'Blazing noon in an old-west canyon town: d
   [[1,1.6,1.3,2],[-1,2.4,.9,1.6],[1,3.3,.7,1]].forEach(([s,y,L,up],i)=>{const r=.22;gs.push(ribbed(r,L).rotateZ(PI/2).translate(s*(L/2+.2),y,0),new THREE.SphereGeometry(r*1.05,12,8).translate(s*(L+.2),y,0),ribbed(r,up).translate(s*(L+.2),y+up/2,0),cap(r).translate(s*(L+.2),y+up,0));});
   return mergeGeometries(gs.map(g=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);return g;}));})();
  const cacM=LM(0xffffff,{map:ribTx});const CG=[0x5f9a44,0x4f8a3a,0x6aa04a,0x5a8a40];
- const sags=[];for(let i=0;i<4000&&sags.length<320;i++){const x=R(-420,420),z=R(-75,75);if(Math.abs(z)<9&&Math.abs(x)<300)continue;if(Math.abs(z)<32&&Math.abs(x)<60)continue;if(hgt(x,z)>2)continue;sags.push([x,hgt(x,z)-.1,z,R(.7,1.35),R(0,6.3),CG[Math.floor(R(0,4))]]);}
+ const sags=[];for(let i=0;i<4000&&sags.length<320;i++){const x=R(-420,420),z=R(-75,75);if(Math.abs(z)<9&&Math.abs(x)<300)continue;if(Math.abs(z)<32&&Math.abs(x)<60)continue;if(hgt(x,z)>2||inBut(x,z))continue;sags.push([x,hgt(x,z)-.1,z,R(.7,1.35),R(0,6.3),CG[Math.floor(R(0,4))]]);}
  [[-46,0,-9],[52,0,9],[-62,0,-6],[60,0,-4]].forEach(([x,,z])=>sags.push([x,hgt(x,z)-.1,z,1.25,R(0,6),0x5a9a42]));
  scatInk(P,sag,cacM,sags.length,i=>sags[i]);
  const barrelG=new THREE.SphereGeometry(.45,14,10).scale(1,1.15,1).translate(0,.4,0);{const p=barrelG.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),f=1+.09*Math.cos(a*12);p.setX(i,p.getX(i)*f);p.setZ(i,p.getZ(i)*f);}barrelG.computeVertexNormals();}
@@ -87,27 +114,28 @@ defSet('desert',{title:'Desert',desc:'Blazing noon in an old-west canyon town: d
  const pearG=mergeGeometries([0,1,2,3,4].map(i=>new THREE.SphereGeometry(.4,10,8).scale(1,1.25,.25).rotateZ(R(-.6,.6)).rotateY(R(0,3)).translate(R(-.3,.3),.45+i*.2*(i%2),R(-.3,.3)).toNonIndexed()));
  scatInk(P,pearG,LM(0x7aa04a),220,()=>{const x=R(-200,200),z=R(-72,72);if(Math.abs(z)<8||(Math.abs(z)<30&&Math.abs(x)<55)||hgt(x,z)>2)return null;return[x,hgt(x,z),z,R(.8,1.5),R(0,6),[0x7aa04a,0x8ab05a][Math.floor(R(0,2))]];});
  const brushG=(()=>{const gs=[];for(let i=0;i<6;i++){const g=new THREE.IcosahedronGeometry(R(.3,.5),1);g.translate(R(-.4,.4),R(.2,.4),R(-.4,.4));gs.push(g);}return mergeGeometries(gs);})();
- scat(P,brushG,LM(0xffffff,{map:TX.leaf,flatShading:true}),900,()=>{const x=R(-260,260),z=R(-74,74);if(Math.abs(z)<5||(Math.abs(z)<9&&Math.abs(x)<44)||hgt(x,z)>3)return null;return[x,hgt(x,z),z,R(.6,1.4),R(0,6),[0x9aa070,0xa8a878,0x8a9060,0xb8a070][Math.floor(R(0,4))],R(.6,1)];});
+ scat(P,brushG,LM(0xffffff,{map:TX.leaf,flatShading:true}),900,()=>{const x=R(-260,260),z=R(-74,74);if(inBut(x,z)||Math.abs(z)<5||(Math.abs(z)<9&&Math.abs(x)<44)||hgt(x,z)>3)return null;return[x,hgt(x,z),z,R(.6,1.4),R(0,6),[0x9aa070,0xa8a878,0x8a9060,0xb8a070][Math.floor(R(0,4))],R(.6,1)];});
+ scat(P,brushG,LM(0xffffff,{map:TX.leaf,flatShading:true}),1600,()=>{const x=R(-110,110),z=(rnd()<.5?1:-1)*R(10,64);if(Math.abs(x-2)<3||(Math.abs(z)<34&&Math.abs(x)<44&&Math.abs(z)>20)||hgt(x,z)>2)return null;return[x,hgt(x,z),z,R(.5,1.2),R(0,6),[0x9aa070,0xa8a878,0x8a9060,0xb8a070][Math.floor(R(0,4))],R(.6,1)];});
  grass(P,4000,[-120,120,-70,70],hgt,()=>[0xd8c080,0xc8b070,0xe0c890][Math.floor(R(0,3))],{skip:(x,z)=>Math.abs(z)<5||(Math.abs(z)<9&&Math.abs(x)<44)||hgt(x,z)>2,s:1});
  const tp=new Bld(),poleM=LM(0x8a6a4a,{map:TX.wood}),wireM=LM(0x2a2420);let prev=null;
- for(let x=-300;x<=300;x+=24){if(Math.abs(x)<52)continue;const z=-6.5,y=hgt(x,z);tp.cyl(.11,.14,7.5,poleM,[x,y+3.75,z],null,8);tp.box(.12,.12,1.6,poleM,[x,y+7,z]);for(const o of[-.6,.6])tp.cyl(.04,.04,.15,GL(0x7ab0c8,.2,.1),[x,y+7.12,z+o],null,6);
+ for(let x=-300;x<=300;x+=24){if(Math.abs(x)<52||inBut(x,-6.5,4)){prev=null;continue;}const z=-6.5,y=hgt(x,z);tp.cyl(.11,.14,7.5,poleM,[x,y+3.75,z],null,8);tp.box(.12,.12,1.6,poleM,[x,y+7,z]);for(const o of[-.6,.6])tp.cyl(.04,.04,.15,GL(0x7ab0c8,.2,.1),[x,y+7.12,z+o],null,6);
   if(prev&&x-prev[0]===24){for(const o of[-.6,.6]){const ax=prev[0],ay=prev[1]+7.2,bx=x,by=y+7.2;for(let k=0;k<6;k++){const u0=k/6,u1=(k+1)/6,s0=Math.sin(u0*PI)*.6,s1=Math.sin(u1*PI)*.6;const p0=[lerp(ax,bx,u0),lerp(ay,by,u0)-s0],p1=[lerp(ax,bx,u1),lerp(ay,by,u1)-s1];tp.box(Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),.025,.025,wireM,[(p0[0]+p1[0])/2,(p0[1]+p1[1])/2,z+o],[0,0,Math.atan2(p1[1]-p0[1],p1[0]-p0[0])]);}}}prev=[x,y];}
  tp.done(P,INK1,[wireM]);
  scat(P,rockG[2],rkM,1400,()=>{const x=R(-160,160),z=R(-60,60);if(Math.abs(z)<8&&Math.abs(x)<44)return null;return[x,hgt(x,z),z,R(.08,.25),R(0,6),[0xc8784a,0xb88a60,0xd8a070][Math.floor(R(0,3))]];},0);
  // ---------- tumbleweeds rolling down the street ----------
- const twB=new Bld(),twM=LM(0xb08a58);for(let i=0;i<70;i++){const v=new THREE.Vector3(R(-1,1),R(-1,1),R(-1,1)).normalize().multiplyScalar(R(.2,.5));twB.cyl(.018,.018,R(.4,.8),twM,[v.x,v.y,v.z],[R(0,3),R(0,3),R(0,3)],4);}
+ const twB=new Bld(),twM=LM(0xc09a64);for(let i=0;i<34;i++){const r=R(.32,.46);twB.a(new THREE.TorusGeometry(r,.014,3,18,R(2.2,PI*2)),twM,[R(-.04,.04),R(-.04,.04),R(-.04,.04)],[R(0,6.3),R(0,6.3),R(0,6.3)]);}for(let i=0;i<12;i++){const r=R(.15,.28);twB.a(new THREE.TorusGeometry(r,.012,3,14),twM,[0,0,0],[R(0,6.3),R(0,6.3),R(0,6.3)]);}
  const twGeo=twB.geos()[0][0],tws=[];for(let i=0;i<6;i++){const m=new THREE.Mesh(twGeo,twM);m.castShadow=true;P.add(m);tws.push([m,R(0,1),R(-3.5,3.5),R(.7,1.2)]);}
  const vult=birds(P,6,[4,0,-6],28,46,0x2a2018,2.4);
  S.tick=t=>{fanG.rotation.z=-t*2.2;vult(t);tws.forEach(([m,u,z,s],i)=>{const x=-90+fr(u+t*.016*s)*180;m.position.set(x,.45+Math.abs(Math.sin(t*3*s+i))*.35,z+Math.sin(t*.4+i)*.8);m.rotation.set(t*.7*s,i,-t*3.2*s);m.scale.setScalar(s);});};
  S.spots={street:[0,0,0],saloonDoor:[-3,.25,-6.5],porch:[-23,.25,-6.8],wagon:[GX+2.4,0,GZ+1.6],waterTower:[WX-3,0,WZ+3],windmill:[MX+2,0,MZ-2],cactus:[-44,hgt(-44,-8),-8],roadOut:[70,hgt(70,0),0],hotelBalcony:[-14,3.7,5.6]};
  S.cams={
-  streetLow:[[36,.45,1.2],[24,.6,.8],[-30,2.2,0],[-30,2.6,0],44,14],
+  streetLow:[[36,.5,2.6],[24,.65,2.2],[-30,4.2,0],[-30,4.8,0],44,14],
   saloonPush:[[-1,1.6,6],[-2.8,1.7,1.2],[-3,2.6,-8],[-3,2,-8],44,16],
   wagonGlide:[[-15,1.2,5],[-11,1.5,6],[GX,1.2,GZ],[GX+1,1.4,GZ],42,14],
   waterTowerRise:[[WX-6,1.4,WZ+14],[WX-8,8,WZ+16],[WX,6,WZ],[WX,12,WZ],46,10],
   cactusClose:[[-39.6,1.2,-1.6],[-38.8,1.4,-.8],[-46,3,-9],[-46,3.4,-9],50,16],
   windmillLook:[[MX+5,1.2,MZ-6],[MX+4,1.4,MZ-5],[MX,8,MZ],[MX,11,MZ],50,10],
-  roadOut:[[58,1.7,1.5],[78,1.9,1],[220,18,-20],[230,26,-25],46,10],
-  canyonWide:[[-60,24,40],[-40,30,46],[20,4,-4],[40,6,-10],46,8]};
- S.orbit={c:[0,2,0],r:46,h:25};
+  roadOut:[[58,1.7,1.5],[78,1.9,1],[220,22,-22],[230,30,-25],46,10],
+  canyonWide:[[66,30,-56],[54,38,-62],[0,0,4],[-14,45,18],46,8]};
+ S.orbit={c:[0,2,2],r:56,h:32};
 });
