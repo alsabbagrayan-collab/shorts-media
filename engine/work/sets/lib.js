@@ -18,7 +18,7 @@ const W_=(s,p)=>[p[0]+s.o[0],p[1]+s.o[1],p[2]+s.o[2]];
 const LOOK0={sun:0xfff0d0,si:2.7,sd:[-.55,.55,.6],h:1.55,hc:0xcfe6ff,hg:0x8f9a5a,fog:0xc6e2f2,fn:60,ff:420,tint:[1.02,1,.97],amb:0};
 let SUNDIR=new THREE.Vector3(-.55,.55,.6).normalize(),SUNDIST=60;
 function look(m){m={...LOOK0,...m};sun.color.setHex(m.sun);sun.intensity=m.si;SUNDIR.set(...m.sd).normalize();hemi.intensity=m.h;hemi.color.setHex(m.hc);hemi.groundColor.setHex(m.hg);
- scene.fog.color.setHex(m.fog);scene.fog.near=m.fn;scene.fog.far=m.ff;PU.tint.value.setRGB(...m.tint);camera.far=Math.max(900,m.ff*2.2);camera.updateProjectionMatrix();
+ scene.fog.color.setHex(m.fog);scene.fog.near=m.fn;scene.fog.far=m.ff;PU.tint.value.setRGB(...m.tint);PU.EI.value=m.ink??.85;camera.far=Math.max(900,m.ff*2.2);camera.updateProjectionMatrix();
  const st=document.getElementById('stage');if(st)st.style.filter=m.css||'saturate(1.25) contrast(1.07) brightness(1.02)';
  const wm=document.getElementById('warm');if(wm)wm.style.background=m.warm||'rgba(255,160,70,.16)';const lk=document.getElementById('leak');if(lk)lk.style.opacity=m.leak??1;const ry=document.getElementById('rays');if(ry)ry.style.opacity=m.rays??1;}
 // shadow box follows what the camera looks at (call every frame; big=true for high/wide shots)

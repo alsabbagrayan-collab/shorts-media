@@ -1,0 +1,29 @@
+# Review round 1 (fresh eyes, Dec 15). Fix every item. Target: 8/10 or better per set against the train video.
+
+## Everywhere
+- Ink outlines now come from a post pass (depth edges) in a_head + lib look(): mood.ink (default .85, 0 = off, up to 1.2). Ink hulls via Bld.done(P,INK1) still add inner lines; use both for the cartoon look.
+- Orbit and top view must never be inside or clipped by anything (desks, wings, wheel legs, trucks). Pick S.orbit c/r/h so all 8 angles sit in open space and each angle shows a different, good view.
+- No still may be 40%+ empty ground, empty floor, flat water or flat sky. Add foreground dressing (plants, props, rocks, kerbs, puddles, rugs) and lower/turn cams so the subject fills the frame.
+- Sky: gradient + visible sun/moon disc in some cams + moving clouds; at night stars and moon. No flat single colour, no washed-out white horizon.
+- Vehicles and props are shaped, not stacked boxes: windscreens, side windows, bevels/rounded edges, wheel arches, lights, mirrors attached.
+- Nothing floats or intersects (hay in windows, chest lids, windmill blades through rings, tail vanes, stair treads, surfboards with no support).
+- No blown-out white glare blobs (reflections, ceiling lights, floors); keep highlights under control.
+
+## Per set (worst first: hospital, supermarket, space, castle, harbor, airport)
+- harbor 4: 000.05 bottom half is a repeating polka-dot cobble texture with nothing on it; 012.55 identical white box houses on flat green lawn, few grass tufts, big house has no foundation at the quay; top view flat cyan water, bare quay; 007.55 mooring post blocks the lighthouse.
+- city 5: 000.05 lower half blown-out white/orange reflection blob; 007.55 huge black manhole disc fills the bottom, parked van a white box with no windows; 018.50 shop ground floor pure black block, traffic lights green glow blobs, car cut off; sky flat purple, no moon or stars.
+- school 5: 000.05 bus is stacked yellow boxes, no windshield/door/windows, mirrors float; 007.55 blown-out ceiling glare, chair back covers 40% of frame; 017.55 flat maroon rectangle reads as a hole, white bar floats on an empty green plain; 028.70 vast empty black asphalt.
+- supermarket 3: 010.05 top quarter black slab (camera clipping), bottom half blown-out white floor; top view unreadable roof with ducts; all 8 orbit stills show the same can pyramid; 012.55 shelves are smeared rainbow stripes, no readable products, duct through the frame.
+- hospital 2: orbit camera inside the round desk (monitor backs as black slabs, all 8 same); 015.05 ambulance two white boxes with one black square window, jagged wheels, flat grey sky; top view roof vents only; everything untextured pale green-grey and flat.
+- forest 4: 007.55 mushroom caps intersect, white spots float above caps, a grass blade slices the front, log has a flat green slab on top with a stick in it; 000.05 and 017.55 bottom half bare brown dirt; sky a yellow haze, no sun shape or clouds; orange palette overlaps school (push forest toward deep gold/crimson with mossy greens and blue shadows).
+- jungle 5: 000.05 waterfall lands on grass with no pool, rocks stuck flat on cliff like stickers; sky flat grey-green fog everywhere; orbit all the same box temple and one green; 012.45 flowers are fat pole stems.
+- desert 4: 012.55 windmill blades pass through the ring, tail vane floats; sky flat blue gradient, no sun or clouds; 000.05 half frame blank sand, tumbleweed a messy pile of sticks; top view town is a thin strip in empty sand; mesas have stretched vertical streaks.
+- snowpeak 5: mountains a flat pink wall of spikes with no shading (002.55, 012.55); frozen lake flat white plane with ruled diagonal lines (017.50, 026.20); 019.50 snowman reads as standing on the cabin roof, stray white slab bottom right; 012.55 bottom 50% empty snow.
+- beach 5: 012.55 top 55% flat pink, no sun, far mountain a grey cone, water cyan from above but pink from low; 024.00 lower half flat cyan water, foam is blocky pixel noise; surfboards stand upright with nothing holding them.
+- underwater 5: 010.05 fish are pill shapes with a dot eye, no fins or tails, school is a column of overlapping clones; 005.05 top 65% empty bright surface; 015.05/017.45 seabed texture looks like floorboards, chest lid floats off its hinge.
+- space 3: 010.05 Earth clouds look like white symbols, no atmosphere glow; sky pure black, sparse stars, no galaxy/nebula; habitat modules blown-out white tubes; 019.50/020.50 crates and cylinders scattered at random; most orbit stills almost all grey ground, no sky.
+- themepark 4: 002.55 carousel horses are blobs, poles run beside them not through them; 015.05 hard curved seam where the ground disc meets the sky (world edge); 021.50 camera inside the ferris wheel legs; food stalls plain white cubes.
+- castle 3: whole set underexposed blue-grey murk, no moon visible in dark shots (keep it stormy but readable: rim light, lit windows, torch pools, moon break); 017.55 tower rises straight out of flat moat water, brick texture moire; 002.55 hills featureless wedges; 024.50 glowing orange blobs show through the wall, foreground flat green slab.
+- farm 7: 005.05 hay bale floats in the loft window; 007.55 pond a flat cyan disc with no bank, ducks white blobs; 017.55 crop plots flat brown rectangles; horizon sky washed out white.
+- airport 4: 022.00-026.00 orbit clips into wings, catering truck, fuselage top; 010.05 seats a blurry blue wall, boards just coloured bars; 012.55 skyline flat beige blocks with no windows; 005.05 grass blocky pixel texture.
+- house 4: 012.55 stair treads float, balusters don't reach them, rail cuts into ceiling, frames tilt off the wall; 007.45 fire is flat orange cones; 000.05 armchair a featureless brown box; 023.00 bottom half empty floor, top view only floor and a clipped couch.
