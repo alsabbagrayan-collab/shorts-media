@@ -2,14 +2,15 @@
 defSet('space',{title:'Space',desc:'Moon base: cratered grey plains, a habitat of panelled modules with lit portholes and a greenhouse dome, solar arrays, a rover leaving tracks, a rocket on its pad, radar dish, a blue Earth and a ringed planet over the milky way.',
  pal:['#9a9a9e moon grey','#05060c space black','#e4e6ea module white','#ff6a1a safety orange','#3a7ae0 earth blue'],
  mood:{sun:0xf6f4ee,si:2.6,sd:[-.75,.24,.42],h:.75,hc:0x7d8cc0,hg:0x3a3a46,fog:0x07080e,fn:320,ff:1500,tint:[.98,1,1.04],ink:1,warm:'rgba(120,150,255,.04)',css:'saturate(1.14) contrast(1.12) brightness(1.04)',leak:0,rays:0},
- sky:{top:0x000106,mid:0x02040c,hor:0x0b0e1c,sun:[-.75,-.4,.42],sunC:0xfff8ec,sunSize:.1,glow:0,stars:.6,cl:{cover:0,cover2:0},
-  ranges:[{c:0x4a4a52,h:46,r:640,rough:1.3},{c:0x5e5e66,h:26,r:570,rough:1.6}]},
+ sky:{top:0x000106,mid:0x02040c,hor:0x0b0e1c,sun:[-.75,-.4,.42],sunC:0xfff8ec,sunSize:.1,glow:0,stars:0,cl:{cover:0,cover2:0},
+  ranges:[{c:0x24242a,h:34,r:640,rough:1.1}]},
  weather:null},(S,P)=>{
  // ---- ground: rolling plain with craters (bowls + raised rims), flattened around the base
  const CR=[];for(let i=0;i<90;i++){const a=R(0,6.3),r=i<20?R(80,170):R(90,520);CR.push([Math.cos(a)*r,Math.sin(a)*r,i<20?R(4,14):R(8,46)]);}
  for(let i=0;i<40;i++){const x=R(-60,60),z=R(-60,60);if(Math.hypot(x-4,z+4)<26)continue;CR.push([x,z,R(1,3.2)]);}// small ones near the base, not under it
  const hM=(x,z)=>{let y=nz(x,z,.7)*2.2+nz(x*3,z*3)*.35;const fl=cl((Math.hypot(x-5,z+5)-38)/40);y*=.2+.8*fl;
-  for(const [cx,cz,r] of CR){const d=Math.hypot(x-cx,z-cz)/r;if(d>1.7)continue;const k=r<4?.35:r*.11;y+=(d<1?-(1-d*d)*k*1.1:0)+Math.exp(-Math.pow((d-1)/.22,2))*k*.55;}return y;};
+  for(const [cx,cz,r] of CR){const d=Math.hypot(x-cx,z-cz)/r;if(d>1.7)continue;const k=r<4?.35:r*.11;y+=(d<1?-(1-d*d)*k*1.1:0)+Math.exp(-Math.pow((d-1)/.22,2))*k*.55;}
+  const far=cl((Math.hypot(x-5,z+5)-160)/300);if(far>0)y+=far*far*(30+22*nz(x*.45,z*.45,1)+12*Math.abs(nz(x*1.6+40,z*1.6-20,1))+4*nz(x*5,z*5));return y;};
  const regT=ctex(512,512,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);for(let i=0;i<16000;i++){const v=R(.7,1.15)*200|0;x.fillStyle=`rgba(${v},${v},${v+4},${R(.2,.6)})`;x.fillRect(rnd()*w,rnd()*h,R(1,3),R(1,3));}
   for(let i=0;i<30;i++){const cx=rnd()*w,cy=rnd()*h,r=R(3,12);x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=2;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.fillStyle='rgba(60,60,64,.22)';x.beginPath();x.arc(cx+1,cy+1,r*.8,0,7);x.fill();}},[1,1]);
  terra(P,{w:1300,d:1300,sx:340,sz:340,h:hM,mat:LM(0xffffff,{vertexColors:true,map:rep(regT,260,260)}),col:(x,z,y,s)=>{const v=s>.25?.5:y>1.5?.74:.62+.07*Math.sin(x*.05+z*.03)+.05*nz(x*.3,z*.3);const w=.5+.5*Math.sin(x*.011+z*.017);const c=new THREE.Color().setRGB(v*(.97+.04*w),v*.98,v*(1.03-.03*w));return c.getHex();}});
@@ -47,7 +48,7 @@ defSet('space',{title:'Space',desc:'Moon base: cratered grey plains, a habitat o
   for(const a of[-L/2+1,L/2-1])for(const sd of[1,-1]){const q=Qg(a,-r,sd*r*.7);b.cyl(.09,.12,.9,met,[q[0],y0+.45,q[2]]);b.cyl(.35,.4,.08,met,[q[0],y0+.04,q[2]]);}};
  const dome=(x,z,r,o={})=>{const y=hM(x,z)+(o.lift||0);b.a(new THREE.SphereGeometry(r,36,16,0,PI*2,0,PI/2),o.mat||habM,[x,y,z]);b.cyl(r*1.02,r*1.04,.5,org,[x,y+.25,z],null,36);
   if(o.win){const n=o.win;for(let i=0;i<n;i++){const a=i/n*2*PI+.3,rr=r*.88,yy=r*.45;port([x+Math.cos(a)*rr,y+yy,z+Math.sin(a)*rr],PI/2-a,.4);}}
-  if(o.ant){b.cyl(.06,.06,3,met,[x,y+r+1.4,z]);b.sph(.15,red,[x,y+r+3,z]);blinks.push(glow(P,[x,y+r+3,z],0xff3a2a,1.2,.9));}
+  if(o.ant){b.cyl(.06,.06,3,met,[x,y+r+1.4,z]);b.sph(.15,red,[x,y+r+3,z]);blinks.push(glow(P,[x,y+r+3,z],0xff3a2a,.6,.8));}
   if(o.mat==null)b.a(new THREE.TorusGeometry(r*.55,.05,6,40),met,[x,y+r*.84,z],[PI/2,0,0]);};
  // hub + three wings + end domes
  dome(0,0,5.2,{win:9,ant:1});mod(9,0,0,9);mod(-4.5,7.8,PI/3*2,9);mod(-4.5,-7.8,-PI/3*2,9);dome(16,0,3.4,{win:6});dome(-8,13.8,3.4,{win:6,ant:1});
@@ -78,10 +79,14 @@ defSet('space',{title:'Space',desc:'Moon base: cratered grey plains, a habitat o
  for(let r0=0;r0<4;r0++)for(let i=0;i<7;i++){const x=-44+i*4.6,z=12+r0*6,y=hM(x,z);b.cyl(.08,.1,1.6,met,[x,y+.8,z]);b.box(4.2,.06,2.4,solar,[x,y+1.7,z],[.6,0,0]);b.box(4.3,.1,.08,met,[x,y+1.7-Math.sin(.6)*1.2,z-Math.cos(.6)*1.2],[.6,0,0]);b.box(4.3,.1,.08,met,[x,y+1.7+Math.sin(.6)*1.2,z+Math.cos(.6)*1.2],[.6,0,0]);}
  for(let r0=0;r0<4;r0++){const x=-14.5,z=12+r0*6;b.a(rbox(.7,.8,.5,.05),dk,[x,hM(x,z)+.4,z]);b.box(.3,.12,.02,litC,[x,hM(x,z)+.6,z+.26]);}
  // radar dish on a tripod
- {const x=-26,z=-26,y=hM(x,z);for(let i=0;i<3;i++){const a=i/3*2*PI;b.cyl(.12,.15,5.6,met,[x+Math.cos(a)*1.3,y+2.6,z+Math.sin(a)*1.3],[Math.sin(a)*.25,0,-Math.cos(a)*.25]);}
-  const dg=new THREE.LatheGeometry(Array.from({length:12},(_,i)=>new THREE.Vector2(i*.42,i*i*.042)),40);b.a(dg,dishM,[x,y+5.4,z],[-.7,.6,0]);b.a(dg,org,[x,y+5.36,z],[-.7,.6,0],[1.01,.02,1.01]);b.cyl(.06,.04,2.6,met,[x+.6,y+6.6,z+.4],[-.7,.6,0]);b.sph(.25,dk,[x+1.2,y+7.6,z+.9]);b.a(rbox(1.6,1.2,1.4,.1),wht,[x,y+.6,z]);}
+ {const x=-30,z=-30,y=hM(x,z);b.cyl(2.6,2.9,.5,LM(0xa4a4a8,{map:rep(TXS.pave,2,2)}),[x,y+.1,z],null,24);b.cyl(2.65,2.65,.08,org,[x,y+.36,z],null,24);
+  b.cyl(.75,1.05,2.6,wht,[x,y+1.6,z],null,20);b.cyl(1.1,1.1,.35,met,[x,y+2.95,z],null,20);b.a(rbox(1.6,.9,1.4,.1),wht,[x,y+3.5,z]);
+  for(const s2 of[-1,1])b.box(.25,2.4,.5,met,[x+s2*1.15,y+4.6,z]);b.cyl(.18,.18,2.5,met,[x,y+5.4,z],[0,0,PI/2],10);
+  const dg=new THREE.LatheGeometry(Array.from({length:12},(_,i)=>new THREE.Vector2(i*.42,i*i*.042)),40);b.a(dg,dishM,[x,y+5.4,z],[-.7,0,0]);b.a(dg,org,[x,y+5.36,z],[-.7,0,0],[1.01,.02,1.01]);
+  const ax=[0,Math.cos(.7),-Math.sin(.7)];b.cyl(.06,.05,2.4,met,[x,y+5.4+ax[1]*1.3,z+ax[2]*1.3],[-.7,0,0],8);b.sph(.28,dk,[x,y+5.4+ax[1]*2.5,z+ax[2]*2.5]);
+  b.box(.6,.9,.5,dk,[x+1.6,y+.85,z+1.2]);}
  // comms mast with blinking light
- {const x=-14,z=44,y=hM(x,z);for(let i=0;i<10;i++){b.box(.9,.06,.9,met,[x,y+i*1.5+.2,z]);for(const[s1,s2]of[[1,1],[1,-1],[-1,1],[-1,-1]])b.cyl(.04,.04,1.5,met,[x+s1*.42,y+i*1.5+.95,z+s2*.42]);}b.cyl(.05,.05,4,met,[x,y+17,z]);b.sph(.18,red,[x,y+19,z]);blinks.push(glow(P,[x,y+19,z],0xff3a2a,1.6,.9));
+ {const x=-14,z=44,y=hM(x,z);for(let i=0;i<10;i++){b.box(.9,.06,.9,met,[x,y+i*1.5+.2,z]);for(const[s1,s2]of[[1,1],[1,-1],[-1,1],[-1,-1]])b.cyl(.04,.04,1.5,met,[x+s1*.42,y+i*1.5+.95,z+s2*.42]);}b.cyl(.05,.05,4,met,[x,y+17,z]);b.sph(.18,red,[x,y+19,z]);blinks.push(glow(P,[x,y+19,z],0xff3a2a,.8,.8));
   for(const h of[6,12])b.a(new THREE.LatheGeometry([new THREE.Vector2(0,0),new THREE.Vector2(.5,.15),new THREE.Vector2(.8,.4)],18),dishM,[x+.5,y+h,z],[0,0,-PI/2]);}
  // rocket on its pad + service tower + floodlights
  const RX=46,RZ=-32,ry0=hM(RX,RZ)+1.2;b.cyl(9,9.6,1.2,LM(0xb0b0b4,{map:rep(TXS.pave,6,6)}),[RX,ry0-.6,RZ],null,6);b.cyl(9.05,9.05,.12,org,[RX,ry0+.02,RZ],null,6);
@@ -128,13 +133,13 @@ float fb3(vec3 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n3(p);p=p*2.03+vec3(
  const deep=new THREE.Mesh(new THREE.SphereGeometry(760,64,32),new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,
   vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec3 d;${NZ3}
-vec3 stars(vec3 v,float sc,float th,float sz){vec3 q=v*sc,i=floor(q);float r=h3(i);vec3 o=vec3(h3(i+.31),h3(i+.73),h3(i+.97))*.6+.2;float dd=length(fract(q)-o);float k=step(th,r)*smoothstep(sz,0.,dd);float t=h3(i+5.1);vec3 c=t<.2?vec3(1.,.78,.55):t<.45?vec3(.7,.82,1.):vec3(1.);return c*k*(.5+.9*h3(i+2.2));}
+vec3 stars(vec3 v,float sc,float th,float sz){vec3 q=v*sc,i=floor(q);float r=h3(i);vec3 o=vec3(h3(i+.31),h3(i+.73),h3(i+.97))*.6+.2;float dd=length(fract(q)-o);float k=step(th,r)*exp(-dd*dd/(sz*sz*.18));float t=h3(i+5.1);vec3 c=t<.2?vec3(1.,.78,.55):t<.45?vec3(.7,.82,1.):vec3(1.);return c*k*(.5+.9*h3(i+2.2));}
 void main(){vec3 v=normalize(d);vec3 N=normalize(vec3(.28,.52,.81));float b=dot(v,N);float band=exp(-b*b/.022);float wide=exp(-b*b/.09);
  float det=fb3(v*5.+2.),dust=fb3(v*11.+7.);float mw=band*(.35+.9*det)*(1.-.75*smoothstep(.48,.66,dust))+wide*.18*det;
  vec3 c=mix(vec3(.42,.48,.75),vec3(.95,.82,.66),smoothstep(.4,.7,det))*mw*.2;
  float nb=fb3(v*2.6+11.);float nb2=fb3(v*3.4+23.);c+=vec3(.55,.16,.5)*smoothstep(.55,.8,nb)*(.35+wide)*.12+vec3(.08,.38,.5)*smoothstep(.58,.82,nb2)*(.3+wide)*.1;
  c+=stars(v,520.,.955-.03*wide,.22)*.55+stars(v,260.,.975-.02*wide,.2)*.8+stars(v,110.,.988,.16)*1.3;
- c+=stars(v,900.,.86,.28)*band*.45;vec3 S0=normalize(vec3(-.75,.16,.42));float sdo=max(dot(v,S0),0.);c+=vec3(1.,.97,.9)*(smoothstep(.99988,.99993,sdo)*4.+pow(sdo,900.)*.5+pow(sdo,60.)*.04);
+ c+=stars(v,900.,.86,.28)*band*.45;vec3 S0=normalize(vec3(-.75,.16,.42));float sdo=max(dot(v,S0),0.);c+=vec3(1.,.96,.88)*(smoothstep(.99996,.99998,sdo)*1.1+pow(sdo,6000.)*.25+pow(sdo,300.)*.03);
  c*=smoothstep(-.02,.12,v.y);gl_FragColor=vec4(c,1.);}`}));deep.renderOrder=-9.5;sky2.add(deep);
  // ---- Earth: procedural oceans, green/brown land, ice caps, soft swirl clouds, terminator, ocean glint, thin blue atmosphere
  const SD=new THREE.Vector3(-.75,.24,.42).normalize();
@@ -146,11 +151,11 @@ void main(){vec3 p=op;p.xz=rot(t*.02)*p.xz;float w=fb3(p*1.5+3.);float h=fb3(p*2
  vec3 oc=mix(vec3(.012,.07,.26),vec3(.03,.24,.5),smoothstep(.45,.535,h));vec3 gr=mix(vec3(.09,.3,.07),vec3(.2,.42,.1),m);vec3 ds=vec3(.62,.46,.24);
  float dry=smoothstep(.12,.26,lat)*(1.-smoothstep(.42,.55,lat))*smoothstep(.42,.58,m);vec3 lc=mix(gr,ds,dry);lc=mix(lc,vec3(.36,.27,.18),smoothstep(.64,.72,h));
  float ice=smoothstep(.8,.88,lat+(m-.5)*.2);vec3 c=mix(oc,lc,land);c=mix(c,vec3(.9,.93,.97),ice);
- vec3 q=p;float sw=fb3(p*2.+11.);q.xz=rot(sw*4.)*q.xz;q.xy=rot(sw*1.5)*q.xy;float cl=fb3(q*vec3(4.,8.,4.)+vec3(t*.01,0.,0.));cl=smoothstep(.5,.7,cl)*.85+smoothstep(.62,.8,fb3(p*9.+4.))*.2*smoothstep(.4,.6,cl);cl=clamp(cl,0.,.9);
+ vec3 q=p;float sw=fb3(p*2.+11.);q.xz=rot(sw*1.4)*q.xz;q.xy=rot(sw*.5)*q.xy;float cl=fb3(q*vec3(4.,8.,4.)+vec3(t*.01,0.,0.));cl=smoothstep(.44,.8,cl)*.62+smoothstep(.56,.86,fb3(p*7.+4.))*.16*smoothstep(.35,.65,cl);cl=clamp(cl,0.,.68);
  vec3 n=normalize(wn),v=normalize(cameraPosition-wp),L=normalize(sd);float l=dot(n,L),day=smoothstep(-.12,.3,l);
  vec3 col=c*(.015+1.1*max(l,0.));col+=(1.-land)*(1.-ice)*(1.-cl)*pow(max(dot(reflect(-L,n),v),0.),24.)*.35*day;
  col=mix(col,vec3(.95,.97,1.)*(.02+1.05*max(l,0.)),cl);
- col+=vec3(1.,.62,.28)*land*(1.-ice)*(1.-cl)*step(.83,n3(p*90.))*(1.-day)*.35;
+ col+=vec3(1.,.62,.28)*land*(1.-ice)*(1.-cl)*step(.86,n3(p*90.))*(1.-day)*.12;
  float fz=pow(1.-max(dot(n,v),0.),2.5);col=mix(col,vec3(.35,.62,1.)*(.1+.9*day),fz*.75*smoothstep(-.35,.3,l));
  gl_FragColor=vec4(col,1.);}`}));const ED=new THREE.Vector3(.3,.3,-.9).normalize();earth.position.copy(ED).multiplyScalar(640);sky2.add(earth);
  const atm=new THREE.Mesh(new THREE.SphereGeometry(65.5,64,32),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,uniforms:{sd:{value:SD}},
@@ -166,9 +171,9 @@ void main(){vec3 p=op;p.xz=rot(t*.02)*p.xz;float w=fb3(p*1.5+3.);float h=fb3(p*2
  S.tick=t=>{sky2.position.copy(camera.position).sub(P.getWorldPosition(new THREE.Vector3()));earth.material.uniforms.t.value=t;
   blinks.forEach((g,i)=>g.material.opacity=Math.sin(t*3+i*1.7)>.2?.95:.05);
   const u=fr(t*.012),[x,z]=rP(u),[x2,z2]=rP(u+.002);rvG.position.set(x,hM(x,z)+.02,z);rvG.rotation.y=Math.atan2(-(z2-z),x2-x);rvG.rotation.z=(hM(x2,z2)-hM(x,z))*1.5;wheels.forEach(w=>w.rotation.z=-t*2.4);};
- S.spots={airlock:Ad(0,0,3),padEdge:[RX-8,hM(RX-8,RZ+8)+1.2,RZ+8],solar:[-30,hM(-30,9),9],dish:[-22,hM(-22,-22),-22],craterRim:[-24,hM(-24,36),36],greenhouse:[GX,gy+.5,GZ],crates:[9,hM(9,11),11]};
+ S.spots={airlock:Ad(0,0,3),padEdge:[RX-8,hM(RX-8,RZ+8)+1.2,RZ+8],solar:[-30,hM(-30,9),9],dish:[-26,hM(-26,-26),-26],craterRim:[-24,hM(-24,36),36],greenhouse:[GX,gy+.5,GZ],crates:[9,hM(9,11),11]};
  S.cams={
-  lowRegolith:[[-15,hM(-15,34)+.7,34],[-2,hM(-2,24)+.8,24],[6,4,-2],[8,5,-4],42,16],
+  lowRegolith:[[-15,hM(-15,34)+.7,34],[-2,hM(-2,24)+.8,24],[6,4,-2],[8,5,-4],42,5],
   rocketRise:[[RX-11,1.6+hM(RX-11,RZ+12),RZ+12],[RX-12,2.5+hM(RX-12,RZ+14),RZ+14],[RX,6,RZ],[RX,24,RZ],46,10],
   habitatPush:[[30,hM(30,-14)+3,-14],[22,hM(22,-10)+3.2,-10],[2,3.4,0],[0,3.4,0],44,12],
   cratesAirlock:[[15,hM(15,16)+1.5,16],[13,hM(13,14)+1.3,14],[5,1.6,6],[5,1.8,6.5],40,14],
@@ -176,5 +181,12 @@ void main(){vec3 p=op;p.xz=rot(t*.02)*p.xz;float w=fb3(p*1.5+3.);float h=fb3(p*2
   earthRise:[[8,hM(8,52)+1.6,52],[11,hM(11,48)+1.8,48],[40,24,-43],[43,25,-47],34,6],
   roverSide:[[28,hM(28,42)+1.8,42],[31,hM(31,42)+2,42],[35,hM(35,29)+1.2,29.5],[36,hM(36,29)+1.2,29.5],40,14],
   highWide:[[40,18,34],[26,24,42],[4,1,-6],[0,1,-10],46,8]};
- S.orbit={c:[4,3,-4],r:36,h:4};
+ S.orbit={c:[2,2,0],r:30,h:10};
+ // ---- foreground dressing near every lens (rocks, pebbles, regolith clods) so the bottom third is never bare
+ {const fg=[],pb=[];const put=(px,pz,ch,x,z,d)=>{if(Math.hypot(x,z)<21||Math.hypot(x-px,z-pz)<2.2||Math.hypot(x-46,z+32)<11||(x>-46&&x<-12&&z>9&&z<33))return;const gy=hM(x,z),mx=Math.max(.25,Math.min(1.1,ch*.42));
+   fg.push([x,gy-.08,z,R(.3,1)*mx,R(0,6),[0x8e8e92,0x7e7e84,0x9a9a9c,0x86868a][Math.floor(R(0,4))],R(.55,.9)]);for(let k=0;k<6;k++){const a=R(0,6.3),r=R(.4,1.6);pb.push([x+Math.cos(a)*r,hM(x+Math.cos(a)*r,z+Math.sin(a)*r)-.02,z+Math.sin(a)*r,R(.05,.16),R(0,6),0x8a8a8e]);}};
+  const lens=(p,l)=>{const ch=p[1]-hM(p[0],p[2]);if(ch>6)return;const dx=l[0]-p[0],dz=l[2]-p[2],L=Math.hypot(dx,dz)||1,fx=dx/L,fz=dz/L;for(let i=0;i<4;i++){const d=R(2.6,7),lat=R(-.32,.32)*d;put(p[0],p[2],ch,p[0]+fx*d-fz*lat,p[2]+fz*d+fx*lat,d);}};
+  for(const k in S.cams){const c=S.cams[k];lens(c[0],c[2]);lens(c[1],c[3]||c[2]);}
+  const O=S.orbit;for(let i=0;i<8;i++){const a=i/8*2*PI,p=[O.c[0]+Math.sin(a)*O.r,hM(O.c[0]+Math.sin(a)*O.r,O.c[2]+Math.cos(a)*O.r)+O.c[1]+O.h,O.c[2]+Math.cos(a)*O.r];lens(p,O.c);lens(p,O.c);}
+  scatInk(P,rockG[0],LM(0xffffff,{map:TX.stone,flatShading:true}),fg.length,i=>fg[i]);scat(P,rockG[1],LM(0xffffff,{map:TX.stone,flatShading:true}),pb.length,i=>pb[i]);}
 });

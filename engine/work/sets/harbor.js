@@ -154,7 +154,18 @@ defSet('harbor',{title:'Harbor',desc:'Morning fishing harbour: cobbled quay with
   boatsGlide:[[-16,QY+2.6,-1.4],[-32,QY+2.9,-1],[-50,2,-18],[-62,8,-26],44,14],
   pierWalk:[[18,QY+1.7,-2],[18,QY+1.8,-20],[18,QY+1.5,-30],[18,QY+1.6,-46],48,12],
   lighthouseRise:[[-44,2.5,-10],[-46,7,-8],[LX,10,LZ],[LX,15,LZ],44,12],
-  fromSea:[[4,SEA+1.2,-36],[-2,SEA+1.8,-30],[0,QY+6,15],[0,QY+8,25],44,10],
+  fromSea:[[-20,SEA+2,-50],[-14,SEA+2.4,-44],[30,QY+3,-6],[34,QY+4,-4],46,10],
   village:[[44,QY+2.4,-3],[30,QY+4,-6],[20,QY+9,34],[8,QY+12,44],40,10]};
- S.orbit={c:[8,QY+2,-12],r:22,h:3.2};
+ // finger piers attach both floating pontoons to the quay (decks on piles, ramp down, rails)
+ {const fp=new Bld();const finger=(x,z1)=>{const zr=z1+3.2;for(let z=-1.2;z>zr;z-=.5)fp.box(1.6,.1,.46,wd,[x,QY-.05,z]);const L=Math.hypot(zr-z1,QY-.05-(SEA+.35)),n=Math.ceil(L/.5);for(let i=0;i<n;i++){const u=(i+.5)/n;fp.box(1.5,.08,.46,wd,[x,lerp(QY-.05,SEA+.35,u),lerp(zr,z1,u)],[-Math.atan2(QY-.05-SEA-.35,zr-z1),0,0]);}
+   for(let z=-3;z>zr-.1;z-=3)for(const s of[-.75,.75]){fp.cyl(.11,.13,QY-SEA+1.6,wd2,[x+s,(QY+SEA)/2-.85,z]);fp.cyl(.05,.05,.95,wd2,[x+s,QY+.45,z]);}for(const s of[-.75,.75])fp.box(.07,.07,(-2.6-zr),wd,[x+s,QY+.9,(-2.6+zr)/2]);
+   for(const s of[-.75,.75])fp.cyl(.04,.04,L,wd2,[x+s,lerp(QY+.9,SEA+1.1,.5),(zr+z1)/2],[PI/2-Math.atan2(QY-SEA-.2,zr-z1),0,0]);};
+  finger(-24.6,-19.8);finger(-1.8,-13.9);fp.done(P,INK1);}
+ // foreground dressing near the ground cams: rope coils, crates, pots, floats
+ {const RC=[],CR=[],FL=[];for(const[k,c]of Object.entries(S.cams)){if(k==='village'||k==='lighthouseRise')continue;for(const j of[0,1]){const p=c[j],l=c[j+2]||c[2],dx=l[0]-p[0],dz=l[2]-p[2],L=Math.hypot(dx,dz)||1,fx=dx/L,fz=dz/L,h=Math.max(.8,p[1]-(p[1]>QY?QY:SEA));if(h>5)continue;
+  for(const m of[1.6,2.2,2.9])for(const sd of[-1,1]){const d=h/.42*m,lat=sd*d*R(.15,.27),x=p[0]+fx*d-fz*lat,z=p[2]+fz*d+fx*lat;
+   if(p[1]<QY){if(m>1.5)FL.push([x,SEA+.08,z,R(.9,1.3),0,[0xff7a2a,0xffffff,0xe63946,0xffc83a][Math.floor(R(0,4))],.7]);continue;}
+   if(z<-2.2&&!(Math.abs(x-18)<2.2))continue;const r=rnd();if(r<.45)RC.push([x,QY+.12,z,R(.8,1.2),R(0,6),[0xd8c08a,0xc8b07a][Math.floor(R(0,2))]]);else if(r<.8)CR.push([x,QY+.33,z,R(.55,.8),R(0,6),[0xb08a60,0x9a7050,0x5a7aa0][Math.floor(R(0,3))]]);}}}
+  const coil=mergeGeometries([0,1,2,3].map(k=>new THREE.TorusGeometry(.36-k*.06,.05,6,20).rotateX(PI/2).translate(0,-.05+k*.07,0)));if(RC.length)scatInk(P,coil,LM(0xffffff),RC.length,i=>RC[i]);if(CR.length)scatInk(P,new THREE.BoxGeometry(.7,.6,.6),LM(0xffffff,{map:TX.wood}),CR.length,i=>CR[i]);if(FL.length)scatInk(P,new THREE.SphereGeometry(.22,12,8),GL(0xffffff,.4),FL.length,i=>FL[i]);}
+ S.orbit={c:[8,QY+2,2],r:22,h:22};
 });

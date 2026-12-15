@@ -1,11 +1,11 @@
 // ===== HOSPITAL: warm-and-cool modern hospital. Glass-roofed atrium lobby (honey wood, terrazzo, coral/teal accents, planter), bright ward with patterned curtains and blankets, corridor, ambulance bay under a soft broken-cloud afternoon.
 defSet('hospital',{title:'Hospital',desc:'Modern hospital: sunlit glass-roofed atrium lobby with honey wood, terrazzo floor and coral/teal accents, ward with patterned curtains, balloons and live monitors, nurses station, corridor, shaped ambulance in the bay outside under a soft afternoon sky.',
  pal:['#bfeede mint','#f6efe2 warm cream','#e8a86a honey wood','#f2785a coral','#2aa8a0 teal'],
- mood:{sun:0xfff0d8,si:2.0,sd:[-.35,.62,.7],h:1.75,hc:0xe8f2fa,hg:0xc8bca8,fog:0xd8e2ea,fn:70,ff:380,tint:[1.01,1,.99],css:'saturate(1.2) contrast(1.07) brightness(1.02)',warm:'rgba(255,190,120,.06)',leak:.25,rays:0,ink:.9},
+ mood:{sun:0xfff0d8,si:2.0,sd:[-.35,.62,.7],h:1.5,hc:0xe8f2fa,hg:0xc8bca8,fog:0xd8e2ea,fn:70,ff:380,tint:[1.01,1,.99],css:'saturate(1.24) contrast(1.1) brightness(.99)',warm:'rgba(255,190,120,.06)',leak:.25,rays:0,ink:.9},
  sky:{top:0x4f86c8,mid:0x9fc2e2,hor:0xf4e4cc,sun:[-.35,.62,.7],sunC:0xfff0d4,glow:.55,cl:{cover:.5,cover2:.42,speed:.8,scale:1.15,shade:0xa8b4c8,c:0xfdfaf4,soft:.22},
   ranges:[{c:0x8aa4bc,h:42,r:640,rough:.7},{c:0x7a9a7a,h:24,r:560,rough:1}]},
  weather:null},(S,P)=>{
- const B=new Bld(),GB=new Bld(),H=3.6,HA=7.2,RZ=-1,RD=26;
+ const B=new Bld(),GB=new Bld(),H=3.6,HA=7.2,RZ=-1,RD=26,yl=LM(0xf2c230),wl=LM(0xf4f4f0);const fabT2=()=>ctex(64,64,(x,w,h)=>{x.fillStyle='#ffffff';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=4){x.fillStyle='rgba(0,0,0,.08)';x.fillRect(i,0,2,h);}},[2,2]);
  // ---------- textures ----------
  const nzT=(base,cols,n,r0,r1,a0,a1,sz=256)=>ctex(sz,sz,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);speck(x,w,h,n,cols,r0,r1,a0,a1);},[1,1]);
  const plasterT=nzT('#f6eee0',['#efe4d2','#fbf6ec','#e9dcc6'],900,2,9,.2,.5);
@@ -14,7 +14,7 @@ defSet('hospital',{title:'Hospital',desc:'Modern hospital: sunlit glass-roofed a
  const honey=LM(0xffffff,{map:slatT}),honeyH=LM(0xffffff,{map:rep(slatT,8,1)});
  const terrT=ctex(512,512,(x,w,h)=>{x.fillStyle='#efe2cc';x.fillRect(0,0,w,h);speck(x,w,h,2600,['#e07a5a','#2aa8a0','#e8b84a','#9a8e80','#ffffff','#c8b8a0'],1,3.5,.5,.9);x.strokeStyle='rgba(150,130,110,.45)';x.lineWidth=3;x.strokeRect(0,0,w,h);},[1,1]);
  const vinylT=ctex(512,512,(x,w,h)=>{x.fillStyle='#a9cdd0';x.fillRect(0,0,w,h);speck(x,w,h,1800,['#98c0c4','#bcdcdc','#88b0b8','#e8f0e8'],1,3,.3,.7);x.strokeStyle='rgba(70,110,120,.35)';x.lineWidth=2;x.strokeRect(0,0,256,256);x.strokeRect(256,256,256,256);x.strokeRect(256,0,256,256);x.strokeRect(0,256,256,256);},[1,1]);
- const corT=ctex(512,512,(x,w,h)=>{x.fillStyle='#b8c8e0';x.fillRect(0,0,w,h);speck(x,w,h,1600,['#a8bcd8','#c8d6ea','#98acc8'],1,3,.3,.7);},[1,1]);
+ const corT=ctex(512,512,(x,w,h)=>{x.fillStyle='#b8c8e0';x.fillRect(0,0,w,h);for(let i=0;i<4;i++)for(let j=0;j<4;j++){if((i*3+j)%5===0){x.fillStyle=['#8ab8c8','#d8c0a8','#a8cdb8'][(i+j)%3];x.fillRect(i*128,j*128,128,128);}}speck(x,w,h,1600,['#a8bcd8','#c8d6ea','#98acc8'],1,3,.3,.7);x.strokeStyle='rgba(80,100,130,.35)';x.lineWidth=2;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(i*128,0);x.lineTo(i*128,h);x.stroke();x.beginPath();x.moveTo(0,i*128);x.lineTo(w,i*128);x.stroke();}},[1,1]);
  const ceilT=ctex(256,256,(x,w,h)=>{x.fillStyle='#f6f2ea';x.fillRect(0,0,w,h);x.strokeStyle='#d8d0c4';x.lineWidth=3;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(i*64,0);x.lineTo(i*64,h);x.stroke();x.beginPath();x.moveTo(0,i*64);x.lineTo(w,i*64);x.stroke();}speck(x,w,h,600,['#e0d8cc'],1,2,.3,.6);},[1,1]);
  const curtT=(bg,c1,c2)=>ctex(256,256,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);for(let i=0;i<26;i++){const cx=R(0,w),cy=R(0,h),a=R(0,6.3);x.save();x.translate(cx,cy);x.rotate(a);x.fillStyle=i%2?c1:c2;x.beginPath();x.ellipse(0,0,16,7,0,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=1.5;x.beginPath();x.moveTo(-14,0);x.lineTo(14,0);x.stroke();x.restore();}for(let i=0;i<w;i+=32){x.fillStyle='rgba(0,0,0,.05)';x.fillRect(i,0,12,h);}},[2,1]);
  const checkT=(a,b)=>ctex(128,128,(x,w,h)=>{x.fillStyle=b;x.fillRect(0,0,w,h);x.fillStyle=a;x.globalAlpha=.55;for(let i=0;i<8;i+=2){x.fillRect(i*16,0,16,h);x.fillRect(0,i*16,w,16);}x.globalAlpha=1;x.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<8;i++){x.fillRect(i*16+7,0,2,h);}},[2,2]);
@@ -51,7 +51,7 @@ defSet('hospital',{title:'Hospital',desc:'Modern hospital: sunlit glass-roofed a
  B.box(24.6,HA-H,.3,cream,[-18,(H+HA)/2,-14.15]);B.box(.3,HA-H,26.6,cream,[-30.15,(H+HA)/2,RZ]);B.box(.3,HA-H,26.6,cream,[-6,(H+HA)/2,RZ]);
  B.box(23.8,2.6,.04,LM(0xffffff,{map:muralT}),[-18,5.3,-13.98]);B.box(.04,3.3,25.6,honeyH,[-29.98,5.35,RZ]);B.box(.04,.5,26,mint,[-6.17,6.8,RZ]);
  for(let x=-30;x<=-6;x+=2.4)B.box(.12,HA-H,.16,white,[x,(H+HA)/2,12.15]);B.box(24.3,.2,.2,white,[-18,H+.1,12.15]);B.box(24.3,.2,.2,white,[-18,5.4,12.15]);GB.box(24,HA-H,.03,glass,[-18,(H+HA)/2,12.15]);
- for(let x=-30;x<=-6;x+=3)B.box(.16,.3,26.4,white,[x,HA,RZ]);for(let z=-14;z<=12;z+=3.25)B.box(24.3,.22,.12,white,[-18,HA-.02,z]);GB.box(24.3,.04,26.4,glass,[-18,HA+.14,RZ]);
+ for(let x=-30;x<=-6;x+=3)B.box(.16,.3,26.4,white,[x,HA,RZ]);for(let z=-14;z<=12;z+=3.25)B.box(24.3,.22,.12,white,[-18,HA-.02,z]);GB.box(24.3,.04,26.4,new THREE.MeshBasicMaterial({color:0xbfe0f4,transparent:true,opacity:.07,depthWrite:false}),[-18,HA+.14,RZ]);
  B.box(24.9,.5,.4,teal,[-18,HA+.2,12.3]);B.box(24.9,.5,.3,white,[-18,HA+.2,-14.3]);B.box(.3,.5,26.8,white,[-30.3,HA+.2,RZ]);
  // interior walls (cream with mint accent panels), wainscot, handrails
  const iw=(x0,z0,x1,z1,m=cream)=>{const L=Math.hypot(x1-x0,z1-z0);B.box(x1===x0?.14:L,H,x1===x0?L:.14,m,[(x0+x1)/2,H/2,(z0+z1)/2]);};
@@ -75,7 +75,7 @@ defSet('hospital',{title:'Hospital',desc:'Modern hospital: sunlit glass-roofed a
  for(let i=0;i<4;i++){const x=2+i*7;B.box(1.6,.36,.06,ICN[i%5],[x,3.05,6]);B.cyl(.01,.01,.4,chrome,[x,3.4,6]);}
  for(let i=0;i<3;i++){const x=4+i*10;B.box(2,.08,.5,honey,[x,.45,4.45]);for(const a of[-.8,.8])B.box(.1,.42,.45,dark,[x+a,.21,4.45]);}
  // ceiling light panels (soft, not blown out) over ward + corridor
- const lightM=new THREE.MeshBasicMaterial({color:new THREE.Color(1.08,1.1,1.1)});for(let x=-4.5;x<30;x+=3)for(let z=-12.25;z<12;z+=3.5)B.box(.62,.04,1.2,lightM,[x,H-.02,z]);
+ const lightT=ctex(64,128,(x,w,h)=>{const g=x.createRadialGradient(32,64,4,32,64,70);g.addColorStop(0,'#fbfdfc');g.addColorStop(.6,'#e4eeee');g.addColorStop(1,'#bccccc');x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle='rgba(120,140,140,.45)';x.lineWidth=2;for(let i=1;i<4;i++){x.beginPath();x.moveTo(0,i*32);x.lineTo(w,i*32);x.stroke();}x.beginPath();x.moveTo(32,0);x.lineTo(32,h);x.stroke();});const lightM=new THREE.MeshBasicMaterial({map:lightT,color:new THREE.Color(.8,.83,.83)}),lfrM=LM(0xa8b0b4);for(let x=-4.5;x<30;x+=3)for(let z=-12.25;z<12;z+=3.5){B.box(.62,.04,1.2,lightM,[x,H-.03,z]);B.box(.72,.03,1.3,lfrM,[x,H-.012,z]);}
  // ---------- the ward: curtained beds, monitors, IV poles, balloons ----------
  const ecgT=ctex(512,128,(x,w,h)=>{x.fillStyle='#04120e';x.fillRect(0,0,w,h);x.strokeStyle='rgba(60,255,160,.15)';x.lineWidth=1;for(let i=0;i<w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();}
   x.strokeStyle='#4dffa0';x.lineWidth=4;x.beginPath();for(let i=0;i<=w;i++){const p=i%128;let y=40;if(p>50&&p<56)y=40-(p-50)*5;else if(p>=56&&p<62)y=10+(p-56)*9;else if(p>=62&&p<66)y=64-(p-62)*6;else if(p>80&&p<96)y=40-Math.sin((p-80)/16*PI)*6;x.lineTo(i,y);}x.stroke();
@@ -84,8 +84,8 @@ defSet('hospital',{title:'Hospital',desc:'Modern hospital: sunlit glass-roofed a
  const sheet=LM(0xfbf8f2),blanket=[LM(0xffffff,{map:checkT('#f2785a','#fff3e4')}),LM(0xffffff,{map:checkT('#2aa8a0','#eefaf4')}),LM(0xffffff,{map:checkT('#e8b84a','#fff6e0')})];
  const curtM=LM(0xffffff,{map:curtT('#cdeee2','#5ab89a','#f29a7a'),side:THREE.DoubleSide}),curt2=LM(0xffffff,{map:curtT('#dce8f6','#6a9ad8','#e8b84a'),side:THREE.DoubleSide});
  const curtG=(L)=>{const g=new THREE.PlaneGeometry(L,2.5,Math.ceil(L*8),1),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*9)*.06);g.computeVertexNormals();return g;};
- const balM=[GL(0xf2785a,.2),GL(0xffd04a,.2),GL(0x2ac0b0,.2),GL(0xff8ab8,.2),GL(0x6a9ae8,.2)];
- const bed=(x,zh,f,k)=>{const z=zh+f*1.05;
+ const bayM=['#8fc8c4','#c8d8a8','#d8c8b8'].map((c,i)=>LM(0xffffff,{map:ctex(128,128,(x,w,h)=>{x.fillStyle=c;x.fillRect(0,0,w,h);speck(x,w,h,300,['rgba(255,255,255,.4)','rgba(0,0,0,.1)'],1,2.5,.3,.6);x.strokeStyle=['#2aa8a0','#e8b84a','#f2785a'][i];x.lineWidth=7;x.strokeRect(5,5,w-10,h-10);})}));const balM=[GL(0xf2785a,.2),GL(0xffd04a,.2),GL(0x2ac0b0,.2),GL(0xff8ab8,.2),GL(0x6a9ae8,.2)];
+ const bed=(x,zh,f,k)=>{const z=zh+f*1.05;fl(new THREE.PlaneGeometry(2.7,2.5),bayM[k%3],[x,.0085,zh+f*1.3]);
   B.box(.95,.12,2.05,chrome,[x,.55,z]);B.box(.9,.18,1.95,sheet,[x,.7,z]);B.box(.92,.07,1.3,blanket[k%3],[x,.82,z+f*.3]);B.box(.94,.32,.05,blanket[k%3],[x,.65,z+f*.94]);B.box(.65,.14,.38,sheet,[x,.86,zh+f*.32],[f*.25,0,0]);
   B.box(.95,.55,.06,honey,[x,.9,zh+f*.03]);B.box(.95,.35,.06,honey,[x,.75,zh+f*2.07]);for(const s of[-.5,.5]){B.box(.03,.25,.9,chrome,[x+s,.88,z-f*.25]);for(const e of[-.85,.85])B.cyl(.07,.07,.05,dark,[x+s*.8,.07,z+e],[0,0,PI/2],10);B.box(.04,.45,.04,chrome,[x+s*.8,.32,z+.85]);B.box(.04,.45,.04,chrome,[x+s*.8,.32,z-.85]);}
   B.box(1.6,.32,.08,white,[x,1.5,zh+f*.05]);for(let i=0;i<3;i++)B.cyl(.045,.045,.04,[teal,coral,mustard][i],[x-.4+i*.25,1.5,zh+f*.1],[PI/2,0,0],10);B.box(.4,.08,.12,LM(0xfff4d8),[x+.5,1.62,zh+f*.1]);
@@ -108,7 +108,7 @@ defSet('hospital',{title:'Hospital',desc:'Modern hospital: sunlit glass-roofed a
   B.cyl(.8,.8,.12,teal,[x,3.4,z],null,32);B.cyl(.7,.7,.13,LM(0xfff6e0),[x,3.4,z],null,32);}
  // equipment: carts, wheelchairs, sink, plants, wet-floor signs, gurney
  const cart=(x,z,c)=>{B.box(.6,.9,.5,c,[x,.55,z]);for(let i=0;i<4;i++)B.box(.56,.03,.47,dark,[x,.25+i*.22,z+.0]);B.box(.64,.04,.54,chrome,[x,1.02,z]);for(const a of[-.25,.25])for(const b of[-.2,.2])B.cyl(.05,.05,.04,dark,[x+a,.05,z+b],[0,0,PI/2],8);};
- cart(29.2,-2,GL(0xd8283a,.35));cart(-4.6,-12,GL(0x4a8ad8,.35));cart(29.2,-9,mustard);cart(7,-1,teal);cart(22.2,-5.0,teal);
+ cart(29.2,-2,GL(0xd8283a,.35));cart(-4.6,-12,GL(0x4a8ad8,.35));cart(29.2,-9,mustard);cart(7,-1,teal);cart(23.4,-7.6,teal);
  const wch=(x,z,ry)=>{const c=Math.cos(ry),s=Math.sin(ry),Q=(a,y,d)=>[x+a*c+d*s,y,z-a*s+d*c];for(const d of[-.3,.3]){B.a(new THREE.TorusGeometry(.3,.025,6,24),dark,Q(0,.32,d),[0,ry,0]);B.box(.04,.04,.5,chrome,Q(0,.5,d*.9),[0,ry+PI/2,0]);}
   B.box(.45,.06,.45,coral,Q(.05,.5,0),[0,ry,0]);B.box(.05,.45,.45,coral,Q(-.2,.75,0),[0,ry,0]);B.box(.3,.03,.4,dark,Q(.35,.15,0),[0,ry,0]);};
  wch(-3,6.8,0);wch(24,-9.5,1.2);wch(25.6,-1.6,2.6);wch(-10.5,8.5,2.4);
@@ -158,13 +158,44 @@ defSet('hospital',{title:'Hospital',desc:'Modern hospital: sunlit glass-roofed a
  const sail=(p,c,ry,tilt)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-2.2,0,-1.2, 2.2,.4,-1.2, 0,-.3,1.8],3));g.computeVertexNormals();B.a(g,new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide}),p,[tilt,ry,0]);for(const v of[[-2.2,0,-1.2],[2.2,.4,-1.2],[0,-.3,1.8]]){const q=new THREE.Vector3(...v).applyEuler(new THREE.Euler(tilt,ry,0));B.cyl(.006,.006,HA-p[1]-q.y,chrome,[p[0]+q.x,(HA+p[1]+q.y)/2,p[2]+q.z]);}};
  sail([-24.5,6.3,-8],0xf2785a,.4,.1);sail([-11.5,6.1,-6],0x2aa8a0,-.7,-.1);sail([-25,6,6],0xe8b84a,1.2,.05);sail([-11,6.4,7],0xff9ab8,2.2,-.08);
  const lampG=[];for(const[x,z]of[[-22,-4],[-14,-4],[-22,4],[-14,4],[-18,-8],[-18,7]]){B.cyl(.006,.006,HA-5,chrome,[x,(HA+5)/2,z]);B.lat([[.05,0],[.35,-.3],[.36,-.34]],mustard,[x,5,z],null,20);lampG.push(glow(P,[x,4.72,z],0xffd08a,1.4,.3));}
+ // ---------- floor dressing near every cam (props, runners, signs without text) ----------
+ {const yel=GL(0xffd02a,.4),blueBag=LM(0x4a8ad8,{map:fabT2()}),grey=LM(0x9aa4aa);
+  const bucket=(x,z)=>{B.cyl(.22,.18,.34,yel,[x,.17,z],null,16);B.cyl(.2,.2,.02,LM(0x8ab8d0),[x,.3,z],null,16);B.box(.3,.14,.18,yel,[x+.18,.38,z]);B.cyl(.012,.012,1.0,chrome,[x+.05,.62,z+.05],[.12,0,.08],6);B.cyl(.12,.1,.12,LM(0xe8e0d0),[x-.02,.1,z-.02],[.12,0,.08],8);};
+  const hamper=(x,z,ry)=>{place(x,z,ry,(Q,R0)=>{for(const a of[-.28,.28])for(const d of[-.22,.22]){B.box(.03,.8,.03,chrome,Q(a,.45,d),R0);B.cyl(.04,.04,.03,dark,Q(a,.04,d),[PI/2,ry,0],8);}B.box(.6,.03,.48,chrome,Q(0,.84,0),R0);B.a(new THREE.SphereGeometry(.34,14,8).scale(.9,1,.72),blueBag,Q(0,.52,0),R0);});};
+  const place=(x,z,ry,f)=>{const c=Math.cos(ry),s=Math.sin(ry);f((a,y,d)=>[x+a*c+d*s,y,z-a*s+d*c],[0,ry,0]);};
+  const suitcase=(x,z,ry,m)=>{B.box(.42,.62,.26,m,[x,.36,z],[0,ry,0]);B.box(.44,.03,.28,dark,[x,.5,z],[0,ry,0]);B.cyl(.012,.012,.5,chrome,[x,.92,z],null,6);B.box(.22,.03,.03,dark,[x,1.17,z],[0,ry,0]);for(const a of[-.15,.15])B.cyl(.035,.035,.03,dark,[x+a*Math.cos(ry),.04,z-a*Math.sin(ry)],[PI/2,ry,0],8);};
+  const arrow=(x,z,ry,m)=>{const g=new THREE.ShapeGeometry(new THREE.Shape([[-.3,-.18],[.05,-.18],[.05,-.34],[.38,0],[.05,.34],[.05,.18],[-.3,.18]].map(p=>new THREE.Vector2(...p))));g.rotateX(-PI/2);const me=new THREE.Mesh(g,m);me.position.set(x,.0125,z);me.rotation.y=ry;P.add(me);};
+  // ward: mop bucket, laundry hamper, step stool, cable to the floor
+  bucket(23.4,-6.6);hamper(26.8,-6.4,.3);B.box(.4,.22,.3,teal,[24.0,.11,-3.0],[0,.4,0]);B.box(.4,.03,.3,dark,[24.0,.23,-3.0],[0,.4,0]);
+  // corridor: wayfinding arrows, cleaning cart, linen hamper, extra floor sign
+  for(let x=-2;x<30;x+=2.6)arrow(x,6,0,LM(x%2<1?0x2aa8a0:0xf2785a));wet(1.4,4.4,.3);bucket(6.4,4.5);hamper(9.6,7.45,0);hamper(16.8,4.55,.2);
+  {const x=12.5,z=7.5;B.box(1.1,.05,.5,LM(0x4a6a8a),[x,.2,z]);B.box(1.1,.05,.5,LM(0x4a6a8a),[x,.75,z]);for(const a of[-.52,.52])for(const d of[-.22,.22])B.box(.03,.75,.03,chrome,[x+a,.45,z+d]);bucket(x-.2,z);B.cyl(.12,.12,.25,LM(0x2aa8a0),[x+.3,.9,z],null,12);B.box(.3,.2,.3,blueBag,[x+.3,.32,z]);}
+  // atrium: suitcases, tote, balloon tied to the case, low flower trough
+  suitcase(-12.5,4.9,.5,coral);suitcase(-11.95,5.05,.2,teal);B.box(.36,.32,.14,mustard,[-12.2,.16,5.45],[0,.3,.08]);
+  B.box(2.4,.4,.5,honey,[-11.4,.2,6.6],[0,.9,0]);for(let i=0;i<10;i++)B.sph(.15,i%2?leafM:leafM2,[-11.4+Math.cos(.9)*(i-4.5)*.22,.5,6.6-Math.sin(.9)*(i-4.5)*.22]);for(let i=0;i<12;i++)B.sph(.06,[coral,mustard,white,balM[3]][i%4],[-11.4+Math.cos(.9)*(i-5.5)*.19,.65,6.6-Math.sin(.9)*(i-5.5)*.19+.06]);
+  // lobby islands: round rug under the poufs, bench planter, hopscotch-style floor game
+  fl(new THREE.CircleGeometry(2.1,40),LM(0xffffff,{map:ctex(256,256,(c,w,h)=>{['#2a8a84','#f4e2c4','#e8b84a','#f4e2c4','#e07a5a','#f4e2c4'].forEach((k,i)=>{c.fillStyle=k;c.beginPath();c.arc(128,128,128-i*18,0,7);c.fill();});c.fillStyle='#2aa8a0';for(let i=0;i<12;i++){const a=i/12*2*PI;c.beginPath();c.arc(128+Math.cos(a)*100,128+Math.sin(a)*100,5,0,7);c.fill();}})}),[-22.6,.0115,-5.6]);
+  {const x=-24.2,z=4.6;B.box(3,.45,1,honey,[x,.23,z]);B.box(3.06,.05,1.06,teal,[x,.47,z]);for(let i=0;i<9;i++)B.sph(R(.22,.3),i%2?leafM:leafM2,[x-1.2+i*.3,.65+R(0,.12),z+R(-.2,.2)],[1,1.2,1]);for(let i=0;i<14;i++)B.sph(.06,[coral,mustard,white,balM[3]][i%4],[x-1.3+i*.2,.85+R(0,.1),z+R(-.25,.25)]);for(const s of[-1,1])B.box(3,.07,.4,LM(0x3a4a5a),[x,.45,z+s*.75]);}
+  for(let i=0;i<8;i++)fl(new THREE.PlaneGeometry(.6,.6),LM([0xf2785a,0xe8b84a,0x2aa8a0,0xff9ab8][i%4]),[-27.6+(i%2)*.7+(i>3?.35:0),.0118,6.4-Math.floor(i/2)*.75]);
+  // waiting area: long runner rug, backpack, toy truck, magazines
+  fl(new THREE.PlaneGeometry(1.8,11),LM(0xffffff,{map:ctex(64,256,(c,w,h)=>{c.fillStyle='#2a8a84';c.fillRect(0,0,w,h);c.fillStyle='#f4e2c4';c.fillRect(5,5,w-10,h-10);c.fillStyle='#e07a5a';for(let i=12;i<h-12;i+=22){c.beginPath();c.moveTo(w/2,i);c.lineTo(w-14,i+10);c.lineTo(w/2,i+20);c.lineTo(14,i+10);c.fill();}c.fillStyle='#2aa8a0';for(let i=23;i<h-12;i+=22){c.beginPath();c.arc(w/2,i,3,0,7);c.fill();}},[1,2])}),[-25.4,.0115,-2.2]);
+  B.a(new THREE.SphereGeometry(.2,12,8).scale(1,1.2,.7),LM(0xe8b84a),[-26.5,.22,2.2]);B.box(.2,.12,.05,coral,[-26.5,.2,2.36]);
+  B.box(.34,.12,.18,GL(0x4a8ad8,.3),[-24.6,.1,1.6],[0,.7,0]);B.box(.16,.1,.16,GL(0xffd04a,.3),[-24.66,.2,1.62],[0,.7,0]);for(const a of[-.12,.12])for(const d of[-.08,.08])B.cyl(.045,.045,.03,dark,[-24.6+a*Math.cos(.7)+d*Math.sin(.7),.045,1.6-a*Math.sin(.7)+d*Math.cos(.7)],[PI/2,.7,0],10);
+  for(let i=0;i<3;i++)B.box(.28,.01,.36,[coral,teal,white][i],[-25.0+i*.08,.02+i*.01,3.2],[0,i*.5,0]);
+  // ambulance bay: cones, puddles, drain, hatch box, stretcher at the back doors
+  const cone=(x,z)=>{B.cyl(.03,.17,.55,GL(0xff6a1a,.35),[x,.3,z],null,14);B.cyl(.12,.15,.08,LM(0xf4f4f0),[x,.32,z],null,14);B.box(.42,.04,.42,dark,[x,.02,z]);};
+  cone(-12.2,24.6);cone(-13.9,25.6);cone(-10.4,23.0);
+  const pud=new THREE.MeshStandardMaterial({color:0x3a4048,roughness:.02,metalness:.6,envMap:ENV,envMapIntensity:1,transparent:true,opacity:.75});for(const[x,z,s]of[[-12.8,23.2,1.3],[-11.0,25.8,.9],[-15.0,24.2,.8]]){const g=new THREE.CircleGeometry(.6,20);const p=g.attributes.position;for(let i=1;i<p.count;i++){const a=Math.atan2(p.getY(i),p.getX(i));const k=1+.3*Math.sin(a*3+x)+.15*Math.sin(a*5+z);p.setXY(i,p.getX(i)*k,p.getY(i)*k*.6);}fl(g,pud,[x,.03,z]);}
+  B.box(.7,.02,.5,LM(0xffffff,{map:ctex(64,48,(c,w,h)=>{c.fillStyle='#2a2c30';c.fillRect(0,0,w,h);c.fillStyle='#55585e';for(let i=4;i<w;i+=8)c.fillRect(i,4,4,h-8);})}),[-11.4,.03,22.0]);
+  for(let i=0;i<10;i++)B.box(.2,.012,3.2,yl,[-14+i*.7,.032,26.8],[0,.7,0]);B.box(7.2,.012,.18,yl,[-11,.032,25.4]);B.box(7.2,.012,.18,yl,[-11,.032,28.2]);
+  gur(-21.6,18.6);}
  // ---------- outside: canopy, ambulance bay, car park, other blocks, trees ----------
  terra(P,{w:900,d:900,cx:0,cz:0,sx:160,sz:160,h:(x,z)=>{const r=Math.max(Math.abs(x)-110,0)+Math.max(z-120,0)+Math.max(-z-130,0);return Math.min(r*.12,22)+nz(x,z)*1.2*cl(r/30)-.05;},col:(x,z)=>nz(x*2,z*2)>.5?0x86a862:0x76985a,tex:TX.grass,rep:150});
  const asT=ctex(512,512,(x,w,h)=>{x.fillStyle='#5e6064';x.fillRect(0,0,w,h);speck(x,w,h,3500,['#6c6e72','#4c4e52','#74706a'],1,4,.2,.6);for(let i=0;i<8;i++){x.strokeStyle='rgba(40,40,44,.35)';x.lineWidth=R(1,3);x.beginPath();x.moveTo(R(0,w),R(0,h));x.bezierCurveTo(R(0,w),R(0,h),R(0,w),R(0,h),R(0,w),R(0,h));x.stroke();}},[1,1]);const asM=LM(0xffffff,{map:rep(asT,24,7)});
  {const m=new THREE.Mesh(new THREE.PlaneGeometry(160,42).rotateX(-PI/2),asM);m.position.set(0,.015,34);m.receiveShadow=true;P.add(m);}
  B.box(64,.14,3,LM(0xffffff,{map:rep(TXS.pave,32,2)}),[0,.07,13.9]);for(const s of[-1,1])B.box(3,.14,40,LM(0xffffff,{map:rep(TXS.pave,2,20)}),[s*31.8,.07,-1]);B.box(66.6,.14,3,LM(0xffffff,{map:rep(TXS.pave,33,2)}),[0,.07,-15.8]);
  B.box(64,.16,.2,LM(0xd8d2c4),[0,.08,15.4]);
- const yl=LM(0xf2c230),wl=LM(0xf4f4f0);for(let i=0;i<8;i++)B.box(.25,.012,4.5,yl,[-23+i*1.4,.03,20],[0,.6,0]);B.box(12,.012,.2,yl,[-18,.03,17.5]);B.box(12,.012,.2,yl,[-18,.03,22.5]);
+ for(let i=0;i<8;i++)B.box(.25,.012,4.5,yl,[-23+i*1.4,.03,20],[0,.6,0]);B.box(12,.012,.2,yl,[-18,.03,17.5]);B.box(12,.012,.2,yl,[-18,.03,22.5]);
  for(let x=10;x<56;x+=3.2)B.box(.12,.012,5,wl,[x,.03,30]);for(let x=10;x<56;x+=3.2)B.box(.12,.012,5,wl,[x,.03,42]);for(let x=-56;x<-34;x+=3.2)B.box(.12,.012,5,wl,[x,.03,30]);
  // canopy: white slab, teal fascia, round columns
  B.box(17,.35,10,LM(0xfaf6ee),[-18,4.4,18]);B.box(16.6,.02,9.6,LM(0xffffff,{map:rep(ceilT,8,5)}),[-18,4.215,18]);for(let i=0;i<4;i++)for(const zz of[15.5,20.5])B.cyl(.22,.22,.03,lightM,[-24+i*4,4.2,zz],null,14);B.box(17.2,.5,.2,teal,[-18,4.4,23]);B.box(.2,.5,10,teal,[-26.6,4.4,18]);B.box(.2,.5,10,teal,[-9.4,4.4,18]);for(const a of[-8,8])for(const b of[16.5,22.4])B.cyl(.2,.2,4.3,cream,[-18+a,2.15,b]);
@@ -193,14 +224,15 @@ defSet('hospital',{title:'Hospital',desc:'Modern hospital: sunlit glass-roofed a
  const starT=ctex(128,128,(x,w,h)=>{x.translate(64,64);x.fillStyle='#2a5ad8';for(let i=0;i<3;i++){x.rotate(PI/3);x.beginPath();x.roundRect(-14,-56,28,112,6);x.fill();}x.fillStyle='#fff';x.fillRect(-3,-40,6,80);});
  const battM=LM(0xffffff,{map:battT}),chevM=LM(0xffffff,{map:chevT}),starM=new THREE.MeshLambertMaterial({map:starT,transparent:true,alphaTest:.5});
  const lr=new THREE.MeshBasicMaterial({color:new THREE.Color(1.6,.15,.12)}),lb=new THREE.MeshBasicMaterial({color:new THREE.Color(.2,.45,1.8)});
+ const cabT=ctex(128,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#c8e2f2');g.addColorStop(.45,'#7aa4c0');g.addColorStop(1,'#2a3e52');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.moveTo(20,0);x.lineTo(46,0);x.lineTo(10,h);x.lineTo(-16,h);x.fill();x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.moveTo(60,0);x.lineTo(70,0);x.lineTo(40,h);x.lineTo(30,h);x.fill();x.fillStyle='rgba(20,30,40,.5)';x.beginPath();x.arc(70,96,22,PI,2*PI);x.fill();x.fillRect(48,96,44,32);});const cabT2=cabT.clone();cabT2.needsUpdate=true;cabT.wrapS=cabT.wrapT=THREE.ClampToEdgeWrapping;cabT.repeat.set(1/1.9,1/.86);cabT.offset.set(-1.05/1.9,-1.62/.86);const cabG=new THREE.MeshStandardMaterial({map:cabT,roughness:.06,metalness:.25,envMap:ENV,envMapIntensity:.6}),winG=new THREE.MeshStandardMaterial({map:cabT2,roughness:.06,metalness:.25,envMap:ENV,envMapIntensity:.6});
  const ambulance=(x,z,ry)=>{const c=Math.cos(ry),s=Math.sin(ry),Q=(a,y,d)=>[x+a*c+d*s,y,z-a*s+d*c],R0=[0,ry,0],Wt=GL(0xfbfaf4,.25,.05),W=2.3;
   B.a(rboxA(4.15,W,2.45,.2,.07),Wt,Q(-1.05,1.86,0),R0);
   B.a(prof([[.95,.55],[3.45,.55],[3.52,1.18],[3.38,1.42],[2.95,1.55],[2.3,2.5],[.95,2.58]],2.2,.07),Wt,Q(0,0,0),R0);
-  B.a(prof([[1.05,1.62],[2.95,1.62],[2.39,2.44],[1.05,2.48]],2.26,0),VH.gl,Q(0,0,0),R0);
+  B.a(prof([[1.05,1.62],[2.95,1.62],[2.39,2.44],[1.05,2.48]],2.26,0),cabG,Q(0,0,0),R0);for(const sd of[-1,1]){B.box(.07,.88,.03,VH.trim,Q(2.05,2.05,sd*1.135),R0);B.box(1.9,.05,.03,VH.trim,Q(2.0,1.64,sd*1.135),R0);B.box(.05,.05,.03,GL(0xc8ccd0,.3,.8),Q(1.2,1.5,sd*1.12),R0);B.box(.9,.04,.03,VH.trim,Q(1.5,2.46,sd*1.135),R0);}B.box(.04,.05,2.0,VH.trim,Q(2.42,2.4,0),R0);
   for(const a of[2.55,-2.1])for(const sd of[-1,1])wheel(Q,R0,a,sd,.44,a>0?2.2:W);
   for(const sd of[-1,1]){const rs=sd<0?PI:0;B.a(new THREE.PlaneGeometry(3.9,.72),battM,Q(-1.05,1.45,sd*(W/2+.012)),[0,ry+rs,0]);B.a(new THREE.PlaneGeometry(1.25,.5),battM,Q(1.62,1.18,sd*1.112),[0,ry+rs,0]);
-   B.a(new THREE.PlaneGeometry(.75,.75),starM,Q(-2.3,2.45,sd*(W/2+.014)),[0,ry+rs,0]);B.box(.95,.5,.04,VH.gl,Q(-.35,2.5,sd*(W/2+.01)),R0);B.box(.04,1.0,.03,VH.trim,Q(.45,1.6,sd*1.112),R0);B.box(.18,.04,.04,VH.trim,Q(1.25,1.4,sd*1.13),R0);
-   B.box(.06,.05,.3,VH.trim,Q(2.45,1.92,sd*1.25),R0);B.box(.12,.34,.2,Wt,Q(2.45,1.95,sd*1.45),R0);B.box(.04,.5,.5,lr,Q(.88,2.95,sd*1.0),R0);
+   B.a(new THREE.PlaneGeometry(.75,.75),starM,Q(-2.3,2.45,sd*(W/2+.014)),[0,ry+rs,0]);B.box(.95,.5,.04,winG,Q(-.35,2.5,sd*(W/2+.01)),R0);B.box(1.03,.58,.03,VH.trim,Q(-.35,2.5,sd*(W/2+.005)),R0);B.box(.04,1.0,.03,VH.trim,Q(.45,1.6,sd*1.112),R0);B.box(.18,.04,.04,VH.trim,Q(1.25,1.4,sd*1.13),R0);
+   B.box(.06,.05,.3,VH.trim,Q(2.45,1.92,sd*1.25),R0);B.box(.1,.32,.2,VH.trim,Q(2.45,1.95,sd*1.42),R0);B.box(.02,.26,.16,GL(0xc8d8e4,.05,.9),Q(2.39,1.95,sd*1.42),R0);B.box(.04,.5,.5,lr,Q(.88,2.95,sd*1.0),R0);
    B.box(.06,.16,.34,VH.hl,Q(3.5,1.05,sd*.78),R0);B.box(.05,.36,.18,VH.tl,Q(-3.13,.95,sd*1.0),R0);B.box(.04,.14,.3,sd<0?lr:lb,Q(3.47,1.33,sd*.6),R0);B.box(.6,.12,.4,VH.trim,Q(1.55,.42,sd*.95),R0);}
   B.a(new THREE.PlaneGeometry(2.1,.5),chevM,Q(-3.135,.95,0),[0,ry-PI/2,0]);B.box(.04,1.5,.03,VH.trim,Q(-3.14,1.95,0),R0);for(const d of[-.55,.55]){B.box(.04,.55,.7,VH.gl,Q(-3.14,2.35,d),R0);B.box(.05,.06,.18,VH.trim,Q(-3.15,1.6,d*.25),R0);}
   B.box(.04,.3,.3,LM(0x2a5ad8),Q(-3.15,2.9,0),R0);B.box(.25,.3,W,VH.trim,Q(3.5,.62,0),R0);B.box(.05,.34,1.1,VH.trim,Q(3.5,1.0,0),R0);B.box(.3,.25,W+.05,VH.trim,Q(-3.18,.58,0),R0);B.box(.5,.08,W-.2,VH.trim,Q(-3.4,.5,0),R0);
@@ -232,7 +264,7 @@ defSet('hospital',{title:'Hospital',desc:'Modern hospital: sunlit glass-roofed a
  grass(P,4000,[-34,34,-34,-16.5],()=>0,()=>[0x86a862,0x76985a][Math.floor(R(0,2))]);
  for(let i=0;i<4;i++){B.box(2.4,.08,.6,honey,[-2+i*9,.45,-27]);for(const a of[-1,1])B.box(.08,.45,.5,dark,[-2+i*9+a,.22,-27]);}
  const road=new THREE.Mesh(new THREE.PlaneGeometry(800,10).rotateX(-PI/2),LM(0x55585c,{map:rep(asT,160,2)}));road.position.set(0,.02,62);road.receiveShadow=true;P.add(road);for(let x=-390;x<400;x+=8)B.box(4,.012,.18,wl,[x,.03,62]);
- B.done(P,INK1,[lightM,skyM,scrM,curtM,curt2,battM,chevM,starM,VH.gl,lr,lb,VH.hl,VH.tl]);
+ B.done(P,INK1,[lightM,lfrM,skyM,scrM,curtM,curt2,battM,chevM,starM,VH.gl,lr,lb,VH.hl,VH.tl]);
  const gg=GB.done(P,null);gg.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
  const brd=birds(P,6,[0,0,20],60,24,0x3a3a3a,1.2);
  S.tick=t=>{ecgT.offset.x=-t*.25;const on=fr(t*1.6)<.5;beacons.forEach((b,i)=>b.material.opacity=((i%2)?!on:on)?.85:.08);lampG.forEach((g,i)=>g.material.opacity=.28+.04*Math.sin(t*2+i));brd(t);};
@@ -247,5 +279,5 @@ defSet('hospital',{title:'Hospital',desc:'Modern hospital: sunlit glass-roofed a
   lookOut:[[-19.6,1.6,4.4],[-19.4,1.6,8.4],[-17.6,1.7,19],[-17.8,1.8,19],46,12],
   ambulanceBay:[[-10.5,1.1,27.5],[-12.6,1.3,27.8],[-17.2,1.6,18.5],[-18,1.8,18],46,12],
   highWide:[[18,17,46],[8,14,42],[-14,2,8],[-15,2,6],46,8]};
- S.orbit={c:[-20,2.4,-2.5],r:7.4,h:.3};
+ S.orbit={c:[-21,1.5,-1],r:5.5,h:.5};
 });

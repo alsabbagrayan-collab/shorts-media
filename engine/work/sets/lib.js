@@ -38,7 +38,7 @@ float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n2(p);p=p*2.03+vec2(
 void main(){vec3 v=normalize(d);float y=v.y;
  vec3 c=y>0.?mix(mix(hor,mid,smoothstep(0.,.22,y)),top,smoothstep(.18,.85,y)):mix(hor,hor*.86,smoothstep(0.,-.2,y));
  float sdo=max(dot(v,sd),0.);c+=sc*(pow(sdo,8.)*.35+pow(sdo,60.)*.5)*gl;
- if(st>0.&&y>0.){vec3 q=v*360.;vec3 i=floor(q);float r=fract(sin(dot(i,vec3(12.9898,78.233,37.719)))*43758.5453);float tw=.6+.4*sin(t*3.+r*40.);float s=step(.9975-.0035*st,r)*smoothstep(.5,0.,length(fract(q)-.5))*tw;c+=vec3(s)*st*smoothstep(0.,.25,y);
+ if(st>0.&&y>0.){vec3 q=v*360.;vec3 i=floor(q);float r=fract(sin(dot(i,vec3(12.9898,78.233,37.719)))*43758.5453);float tw=.6+.4*sin(t*3.+r*40.);float s=step(.9975-.0035*st,r)*pow(smoothstep(.3,0.,length(fract(q)-(fract(vec3(r*7.,r*13.,r*29.))*.4+.3))),2.)*(.6+r*2.)*tw;c+=vec3(s)*st*smoothstep(0.,.25,y);
   float mw=pow(max(0.,1.-abs(dot(v,normalize(vec3(.3,.5,-.8))))),18.)*st*.12;c+=vec3(.7,.75,1.)*mw*fbm(v.xz*9.);}
  float sun=smoothstep(.9992-.0012*ss,.9996-.0010*ss,dot(v,sd));c=mix(c,sc*1.6+.3,sun*step(0.,sd.y+.06));
  if(mo>.5){float md0=dot(v,md);float disc=smoothstep(.99935,.9996,md0);vec3 mv=normalize(cross(md,vec3(0,1,0)));float cr=fbm(vec2(dot(v,mv),v.y)*90.);c+=mc*pow(max(md0,0.),300.)*.4;c=mix(c,mc*(.85+.25*cr),disc);}

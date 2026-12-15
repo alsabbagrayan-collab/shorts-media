@@ -4,7 +4,7 @@ defSet('city',{title:'City',desc:'Rainy night downtown crossroads: neon shopfron
  mood:{sun:0x9aa6ff,si:.6,sd:[-.3,.62,-.75],h:1.35,hc:0x7a68c0,hg:0x2a2040,fog:0x2b1e4c,fn:40,ff:320,tint:[1,.97,1.06],css:'saturate(1.3) contrast(1.1) brightness(1.04)',warm:'rgba(90,40,170,.08)',leak:0,rays:0},
  sky:{top:0x060d2e,mid:0x22195a,hor:0x8a3e70,sun:[0,-.6,1],sunC:0x000000,glow:0,moon:[-.3,.5,-.81],moonC:0xf4f2ff,stars:1,
   cl:{cover:.3,cover2:.26,speed:.8,scale:1.2,shade:0x120e26,c:0x6a5a96,soft:.2},
-  ranges:[{c:0x2e2254,h:120,r:640,city:1},{c:0x1c1638,h:75,r:560,city:1}]},
+  ranges:[]},
  weather:'rain',wx:{n:4500,op:.5,c:0xc8d2ff}},(S,P)=>{
  const C=(r,g,b)=>new THREE.Color(r,g,b),NEO=[C(3,.35,1.3),C(.3,2.6,3),C(3,1.7,.4),C(1.4,.5,3),C(.6,3,.8)],SK=.15;
  // ---------- wet street shader: puddles, ripples, light pools and long coloured reflection streaks ----------
@@ -118,6 +118,8 @@ void main(){vec2 q=wp.xz;float ax=abs(q.x),az=abs(q.y);bool walk=wp.y>.08;
   for(let x=12+cw+.2;x<200;){const w=R(8,16),d=R(14,24),h=R(10,40)*(x>90?1.3:1);if(rnd()<.15){x+=3;continue;}L.push([sx*(x+w/2),sz*(12+d/2),w,d,h,sz>0?PI:0,1]);x+=w+R(0,.3);}
   for(let z=12+cd+.2;z<200;){const w=R(8,16),d=R(14,24),h=R(10,40)*(z>90?1.3:1);if(rnd()<.15){z+=3;continue;}L.push([sx*(12+d/2),sz*(z+w/2),w,d,h,sx>0?-PI/2:PI/2,1]);z+=w+R(0,.3);}
   for(let gx=46;gx<300;gx+=28)for(let gz=46;gz<300;gz+=28){if(rnd()<.12)continue;const w=R(14,22),d=R(14,22),far=Math.hypot(gx,gz);L.push([sx*(gx+R(-2,2)),sz*(gz+R(-2,2)),w,d,R(30,70)+far*R(.05,.45),R(-.05,.05),0]);}}
+ for(const ax of[0,1])for(const sg of[-1,1]){for(let k=0;k<9;k++){const along=R(208,310),across=R(-48,48),w=R(14,24),d=R(14,24),h=R(45,150);L.push([ax?across:sg*along,ax?sg*along:across,w,d,h,R(-.06,.06),0]);}
+  for(let k=0;k<14;k++){const a=R(0,2*PI),r=R(330,420);L.push([Math.cos(a)*r,Math.sin(a)*r,R(20,36),R(20,36),R(70,190),R(0,1.5),0]);}}
  L.forEach((q,i)=>bld(q[0],q[1],q[2],q[3],q[4],q[5],q[6],i));
  // tower crowns + LED edge strips on the tall back towers
  L.filter(q=>!q[6]&&q[4]>85).forEach((q,i)=>{const[x,z,w,d,h]=q,m=neonM[i%2?1:3];N.box(w+.5,.35,d+.5,m,[x,h-1.5,z]);N.box(w+.5,.25,d+.5,m,[x,h-4,z]);if(i%3===0)for(const a of[-1,1])for(const b of[-1,1])N.box(.3,h*.7,.3,neonM[i%3===0?0:1],[x+a*w/2,h*.62,z+b*d/2]);});
@@ -142,15 +144,15 @@ void main(){vec2 q=wp.xz;float ax=abs(q.x),az=abs(q.y);bool walk=wp.y>.08;
   glow(P,[x+ax*2.4,7.75,z+az*2.4],0xffb050,3.4,.85);const cn=new THREE.Mesh(new THREE.ConeGeometry(2.6,7.6,18,1,true),coneM);cn.position.set(x+ax*2.4,4,z+az*2.4);P.add(cn);if(Math.abs(x)<70&&Math.abs(z)<70)addL([x+ax*2.4,7.8,z+az*2.4],C(1,.6,.22),3.2);};
  for(let k=-5;k<=5;k++){if(!k)continue;const a=k*20-Math.sign(k)*2;lamp(a,7.9,0,-1);lamp(a+10*Math.sign(k),-7.9,0,1);lamp(7.9,a+10*Math.sign(k),-1,0);lamp(-7.9,a,1,0);}
  // traffic lights
- const sigOn={g:new THREE.MeshBasicMaterial({color:C(.3,2.8,1.2)}),r:new THREE.MeshBasicMaterial({color:C(3,.15,.1)}),y:new THREE.MeshBasicMaterial({color:C(3,1.8,.1)}),off:LM(0x1a1a1a)};
- const sigs=[];const lens=new THREE.CylinderGeometry(.15,.15,.06,16),hood=new THREE.CylinderGeometry(.19,.19,.3,16,1,true,0,PI);
+ const sigOn={g:new THREE.MeshBasicMaterial({color:C(.3,2.8,1.2)}),r:new THREE.MeshBasicMaterial({color:C(3,.15,.1)}),y:new THREE.MeshBasicMaterial({color:C(3,1.8,.1)})},sigOff={r:GL(0x4a0e0c,.2,.1),y:GL(0x4a3608,.2,.1),g:GL(0x0c3a1e,.2,.1)};
+ const sigs=[];const lens=new THREE.CylinderGeometry(.17,.17,.06,18),hood=new THREE.CylinderGeometry(.19,.19,.3,16,1,true,0,PI);
  const signal=(x,z,dx,dz,state)=>{B.cyl(.12,.16,6,sigB,[x,3,z]);const L2=5.5,hx2=x+dx*L2,hz=z+dz*L2;B.box(Math.abs(dx)*L2+.12,.14,Math.abs(dz)*L2+.12,sigB,[x+dx*L2/2,5.8,z+dz*L2/2]);
   const fx=dz?0:0,face=dz?[Math.sign(-dz)*0,0,0]:[0,0,0];const nx=dz!==0?(x>0?1:-1)*0:0;
   // heads face oncoming traffic: perpendicular to the arm
   const fdx=dz?(x>0?1:-1):0,fdz=dx?(z>0?1:-1):0;const rot=fdx?[0,0,PI/2]:[PI/2,0,0];
-  for(const off of[.35,.75]){const cx=x+dx*L2*off,cz=z+dz*L2*off;B.box(fdx?.4:.5,1.45,fdx?.5:.4,sigH,[cx,5.0,cz]);B.box(fdx?.05:.8,1.75,fdx?.8:.05,LM(0x15161a),[cx-fdx*.22,5.0,cz-fdz*.22]);
-   ['r','y','g'].forEach((k,j)=>{const y=5.45-j*.45,px=cx+fdx*.22,pz=cz+fdz*.22;N.a(lens,state===k?sigOn[k]:sigOn.off,[px,y,pz],rot);B.a(hood,hoodM,[px+fdx*.1,y,pz+fdz*.1],fdx?[0,0,PI/2]:[PI/2,0,0]);
-    if(state===k)glow(P,[px+fdx*.15,y,pz+fdz*.15],k==='g'?0x40ff90:0xff3020,.55,.45);});}
+  for(const off of[.35,.75]){const cx=x+dx*L2*off,cz=z+dz*L2*off;B.box(fdx?.4:.5,1.45,fdx?.5:.4,sigH,[cx,5.0,cz]);B.box(fdx?.05:.8,1.75,fdx?.8:.05,LM(0x15161a),[cx,5.0,cz]);
+   for(const f of[1,-1])['r','y','g'].forEach((k,j)=>{const y=5.45-j*.45,px=cx+f*fdx*.27,pz=cz+f*fdz*.27;if(state===k)N.a(lens,sigOn[k],[px,y,pz],rot);else B.a(lens,sigOff[k],[px,y,pz],rot);B.a(hood,hoodM,[px+f*fdx*.1,y,pz+f*fdz*.1],fdx?[0,0,PI/2]:[PI/2,0,0]);
+    if(state===k)glow(P,[px+f*fdx*.2,y,pz+f*fdz*.2],k==='g'?0x40ff90:0xff3020,1.2,.55);});}
   addL([x+dx*L2*.55+fdx*.3,5,z+dz*L2*.55+fdz*.3],state==='g'?C(.2,1.6,.7):C(1.8,.1,.06),2.4);
   B.box(.35,.5,.3,sigH,[x,3,z]);};
  signal(8.6,8.6,0,-1,'g');signal(-8.6,-8.6,0,1,'g');signal(-8.6,8.6,1,0,'r');signal(8.6,-8.6,-1,0,'r');
@@ -185,13 +187,15 @@ void main(){vec2 q=wp.xz;float ax=abs(q.x),az=abs(q.y);bool walk=wp.y>.08;
   for(const a of o.wheels)for(const sd of[-1,1]){b.a(new THREE.CylinderGeometry(wr*1.2,wr*1.2,.02,22,1,false,PI/2,PI).rotateX(PI/2),VH.arch,Q(a,wr,sd*(W/2+.012)),R0);b.a(new THREE.CylinderGeometry(wr,wr,.28,24).rotateX(PI/2),VH.tyre,Q(a,wr,sd*(W/2-.11)),R0);b.a(new THREE.CylinderGeometry(wr*.55,wr*.55,.04,16).rotateX(PI/2),VH.hub,Q(a,wr,sd*(W/2+.04)),R0);}
   for(const sd of[-1,1]){b.box(.06,.14,.34,lit?headM:LM(0xdddde8),Q(o.front,o.hy,sd*(W/2-.28)),R0);b.box(.06,.16,.3,lit?tailM:LM(0x7a1a1a),Q(o.rear,o.ty,sd*(W/2-.25)),R0);b.box(.06,.05,.24,VH.trim,Q(o.mir[0],o.mir[1]-.08,sd*(W/2+.08)),R0);b.box(.1,.16,.16,m,Q(o.mir[0],o.mir[1],sd*(W/2+.2)),R0);}
   b.box(.14,.2,W+.04,VH.trim,Q(o.front+.02,.38,0),R0);b.box(.14,.2,W+.04,VH.trim,Q(o.rear-.02,.38,0),R0);b.box(.05,.16,W*.45,VH.trim,Q(o.front,.62,0),R0);
-  if(taxi)b.box(.5,.22,.9,taxiTop,Q(-.3,o.roof+.11,0),R0);};
- for(const sg of[-1,1])for(let x=14;x<150;x+=R(5.2,9)){if(rnd()<.3)continue;const X=sg*x;if(Math.abs(Math.abs(X)%20-18)<2)continue;car(B,X,sg*5.35,sg>0?0:PI,Math.floor(R(0,8)),0);}
- for(const sg of[-1,1])for(let z=26;z<150;z+=R(5.2,9)){if(rnd()<.3)continue;car(B,sg*5.35,z*(rnd()<.5?1:-1),sg>0?-PI/2:PI/2,Math.floor(R(0,8)),0);}
+  if(taxi)b.box(.5,.22,.9,taxiTop,Q(-.3,o.roof+.11,0),R0);
+  if(o===SHP[2]){for(const sd of[-1,1]){const zz=sd*(W/2+.012);for(const a of[.95,-.55])b.box(.03,1.15,.02,VH.trim,Q(a,.9,zz),R0);b.box(1.5,.03,.02,VH.trim,Q(.2,.36,zz),R0);b.box(.22,.05,.03,VH.hub,Q(-.4,1.05,zz),R0);b.box(.18,.05,.03,VH.hub,Q(1.15,1.08,zz),R0);b.box(4.6,.04,.02,VH.trim,Q(-.05,1.2,zz),R0);}
+   for(const a of[-1.6,-.4,.8])b.box(.06,.06,W-.1,VH.trim,Q(a,o.roof+.12,0),R0);for(const d of[-.7,.7])b.box(3.2,.06,.06,VH.trim,Q(-.4,o.roof+.18,d),R0);b.box(.04,1.2,.03,VH.trim,Q(o.rear-.01,1.2,0),R0);}};
+ const PK=[[1.75,13.5],[1.75,19.5],[-1.75,-13.5],[-1.75,-19.8]];for(const sg of[-1,1])for(let x=14;x<150;x+=R(5.2,9)){if(rnd()<.3)continue;const X=sg*x;if(Math.abs(Math.abs(X)%20-18)<2)continue;PK.push([X,sg*5.35]);car(B,X,sg*5.35,sg>0?0:PI,Math.floor(R(0,8)),0);}
+ for(const sg of[-1,1])for(let z=26;z<150;z+=R(5.2,9)){if(rnd()<.3)continue;const Z=z*(rnd()<.5?1:-1);PK.push([sg*5.35,Z]);car(B,sg*5.35,Z,sg>0?-PI/2:PI/2,Math.floor(R(0,8)),0);}
  // waiting cars at the red light (cross street)
  for(const[x,z,ry]of[[1.75,13.5,PI/2],[1.75,19.5,PI/2],[-1.75,-13.5,-PI/2],[-1.75,-19.8,-PI/2]]){car(B,x,z,ry,Math.floor(R(0,8)),1);const f=[Math.cos(ry),-Math.sin(ry)];glow(P,[x+f[0]*2.3,.75,z+f[1]*2.3],0xfff0d0,2.6,.6);glow(P,[x-f[0]*2.3,.75,z-f[1]*2.3],0xff2020,1.6,.7);addL([x+f[0]*2.5,.8,z+f[1]*2.5],C(1.3,1.2,1),1.5);}
  // moving traffic on the main street
- const movers=[];for(let i=0;i<8;i++){const dir=i%2?1:-1,b=new Bld();car(b,0,0,0,i+1,1);const g=b.done(P,INK1);const gh=glow(g,[2.4,.72,0],0xfff0d0,3,.7),gt=glow(g,[-2.3,.74,0],0xff2020,1.8,.8);
+ const movers=[];for(let i=0;i<8;i++){const dir=i%2?1:-1,b=new Bld();car(b,0,0,0,[1,3,4,6,7,9,10,12][i],1);const g=b.done(P,INK1);const gh=glow(g,[2.4,.72,0],0xfff0d0,3,.7),gt=glow(g,[-2.3,.74,0],0xff2020,1.8,.8);
   movers.push({g,dir,z:dir*1.75,x0:R(-160,160),v:R(9,12)*(i<4?1:.9),lh:addL([0,.8,0],C(1.4,1.3,1.1),1.6),lt:addL([0,.8,0],C(1.2,.05,.05),.9)});}
  B.done(P,INK1,[roofM,curbM,gl2,scrM]);N.done(P,null);
  // ---------- glow pools / point lights for facades ----------
@@ -213,4 +217,17 @@ void main(){vec2 q=wp.xz;float ax=abs(q.x),az=abs(q.y);bool walk=wp.y>.08;
   rooftop:[[rs[0]+rs[3]/2-2,rs[1]+1.8,rs[2]+rs[4]/2-2],[rs[0]+rs[3]/2-1.5,rs[1]+2.2,rs[2]+rs[4]/2-1.2],[40,22,30],[44,26,36],46,10],
   highWide:[[-72,40,3],[-58,32,2],[25,0,-2],[25,0,-2],46,8]};
  S.orbit={c:[0,4.5,0],r:11,h:-2.2};
+ // ---- foreground dressing near every lens: cones, barriers, manholes on the road; bins, planters, boxes on the sidewalk
+ {const D=new Bld(),cone=GL(0xff6a1a,.35,.1,{envMapIntensity:.4}),wht=LM(0xf0f0f0),strM=LM(0xffffff,{map:stripe('#ff6a1a','#f4f4f4')}),soil=LM(0x2a1e18),shrub=LM(0x2a6a3a,{map:TX.leaf}),pot=GL(0x3a3a46,.4,.4);
+  const put=(x,z,ch,i)=>{if(PK.some(([a,b])=>Math.hypot(x-a,z-b)<3.4))return;const ax=Math.abs(x),az=Math.abs(z);if(ax>11.3&&az>11.3)return;
+   if(ax<7&&az<7)return;const walk=ax>7.4&&az>7.4,y=walk?SK:0,k=i%3;
+   if(!walk){if(Math.min(ax,az)<2.8)return;if(k!==2||ch<.95){D.cyl(.035,.17,.55,cone,[x,y+.28,z]);D.box(.36,.04,.36,cone,[x,y+.02,z]);D.cyl(.07,.12,.08,wht,[x,y+.33,z]);}
+    else if(k===1){D.box(1.4,.22,.06,strM,[x,y+.62,z],[0,ax<az?PI/2:0,0]);for(const q of[-.55,.55])D.box(.05,.7,.4,LM(0x2a2a30),[x+(ax<az?0:q),y+.35,z+(ax<az?q:0)],[0,ax<az?PI/2:0,0]);}
+    else{D.cyl(.4,.4,.03,mhM,[x,.012,z],null,24);D.cyl(.035,.17,.55,cone,[x+.7,y+.28,z+.5]);D.box(.36,.04,.36,cone,[x+.7,y+.02,z+.5]);}return;}
+   if(k===0){D.box(.9,.5,.9,pot,[x,y+.25,z]);D.box(.8,.05,.8,soil,[x,y+.5,z]);for(let q=0;q<4;q++)D.sph(.22,shrub,[x+R(-.2,.2),y+.65+q*.06,z+R(-.2,.2)]);}
+   else if(k===1){D.cyl(.28,.25,.85,GL(0x2a6a4a,.4),[x,y+.43,z]);D.cyl(.31,.31,.07,iron,[x,y+.88,z]);}
+   else{const m=[GL(0x2a4aa8,.35),GL(0xc8282e,.35),GL(0xe8b830,.4)][Math.floor(R(0,3))];D.box(.45,.95,.42,m,[x,y+.48,z]);D.box(.36,.22,.04,LM(0xddddee),[x,y+.78,z+(z>0?-.22:.22)]);}};
+  const lens=(p,l)=>{const ch=p[1];if(ch>5)return;const dx=l[0]-p[0],dz=l[2]-p[2],L=Math.hypot(dx,dz)||1,fx=dx/L,fz=dz/L;for(let i=0;i<4;i++){const d=R(ch<1.3?3.4:2.6,7),lat=(rnd()<.5?-1:1)*R(.14,.32)*d;put(p[0]+fx*d-fz*lat,p[2]+fz*d+fx*lat,ch,i);}};
+  for(const k in S.cams){const c=S.cams[k];lens(c[0],c[2]);lens(c[1],c[3]||c[2]);}
+  D.done(P,INK1);}
 });

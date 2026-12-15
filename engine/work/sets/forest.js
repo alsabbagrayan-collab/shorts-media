@@ -1,11 +1,18 @@
 // ===== FOREST: golden autumn afternoon. Orange/red/yellow canopy, winding dirt path, stream with a wooden bridge and stepping stones, low sun shafts, falling leaves.
 defSet('forest',{title:'Forest',desc:'Golden autumn afternoon in a deep forest clearing: winding dirt path, stream with a wooden bridge and stepping stones, mossy logs, ferns, mushrooms, sun shafts through red and gold trees.',
  pal:['#d2691e burnt orange','#b22a2a crimson','#f2b632 gold','#5f7f3a moss green','#6b4426 warm brown'],
- mood:{sun:0xffd488,si:3.2,sd:[.38,.36,-.88],h:1.6,hc:0xa8c4ec,hg:0x4a5a2c,fog:0x9fb8d0,fn:60,ff:620,tint:[1.02,1,.97],css:'saturate(1.22) contrast(1.1) brightness(1.03)',warm:'rgba(255,170,70,.06)',leak:.4,rays:.45,ink:.95},
- sky:{top:0x1c58c4,mid:0x5f9ee6,hor:0xdfe4dc,sun:[.38,.36,-.88],sunC:0xffe6a8,sunSize:1.7,glow:.55,cl:{cover:.34,cover2:.26,speed:.8,scale:1.1,c:0xffffff,shade:0xc4cce0},
+ mood:{sun:0xffd488,si:3.2,sd:[.38,.36,-.88],h:1.8,hc:0xa8c4ec,hg:0x4a5a2c,fog:0x9fb8d0,fn:60,ff:620,tint:[1.02,1,.97],css:'saturate(1.22) contrast(1.1) brightness(1.03)',warm:'rgba(255,170,70,.06)',leak:.4,rays:.45,ink:.95},
+ sky:{top:0x1c58c4,mid:0x5f9ee6,hor:0xdfe4dc,sun:[.38,.36,-.88],sunC:0x706040,sunSize:.5,glow:1.3,cl:{cover:.46,cover2:.36,speed:.8,scale:1.1,c:0xffffff,shade:0xc4cce0},
   ranges:[{c:0x6f86a8,h:70,r:660,rough:.8,snow:.12},{c:0x58745e,h:46,r:600,rough:1.2},{c:0x4a6040,h:30,r:560,rough:1.5}]},
  weather:'leaves',wx:{n:700,s:.16}},(S,P)=>{
  // ---------- layout ----------
+ // --- set-local helpers: foreground dressing along every cam (never in the lens path, kept under the sight line to the subject) ---
+ const dressCams=(cams,hgt,ok,n=16,dmax=11)=>{const out=[],path=[];for(const c of Object.values(cams))for(let u=0;u<=1.001;u+=.1)path.push([lerp(c[0][0],c[1][0],u),lerp(c[0][2],c[1][2],u)]);
+  for(const c of Object.values(cams))for(const e of[0,.5,1]){const p=c[0].map((v,i)=>lerp(v,c[1][i],e)),l=c[2].map((v,i)=>lerp(v,(c[3]||c[2])[i],e));const gy=hgt(p[0],p[2]);if(p[1]-gy>4.5)continue;
+   let dx=l[0]-p[0],dz=l[2]-p[2];const L=Math.hypot(dx,dz);if(L<1.5)continue;dx/=L;dz/=L;const hw=Math.tan((c[4]||46)*PI/360)*.5625;
+   for(let k=0;k<n;k++){const D=R(1.7,Math.min(dmax,L*.8));const lat=(rnd()<.5?-1:1)*R(.12,1.2)*hw*D;const x=p[0]+dx*D-dz*lat,z=p[2]+dz*D+dx*lat;if(!ok(x,z))continue;
+    if(path.some(q=>Math.hypot(q[0]-x,q[1]-z)<.85))continue;const y=hgt(x,z),sl=p[1]+(l[1]-p[1])*D/L;const mh=Math.min(sl-y-.3,(p[1]-gy)*.7+.15);if(mh<.1)continue;out.push([x,y,z,mh,R(0,6.3),D]);}}return out;};
+
  const px=z=>7*Math.sin(z*.045+.5)+3*Math.sin(z*.11);                 // path centre x at z
  const sz=x=>-12+4*Math.sin(x*.05+1)+2*Math.sin(x*.13);                // stream centre z at x
  let BZ=-12;for(let i=0;i<30;i++)BZ=sz(px(BZ));const BX=px(BZ);       // bridge crossing
@@ -26,16 +33,16 @@ defSet('forest',{title:'Forest',desc:'Golden autumn afternoon in a deep forest c
  fT({cz:-4,h:hgt,ts:5,tex:litterTx,col:(x,z,y,s)=>{const pd=pathD(x,z),sd=strD(x,z);if(sd<2.4)return y<-.6?0x4a5a48:0x4f7a34;if(pd<1.4&&z>-80&&z<70)return 0xc8a070;if(pd<2.1&&z>-80&&z<70)return 0x8f9a48;const m=nz(x*2.3,z*2.3,3),m2=nz(x*5.1+40,z*5.1,2);return m>.35?(m2>0?0x5f9234:0x4f8030):m>-.25?(m2>.3?0xd0a43a:0x7a9a38):m>-.65?(m2>0?0xb0402c:0xc89a3a):0x6a8a34;}});
  water(P,640,46,[0,WY,-12],{deep:0x123236,shal:0x255652,sky:0x7898a8,rs:1.4,amp:.9,glint:.12});
  // ---------- trees ----------
- const canopy=(n,det,spread)=>{const gs=[],c=new THREE.Color();for(let i=0;i<n;i++){const r=R(.85,1.3)*(det<2?1.15:1),g=new THREE.IcosahedronGeometry(r,det);const p=g.attributes.position;const q=[R(-spread,spread),R(2.4,4.1),R(-spread,spread)];
+ const canopy=(n,det,spread)=>{const gs=[],c=new THREE.Color();for(let i=0;i<n;i++){const r=R(.6,1.45)*(det<2?1.15:1),g=new THREE.IcosahedronGeometry(r,det);const p=g.attributes.position;const q=[R(-spread,spread),R(2.4,4.1),R(-spread,spread)];
    for(let j=0;j<p.count;j++){const x=p.getX(j),y=p.getY(j),z=p.getZ(j),f=1+.14*Math.sin(x*9+i)*Math.sin(y*8)*Math.sin(z*9+2);p.setXYZ(j,x*f,y*f*.85,z*f);}const nn=g.attributes.normal;for(let j=0;j<p.count;j++){const v=new THREE.Vector3(p.getX(j),p.getY(j)/.7,p.getZ(j)).normalize();nn.setXYZ(j,v.x,v.y,v.z);}g.translate(...q);
-   const tint=[R(.9,1.08),R(.78,1.12),R(.8,1)];const col=[];for(let j=0;j<p.count;j++){const v=cl((p.getY(j)-1.6)/3.4),k2=.5+.6*v;c.setRGB(k2*tint[0],k2*tint[1],k2*tint[2]*.9);col.push(c.r,c.g,c.b);}g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));gs.push(g);}return mergeGeometries(gs);};
+   const tint=[R(.9,1.08),R(.78,1.12),R(.8,1)];const col=[];for(let j=0;j<p.count;j++){const v=cl((p.getY(j)-1.6)/3.4),k2=.64+.48*v;c.setRGB(k2*tint[0],k2*tint[1],k2*tint[2]*.9);col.push(c.r,c.g,c.b);}g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));gs.push(g);}return mergeGeometries(gs);};
  const trunkGeo=(()=>{const L=new THREE.LatheGeometry([[.52,-.3],[.42,0],[.26,.35],[.2,1],[.17,2],[.14,2.9],[.1,3.6],[0,3.7]].map(q=>new THREE.Vector2(...q)),10);const gs=[L.toNonIndexed()];
   for(let i=0;i<3;i++){const b=new THREE.CylinderGeometry(.04,.08,1.5,6).translate(0,.75,0);b.rotateZ(.75);b.rotateY(i*2.1+.4);b.translate(0,2.1+i*.35,0);gs.push(b.toNonIndexed());}return mergeGeometries(gs);})();
  const leafMat=LM(0xffffff,{vertexColors:true,map:leafTx}),barkMat=LM(0xffffff,{map:barkTx});
  const CAN=[canopy(8,2,1.15),canopy(7,2,.95),canopy(9,2,1.3)],FAR=[canopy(4,1,1),canopy(5,1,1.1)],FAR2=canopy(3,0,.9);
  const AUT=[0xf2b632,0xb8242a,0xe09a20,0xf6d040,0x9e1f30,0xc8302a,0xf0c040,0xd8582a,0xa8b040,0x6f9a3a,0xf4c850,0xa02838];
  const ok=(x,z,pm=3.2,sm=3.8)=>pathD(x,z)>pm&&strD(x,z)>sm;
- const near=[],mid=[],far=[];const KEEP=[];const clear=(x,z,r=1.6)=>KEEP.every(k=>Math.hypot(k[0]-x,k[1]-z)>r);
+ const near=[],mid=[],far=[],cons=[],consF=[],CON=[0x5a7a40,0x4a6a38,0x6a8a44];const KEEP=[];const clear=(x,z,r=1.6)=>KEEP.every(k=>Math.hypot(k[0]-x,k[1]-z)>r);
  const hero=[-14,hgt(-14,-26),-26];const heroT=[hero[0],hero[1]-.1,hero[2],4.1,.4,0xee8a2a];
  const LOGS=[[12.5,1,.3,5.5,.45],[-14,4,.2,6.5,.5],[13,-22,-.4,5,.4],[-6,14,-.9,4.5,.38]];
  const SX=-24,SZ=sz(SX),LG=LOGS[0],LY=hgt(LG[0],LG[1]);
@@ -43,7 +50,7 @@ defSet('forest',{title:'Forest',desc:'Golden autumn afternoon in a deep forest c
   lowPath:[[10.6,hgt(10.6,22)+.75,22],[9.6,hgt(9.6,11)+.9,11],[BX,2.2,BZ],[BX,2.6,BZ-4],44,16],
   bridgeGlide:[[-9,hgt(-9,-4)+1.9,-3.5],[-6,hgt(-6,-3)+2.1,-2.5],[BX,.7,BZ],[BX+.5,.9,BZ-1],42,14],
   shaftsPush:[[3,hgt(3,18)+1.8,18],[1.5,hgt(1.5,6)+2.4,6],[-2,4.5,-22],[-3,5.5,-26],48,12],
-  logClose:[[LG[0]+2.6,LY+.55,LG[1]+4.2],[LG[0]+1.7,LY+.6,LG[1]+3.3],[LG[0]+.3,LY+.35,LG[1]+1.2],[LG[0]-.4,LY+.45,LG[1]+1],40,18],
+  logClose:[[LG[0]+2.6,LY+1.05,LG[1]+4.2],[LG[0]+1.7,LY+1.1,LG[1]+3.3],[LG[0]+.3,LY+.3,LG[1]+1.2],[LG[0]-.4,LY+.4,LG[1]+1],40,11],
   streamStones:[[SX+.3,hgt(SX+.3,SZ+5)+.6,SZ+5],[SX+.1,WY+.95,SZ+2.6],[SX,WY,SZ-2],[SX,WY+.3,SZ-4],44,14],
   heroRise:[[-5,hgt(-5,-14)+1.2,-14],[-5.8,hgt(-5.8,-15)+1.7,-15],[hero[0],2.5,hero[2]],[hero[0]+1,5,hero[2]+1],50,10],
   sunCrane:[[6,14,13],[3,34,9],[14,12,-40],[34,40,-80],48,6],
@@ -51,13 +58,13 @@ defSet('forest',{title:'Forest',desc:'Golden autumn afternoon in a deep forest c
  for(const c of[cams.logClose,cams.bridgeGlide])for(const e of[0,1]){const p=c[e],l=c[e+2],d=Math.hypot(l[0]-p[0],l[2]-p[2]);for(let k=.6;k<Math.min(d-.8,4);k+=.6)KEEP.push([p[0]+(l[0]-p[0])/d*k,p[2]+(l[2]-p[2])/d*k]);}
  for(let x=-5;x<=5;x+=2.5)for(let z=10;z<=28;z+=2.5)KEEP.push([x,z]);
  for(const c of Object.values(cams))for(let u=0;u<=1;u+=.1)KEEP.push([lerp(c[0][0],c[1][0],u),lerp(c[0][2],c[1][2],u)]);
- for(let i=0;i<2600&&near.length<150;i++){const a=R(0,6.283),r=R(23,48),x=Math.sin(a)*r,z=-4+Math.cos(a)*r;if(!ok(x,z)||Math.hypot(x-hero[0],z-hero[2])<8||!clear(x,z,3))continue;if(near.some(q=>Math.hypot(q[0]-x,q[2]-z)<4.2))continue;near.push([x,hgt(x,z)-.1,z,R(2.4,3.7),R(0,6.3),AUT[Math.floor(R(0,AUT.length))]]);}
- for(let i=0;i<9000&&mid.length<900;i++){const a=R(0,6.283),r=R(46,130),x=Math.sin(a)*r,z=-4+Math.cos(a)*r;if(!ok(x,z,2.6,3.5)||!clear(x,z,3))continue;mid.push([x,hgt(x,z)-.1,z,R(2.6,3.8),R(0,6.3),AUT[Math.floor(R(0,AUT.length))]]);}
- for(let i=0;i<5200;i++){const a=R(0,6.283),r=R(125,500),x=Math.sin(a)*r,z=-4+Math.cos(a)*r;if(strD(x,z)<4)continue;far.push([x,hgt(x,z)-.3,z,R(3,4.6),R(0,6.3),AUT[Math.floor(R(0,AUT.length))]]);}
+ for(let i=0;i<2600&&near.length<150;i++){const a=R(0,6.283),r=R(23,48),x=Math.sin(a)*r,z=-4+Math.cos(a)*r;if(!ok(x,z)||Math.hypot(x-hero[0],z-hero[2])<8||!clear(x,z,3))continue;if(near.some(q=>Math.hypot(q[0]-x,q[2]-z)<4.2))continue;near.push([x,hgt(x,z)-.1,z,R(2.4,3.7),R(0,6.3),AUT[Math.floor(R(0,AUT.length))],R(.8,1.3)]);}
+ for(let i=0;i<9000&&mid.length<900;i++){const a=R(0,6.283),r=R(46,130),x=Math.sin(a)*r,z=-4+Math.cos(a)*r;if(!ok(x,z,2.6,3.5)||!clear(x,z,3))continue;if(rnd()<.2)cons.push([x,hgt(x,z)-.2,z,R(1.9,2.9),R(0,6.3),CON[Math.floor(R(0,3))],R(.9,1.25)]);else mid.push([x,hgt(x,z)-.1,z,R(2.6,3.8),R(0,6.3),AUT[Math.floor(R(0,AUT.length))],R(.75,1.35)]);}
+ for(let i=0;i<5200;i++){const a=R(0,6.283),r=R(125,500),x=Math.sin(a)*r,z=-4+Math.cos(a)*r;if(strD(x,z)<4)continue;if(rnd()<.2)consF.push([x,hgt(x,z)-.3,z,R(2.4,3.6),R(0,6.3),CON[Math.floor(R(0,3))],R(.9,1.3)]);else far.push([x,hgt(x,z)-.3,z,R(3,4.6),R(0,6.3),AUT[Math.floor(R(0,AUT.length))],R(.7,1.4)]);}
  scat(P,canopy(12,3,1.3),leafMat,1,()=>heroT);scat(P,trunkGeo,barkMat,1,()=>[...heroT.slice(0,5),0xffffff]);scat(P,trunkGeo,INK1,1,()=>[...heroT.slice(0,5),0xffffff],0);CAN.forEach((g,q)=>{const L=near.filter((_,i)=>i%3===q);scat(P,g,leafMat,L.length,i=>L[i]);});
  scatInk(P,trunkGeo,barkMat,near.length,i=>[...near[i].slice(0,5),0xffffff]);
  FAR.forEach((g,q)=>{const L=mid.filter((_,i)=>i%2===q);scat(P,g,leafMat,L.length,i=>L[i],0);});scat(P,trunkGeo,barkMat,mid.length,i=>[...mid[i].slice(0,5),0xffffff],0);
- scat(P,FAR2,leafMat,far.length,i=>far[i],0);
+ scat(P,FAR2,leafMat,far.length,i=>far[i],0);scat(P,pineGeo(0,5),pineM,cons.length,i=>cons[i],0);{const pf=pineGeo(0,3);pf.scale(1,1.45,1);scat(P,pf,pineM,consF.length,i=>consF[i],0);}
  // ---------- forest floor ----------
  const inClear=(x,z)=>Math.hypot(x,z+4)<60;
  const leafG=(()=>{const sh=new THREE.Shape();sh.moveTo(-.13,0);sh.quadraticCurveTo(0,.09,.13,0);sh.quadraticCurveTo(0,-.09,-.13,0);return new THREE.ShapeGeometry(sh,3).rotateX(-PI/2);})();
@@ -82,16 +89,31 @@ defSet('forest',{title:'Forest',desc:'Golden autumn afternoon in a deep forest c
  scatInk(P,rockG[2],rockM,stones.length,i=>[stones[i][0],WY-.02,stones[i][2],.42,i,0xb8b4a0,.85]);scat(P,new THREE.SphereGeometry(1,10,5,0,2*PI,0,PI/2),LM(0x6f9a3a),stones.length,i=>[stones[i][0]+.1,WY+.24,stones[i][2]+.04,.16,0,0xffffff,.3],0);
  // mushrooms (red with white spots, and tan ones) round logs and tree bases
  const capG=new THREE.SphereGeometry(1,14,7,0,2*PI,0,PI/2).scale(1,.62,1),stemG=new THREE.CylinderGeometry(.42,.55,1.4,8).translate(0,.7,0),dotG=new THREE.IcosahedronGeometry(.16,0);
- const mush=[],dots=[];const addM=(x,z,n)=>{for(let k=0,tr=0;k<n&&tr<40;tr++){const xx=x+R(-.8,.8),zz=z+R(-.8,.8),s=R(.07,.15);if(mush.some(q=>Math.hypot(q[0]-xx,q[2]-zz)<(q[3]+s)*2.4))continue;if(LOGS.some(([lx,lz,lry,lL,lr])=>{const dx=xx-lx,dz=zz-lz,ax=Math.cos(lry),az=-Math.sin(lry),al=dx*ax+dz*az;return Math.abs(al)<lL/2+.4&&Math.hypot(dx-al*ax,dz-al*az)<lr+s*2.4;}))continue;k++;const y=hgt(xx,zz)-.02,red=rnd()<.6;mush.push([xx,y,zz,s,R(0,6),red?0xd02a2a:0xd8a060]);if(red)for(let d=0;d<6;d++){const a=d/6*6.28+R(-.3,.3),rr=d%2?R(.25,.4):R(.55,.72);dots.push([xx+Math.cos(a)*rr*2.2*s,y+s*1.35+1.364*s*Math.sqrt(1-rr*rr)-.04*s,zz+Math.sin(a)*rr*2.2*s,s]);}}};
+ const mush=[],dots=[];const addM=(x,z,n)=>{for(let k=0,tr=0;k<n&&tr<40;tr++){const xx=x+R(-.8,.8),zz=z+R(-.8,.8),s=R(.07,.15);if(mush.some(q=>Math.hypot(q[0]-xx,q[2]-zz)<(q[3]+s)*2.4))continue;if(LOGS.some(([lx,lz,lry,lL,lr])=>{const dx=xx-lx,dz=zz-lz,ax=Math.cos(lry),az=-Math.sin(lry),al=dx*ax+dz*az;return Math.abs(al)<lL/2+.4&&Math.hypot(dx-al*ax,dz-al*az)<lr+s*2.4;}))continue;k++;const y=hgt(xx,zz)-.02,red=rnd()<.6;mush.push([xx,y,zz,s,R(0,6),red?0xd02a2a:0xd8a060]);if(red){const nd=7+Math.floor(R(0,3));for(let d=0;d<nd;d++){const a=d/nd*6.28+R(-.3,.3),rr=d===0?R(0,.12):d%2?R(.3,.5):R(.6,.8);const ux=Math.cos(a)*rr,uy=.62*Math.sqrt(1-rr*rr),uz=Math.sin(a)*rr;const nv=new THREE.Vector3(ux,uy/(.62*.62),uz).normalize();const eu=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),nv));const k=2.2*s;dots.push([xx+ux*k+nv.x*.03*s,y+s*1.35+uy*k+nv.y*.03*s,zz+uz*k+nv.z*.03*s,s*R(.26,.4),eu.y,0xfffaf0,.28,eu.x,eu.z]);}}}};
  // ---------- mossy logs ----------
- const lb=new Bld(),logM=LM(0xffffff,{map:rep(barkTx,1,2)}),ringM=LM(0xe0c090),mossM=LM(0x6a9a3a,{map:rep(TX.leaf,2,1)});
- LOGS.forEach(([x,z,ry,L,r])=>{const y=hgt(x,z)+r*.8;lb.a(new THREE.CylinderGeometry(r,r*1.06,L,14,1),logM,[x,y,z],[0,ry,PI/2]);for(const s of[-1,1])lb.a(new THREE.CircleGeometry(r*.96,14),ringM,[x+Math.cos(ry)*s*(L/2+.01),y,z-Math.sin(ry)*s*(L/2+.01)],[0,ry+s*PI/2,0]);
-  for(let k=0;k<7;k++){const al=(k/6-.5)*L*.75+R(-.2,.2),sc=R(.7,1.15);lb.sph(r*.42*sc,mossM,[x+Math.cos(ry)*al,y+r*.86,z-Math.sin(ry)*al],[1.5,.42,1.25]);}for(let k=0;k<3;k++){const al=R(-.3,.3)*L;lb.sph(r*.26,mossM,[x+Math.cos(ry)*al+Math.sin(ry)*r*.75,y+r*.45,z-Math.sin(ry)*al+Math.cos(ry)*r*.75],[1.4,.7,.5]);}addM(x+Math.sin(ry)*(r+.5),z+Math.cos(ry)*(r+.5),5);});
- lb.done(P,INK1,[ringM]);
+ const lb=new Bld(),ringTx=ctex(128,128,(x,w,h)=>{x.fillStyle='#e6c898';x.fillRect(0,0,w,h);for(let r=58;r>2;r-=R(3,6)){x.strokeStyle=`rgba(${R(130,170)|0},${R(85,110)|0},55,.6)`;x.lineWidth=R(1,2.2);x.beginPath();x.ellipse(64,64,r,r*R(.93,1),0,0,7);x.stroke();}x.strokeStyle='rgba(90,55,30,.55)';x.lineWidth=2;for(let i=0;i<4;i++){const a=R(0,6.3);x.beginPath();x.moveTo(64,64);x.lineTo(64+Math.cos(a)*R(30,58),64+Math.sin(a)*R(30,58));x.stroke();}x.lineWidth=9;x.strokeStyle='#5a3a22';x.beginPath();x.arc(64,64,60,0,7);x.stroke();});
+ const bark2=ctex(256,256,(x,w,h)=>{x.fillStyle='#a8865f';x.fillRect(0,0,w,h);for(let i=0;i<44;i++){const a=rnd()*w;x.fillStyle=`rgba(${R(55,80)|0},${R(35,50)|0},${R(20,30)|0},${R(.55,.85)})`;x.beginPath();x.moveTo(a,0);for(let y=0;y<=h;y+=16)x.lineTo(a+Math.sin(y*.05+i)*4,y);for(let y=h;y>=0;y-=16)x.lineTo(a+R(2,5)+Math.sin(y*.05+i)*4,y);x.fill();}for(let i=0;i<90;i++){x.fillStyle='rgba(240,220,190,.3)';x.fillRect(rnd()*w,rnd()*h,R(2,6),R(8,30));}});
+ const mossTx=ctex(256,256,(x,w,h)=>{x.clearRect(0,0,w,h);for(let i=0;i<4000;i++){const u=rnd()*w,v=rnd()*h,cv=Math.exp(-Math.pow((u-w/2)/(w*.26),4));if(rnd()>cv)continue;x.fillStyle=['#7aa83c','#6a9a36','#94b84a','#86b040','#a8c858'][i%5];x.beginPath();x.ellipse(u,v,R(3,9),R(3,7),R(0,3),0,7);x.fill();}for(let i=0;i<700;i++){const u=w/2+R(-50,50),v=rnd()*h;x.fillStyle='rgba(205,235,130,.8)';x.fillRect(u,v,2,2);}});
+ const ringM=LM(0xffffff,{map:ringTx}),mossM=LM(0xffffff,{map:mossTx,alphaTest:.45,side:THREE.DoubleSide}),fungM=LM(0xe8c08a),stubM=LM(0xffffff,{map:rep(bark2,1,1)});const logTufts=[];
+ LOGS.forEach(([x,z,ry,L,r],li)=>{const y=hgt(x,z)+r*.78,ax=[-Math.cos(ry),0,Math.sin(ry)],sd=[Math.sin(ry),0,Math.cos(ry)];const at=(al,up,side)=>[x+ax[0]*al+sd[0]*side,y+up,z+ax[2]*al+sd[2]*side];
+  const g=new THREE.CylinderGeometry(r,r*1.07,L,24,14,true);{const p=g.attributes.position;for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),th=Math.atan2(X,Z),al=Y/L;const f=1+.03*Math.sin(th*6+al*5+li)+.02*Math.sin(al*17+li*2)+.06*Math.exp(-Math.pow((al-.2)*10,2))*Math.max(0,Math.cos(th-1.2));p.setXYZ(i,X*f,Y,Z*f);}g.computeVertexNormals();}
+  lb.a(g,LM(0xffffff,{map:rep(bark2,2,Math.max(1,L/2.6))}),[x,y,z],[0,ry,PI/2]);
+  for(const s of[-1,1])lb.a(new THREE.CircleGeometry(r*(s>0?1.07:1)*.985,24),ringM,[x+Math.cos(ry)*s*(L/2-.01),y,z-Math.sin(ry)*s*(L/2-.01)],[0,ry+s*PI/2,0]);
+  lb.a(new THREE.CylinderGeometry(r*1.07,r*1.14,L*.8,22,6,true,PI/2-1.2,2.4),mossM,[x,y,z],[0,ry,PI/2]);
+  for(let k=0;k<4;k++){const al=R(-.4,.4)*L,sg=k%2?1:-1;lb.sph(r*R(.22,.32),fungM,at(al,r*R(-.15,.25),sg*r*1.0),[1,.28,1]);}
+  for(let k=0;k<2;k++){const al=R(-.35,.35)*L;lb.cyl(.05,.09,R(.4,.8),stubM,at(al,r*.85,(k?1:-1)*r*.3),[k?.5:-.5,ry,0],7);}
+  for(let k=0;k<26;k++){const al=R(-.38,.38)*L,sw=R(-.35,.35)*r;logTufts.push([...at(al,Math.sqrt(Math.max(0,r*r-sw*sw))*1.04,sw),R(.35,.6),R(0,6),[0x7aa83c,0x94b84a,0x5f9032][k%3]]);}
+  addM(x+Math.sin(ry)*(r+.5),z+Math.cos(ry)*(r+.5),5);});
+ scat(P,tuftG,tuftM,logTufts.length,i=>logTufts[i],0);
+ lb.done(P,INK1,[ringM,mossM]);
  near.slice(0,40).forEach((q,i)=>{if(i%3===0)addM(q[0]+1.1,q[2]+.8,3);});addM(-2,6,4);addM(4,-4,3);
+ const DR=dressCams(cams,hgt,(x,z)=>strD(x,z)>2.3&&Math.hypot(x-BX,z-BZ)>5.5,20);const dLeaf=[],dFern=[],dRock=[];
+ DR.forEach(([x,y,z,mh,ry],i)=>{for(let k=0;k<16;k++){const xx=x+R(-.8,.8),zz=z+R(-.8,.8);dLeaf.push([xx,hgt(xx,zz)+.035,zz,R(.8,1.5),R(0,6.3),AUT[Math.floor(R(0,AUT.length))],1,R(-.3,.3),R(-.3,.3)]);}
+  const k=i%4,onPath=pathD(x,z)<1.5;if(!onPath&&k!==1)dFern.push([x,y,z,Math.min(R(.55,1.05),mh/.85),ry,[0x5f8a3a,0x7a9a3a,0xb09a40,0x6a8a40,0xc08a3a][i%5]]);else dRock.push([x,y+.02,z,Math.min(R(.12,.32),mh/.8),ry,[0xb8b098,0xa8a088,0xc4bca4][i%3]]);if(i%9===4&&!onPath&&mh>.3)addM(x+R(-.5,.5),z+R(-.5,.5),1);});
+ scat(P,leafG,LM(0xffffff,{side:THREE.DoubleSide}),dLeaf.length,i=>dLeaf[i],0);scat(P,fernG,fernM,dFern.length,i=>dFern[i]);scatInk(P,rockG[0],rockM,dRock.length,i=>dRock[i]);
  scatInk(P,stemG,LM(0xf4ead8),mush.length,i=>[mush[i][0],mush[i][1],mush[i][2],mush[i][3],0,0xffffff]);
  scatInk(P,capG,GL(0xffffff,.45),mush.length,i=>[mush[i][0],mush[i][1]+mush[i][3]*1.35,mush[i][2],mush[i][3]*2.2,mush[i][4],mush[i][5]]);
- scat(P,dotG,LM(0xffffff),dots.length,i=>[dots[i][0],dots[i][1],dots[i][2],dots[i][3]*1.1,R(0,6),0xfffaf0,.55],0);
+ scat(P,new THREE.SphereGeometry(1,12,6),LM(0xffffff,{emissive:0x8a8278}),dots.length,i=>dots[i],0);
  // ---------- wooden bridge over the stream ----------
  const bb=new Bld(),pl=LM(0xd9b48a,{map:rep(TXS.plank,.4,.4)}),bw=LM(0x9a6a40,{map:TX.wood}),bw2=LM(0x7a5030,{map:TX.wood});
  const BL=9,by=t=>.55+.4*Math.sin((t+.5)*PI);                       // deck arch along its length, t -.5..+.5
