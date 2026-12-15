@@ -79,11 +79,17 @@ Sizes: `c.d.H` total height, `c.d.legL`, `c.d.armL`, `c.d.hr` head radius, `c.d.
 ## Preview (`cast_preview.js`)
 
 `?src=cast_main&mode=...`
-- `lineup[&who=a,b]` — all characters, 360° orbit for t<8, then a top view.
+- `lineup[&who=a,b]` — all characters in staggered rows (shortest in front, back-row neighbours in the
+  gaps), each turning on the spot (turntable) under a fixed camera for t<8, then a top view. Spacing is
+  computed from the real bounding boxes, so nobody overlaps on screen at any turn angle.
 - `act&who=pip&act=walk[&r=dist]` — one action, camera steps 45° each second.
   Extra acts: `walkpath`, `runpath` (walkTo on a curved path), `sword`.
 - `faces[&who=a,b,c]` — three stacked head panels, one expression per second (16), then 3/4 views.
 - `moves&who=pip` — every action for 3 s each with props (box, lantern, crate, bench, ladder).
+- `views&who=val[&act=sit]` — 5 stacked panels of one action: 0°, 90°, 180°, 270° and from above.
+  Without `act`, still t = action index (idle,talk,walk,run,sneak,jump,fall,crawl,climb,push,carry,hold,
+  sit,lie,fight,wave,point,cheer), pose time 0.4 s + fraction of t × 2.
+- `dbg&who=a` — no picture; prints `DBG` lines (right-hand IK targets before/after castAvoid, joints).
 - `probe&who=a,b` — no picture; prints `PROBE {...}` lines (console.error): carry palm centres in
   box space and min/max footY per action over 2 s. Use to check contact numerically.
 - `&set=harbor` shows the harbour set instead of the studio floor.
@@ -99,12 +105,25 @@ Render: `CHROME=/tmp/chromium Q='src=cast_main&mode=lineup' OUT=/tmp/cast/lineup
 - Beards (`CAST_ACC.beard`, `castBeard`) are one smooth displaced volume on the jaw with a scalloped top edge
   below the mouth, lumps and a strand texture, plus a two-lobe moustache above the lip. `big:true` (Redbeard)
   hangs to the chest. The mouth stays visible in every expression.
-- The knight helmet is a shell with the face opening cut out and a rolled rim; the bob is a shell the same way.
+- The knight helmet is a shell with the face opening cut out and a rolled rim; its gold band is a tube loop on the shell.
+- Hair (`castHair`, `castHairShell`, `castLock`): a shell grown from the head surface whose sphere pole sits at
+  the crown, so the texture strands and the lock ridges (cos(N·φ) thickness) radiate from the crown; the hairline
+  is scalloped into pointed lock tips; a parting groove; per-style volume. Strand colour map `CAST_TX.hairC` +
+  normal map `CAST_TX.hairN`. Styles add real locks: swoop (front tufts), bob (fringe + flared bell), long
+  (tucked behind the ears, 7 tapered back locks), pigtails (centre parting, root puff, 5-lock bunches, tie + bobbles),
+  puff (curl-textured cloud), bun/lowbun (spiral coil), bald (side bands + wispy tufts), cap (thin under hats).
+- Noses are rosier and sit forward of the face; with a beard they are bigger and higher so they stay visible.
+- Eyepatch: a flat displaced patch on the face surface with a strap that wraps the head over the hair.
+- Wide hats store `c.hatO` {p: brim centre, tilt}. In `lie` the hat comes off and lies crown-up on the floor beside
+  the head; in `climb` a very wide hat tips back so the brim clears the ladder.
+- `lie` is on the back, face up, resting on the ground (backpack adds clearance); skirts and coats drape flat.
+- Sitting folds the skirt/coat halves over the thighs (hug + shortened by thigh length) and a fixed back panel
+  covers the seat; in sneak coat halves widen (`P.skx`). Internal pose flags: `P.hug`, `P.drape`, `P.skx`, `P.elb`
+  (walk arm elbow pole outward amount, lower = elbows stay by the body).
 - Held props: `hold` keeps the prop's top below the chin and outside the head silhouette (height read from
   the prop's box in `c.hold`). Carry accounts for belly size.
-- Known limits: when crawling, the open top of a coat half can show as a lip; in sneak a calf can touch the
-  back hem of a long coat; when sitting the skirt halves part slightly at the back; very wide hats can touch
-  the ladder when climbing. Very large carried props (wider than the shoulders) push the arms straight.
+- Known limits: a long coat still hangs like a stiff tube when crawling and sticks out behind when climbing;
+  in sneak a boot can show at the coat's front hem; a lying coat is flattened, not cloth-simulated. Very large carried props (wider than the shoulders) push the arms straight.
 - Checks run: feet stay planted during walkTo (average contact slide under 1 mm per frame for pip, hank,
   jay running and the dog), carry hands touch the box sides (probe: palms 4 mm off the box sides, centred), feet never go below
   the ground in any action (probe: min footY 0 for pip, hank, lily, ada, marco, rose), and the seat contact is exact when sitting

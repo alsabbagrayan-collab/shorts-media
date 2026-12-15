@@ -14,3 +14,5 @@ package-lock.json
 sets_main.js
 h[0-9].js
 cast_main.js
+f[0-9]*.js
+h[0-9]*.js
