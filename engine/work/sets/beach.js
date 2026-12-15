@@ -1,0 +1,152 @@
+// ===== BEACH: tropical sunset. Pink/orange/lavender sky, sun low on the sea, turquoise shallows to deep blue, palms, huts on stilts, jetty.
+defSet('beach',{title:'Beach',desc:'Tropical sunset beach: curving sand bay, turquoise shallows, rolling foam, palms, stilt huts, a jetty to overwater bungalows, rocky headland, islands in haze.',
+ pal:['#ff7a8a coral pink','#ff9a3c sunset orange','#a98ad8 lavender','#3fd6c8 turquoise','#f2d6a2 warm sand'],
+ mood:{sun:0xffbe96,si:2.3,sd:[.25,.22,-1],h:1.45,hc:0xffd0e0,hg:0xb8a09a,fog:0xf4ac96,fn:90,ff:650,tint:[1.01,.99,1.01],warm:'rgba(255,130,120,.07)',css:'saturate(1.12) contrast(1.08) brightness(1.03)',leak:.7,rays:.6},
+ sky:{top:0x3b2c78,mid:0xd46aa0,hor:0xffaa6a,sun:[.18,.05,-1],sunC:0xffd890,sunSize:2.2,glow:1.4,cl:{c:0xffc0a8,shade:0x7a4a8a,cover:.36,cover2:.42,speed:.8,scale:.9,soft:.2},
+  ranges:[{c:0x9a78b0,h:40,r:640,rough:.7},{c:0x7a6a9a,h:26,r:580,rough:1.1}]},
+ weather:'dust',wx:{c:0xffd8a8,n:500}},(S,P)=>{
+ const sz=x=>3*Math.sin(x*.045)+2*Math.sin(x*.11+1);           // shoreline z(x); sea is z<sz
+ const hd=(x,z)=>Math.max(0,1-Math.hypot((x+95)/38,(z+8)/30));   // rocky headland (left)
+ const hB=(x,z)=>{const d=z-sz(x);let y=d<0?Math.max(-6,d*.09):d<22?d*.06:1.32+38*(1-Math.exp(-(d-22)/110))+nz(x,z,1.6)*4*cl((d-22)/40);
+  const h=hd(x,z);if(h>0)y=Math.max(y,y+Math.pow(h,.7)*13+nz(x*4,z*4)*2.2*h+Math.sin(x*.4)*Math.cos(z*.5)*1.2*h);return y;};
+ // ---- textures
+ const sandT=ctex(512,512,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=R(.82,1.08);x.fillStyle=`rgba(${215*v|0},${190*v|0},${150*v|0},${R(.15,.5)})`;x.fillRect(rnd()*w,rnd()*h,R(1,3),R(1,3));}
+  x.strokeStyle='rgba(170,130,90,.18)';x.lineWidth=3;for(let j=0;j<14;j++){x.beginPath();const y0=j*37+R(0,10);x.moveTo(0,y0);for(let k=0;k<=8;k++)x.lineTo(k*64,y0+Math.sin(k*1.3+j)*8);x.stroke();}},[1,1]);
+ const thatchT=ctex(256,256,(x,w,h)=>{x.fillStyle='#c79a52';x.fillRect(0,0,w,h);for(let i=0;i<1400;i++){const v=R(.7,1.15);x.strokeStyle=`rgba(${230*v|0},${180*v|0},${100*v|0},.8)`;x.lineWidth=R(1,2.5);const a=rnd()*w,b=rnd()*h;x.beginPath();x.moveTo(a,b);x.lineTo(a+R(-3,3),b+R(14,30));x.stroke();}
+  for(let j=0;j<6;j++){x.fillStyle='rgba(80,50,20,.35)';x.fillRect(0,j*43+40,w,3);}},[1,1]);
+ const stripeT=(a,b,n=6)=>ctex(64,64,(x,w,h)=>{for(let i=0;i<n;i++){x.fillStyle=i%2?b:a;x.fillRect(i*w/n,0,w/n,h);}});
+ const sandM=LM(0xffffff,{vertexColors:true,map:rep(sandT,220,140)});
+ terra(P,{w:900,d:560,cx:0,cz:220,sx:380,sz:300,h:hB,mat:sandM,col:(x,z,y,s)=>{const d=z-sz(x),h=hd(x,z);if(h>.12&&(s>.18||y>3))return y>9&&s<.35?0x7a9a52:0x8a7a74;
+  if(d<-.6)return 0xd8bf96;if(d<2.2)return 0xc9a476;if(d<20)return 0xf6dcaa;return d<30?0xc8c07a:[0x6f9e4c,0x5f8f40,0x7aa652][(Math.abs(x*7+z*3)|0)%3];}});
+ // ---- sea: swell, turquoise over sand, deep blue far, sunset reflection, glitter road, foam lines rolling in
+ const seaU=THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{t:{value:0},sd:{value:new THREE.Vector3(.18,.05,-1).normalize()},hor:{value:hx(0xffa86e)},mid:{value:hx(0xd673a6)},top:{value:hx(0x4a3a8a)}}]);
+ const seaM=new THREE.ShaderMaterial({fog:true,transparent:true,uniforms:seaU,
+  vertexShader:`#include <fog_pars_vertex>
+uniform float t;varying vec3 wp;
+float sz(float x){return 3.*sin(x*.045)+2.*sin(x*.11+1.);}
+void main(){vec4 w=modelMatrix*vec4(position,1.);float dep=sz(w.x)-w.z;w.y+=.13*sin(dep*.32-t*1.1)*smoothstep(-6.,8.,dep)+.06*sin(w.x*.21+t*.8);wp=w.xyz;vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`,
+  fragmentShader:`#include <fog_pars_fragment>
+uniform float t;uniform vec3 sd,hor,mid,top;varying vec3 wp;
+float sz(float x){return 3.*sin(x*.045)+2.*sin(x*.11+1.);}
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float hh(vec2 p){return sin(p.x*.9+t*1.3)*.5+sin(p.y*1.3-t*1.1)*.4+sin((p.x+p.y)*2.3+t*2.1)*.22+sin((p.x*3.1-p.y*2.7)-t*2.9)*.12+sin((p.x*6.3+p.y*5.1)+t*4.)*.06;}
+void main(){float dep=sz(wp.x)-wp.z;vec2 q=wp.xz*.9;float e=.05;float dist=length(cameraPosition-wp);float k=.09/(1.+dist*.01);
+ vec3 n=normalize(vec3(-(hh(q+vec2(e,0.))-hh(q))/e*k,1.,-(hh(q+vec2(0.,e))-hh(q))/e*k));vec3 v=normalize(cameraPosition-wp);
+ vec3 shal=vec3(.34,.84,.78),midc=vec3(.08,.62,.76),deep=vec3(.06,.22,.46);
+ vec3 c=mix(shal,midc,smoothstep(1.,18.,dep));c=mix(c,deep,smoothstep(14.,70.,dep));float pn=n2(wp.xz*.045)*.6+n2(wp.xz*.13)*.4;c=mix(c,vec3(.06,.36,.42),smoothstep(.55,.75,pn)*smoothstep(2.5,6.,dep)*(1.-smoothstep(25.,45.,dep))*.7);c*=.92+.14*n2(wp.xz*.02+3.);
+ vec3 r=reflect(-v,n);float ry=max(r.y,0.);vec3 sk=mix(hor,mid,smoothstep(0.,.25,ry));sk=mix(sk,top,smoothstep(.2,.7,ry));
+ float frs=pow(1.-max(dot(n,v),0.),3.);c=mix(c,sk,clamp(frs*1.1+.12,0.,.85));
+ float sp=max(dot(r,sd),0.);c+=vec3(1.,.82,.55)*(pow(sp,300.)*3.+pow(sp,30.)*.25);
+ float gl=step(.985,n2(wp.xz*3.+t*.6))*pow(sp,12.)*1.5;c+=vec3(1.,.9,.7)*gl;
+ float nb=n2(wp.xz*.7+vec2(t*.1,0.))*.5+n2(wp.xz*2.3)*.5;
+ float band=0.;for(int i=0;i<3;i++){float ph=fract(dep*.045+t*.07+float(i)*.33);band+=smoothstep(.96,1.,ph)*smoothstep(.0,.03,1.-ph+.02)*smoothstep(.35,.7,nb)*(1.-smoothstep(4.,22.,dep));}
+ float edge=.7+.5*sin(t*.9+wp.x*.06)+.3*sin(t*1.7+wp.x*.17);float wash=smoothstep(1.1,0.,abs(dep-edge))*smoothstep(.25,.6,nb+.2);
+ float lace=smoothstep(.55,.75,n2(wp.xz*4.))*smoothstep(3.5,.5,dep)*.6;
+ float foam=clamp(band*.8+wash+lace*.5,0.,1.);c=mix(c,vec3(1.,.96,.93),foam);
+ float a=mix(.45,1.,smoothstep(.2,7.,dep));a=max(a,foam);
+ gl_FragColor=vec4(c,a);
+#include <fog_fragment>
+}`});
+ const seaG=new THREE.PlaneGeometry(2400,1400,420,260);seaG.rotateX(-PI/2);const sea=new THREE.Mesh(seaG,seaM);sea.position.set(0,0,-640);sea.renderOrder=1;P.add(sea);
+ // ---- islands in haze + small rocks out at sea
+ [[140,-280,60,26],[-230,-400,90,34],[330,-470,70,22],[-40,-520,40,14]].forEach(([X,Z,r,H])=>{terra(P,{w:r*2.6,d:r*2.6,cx:X,cz:Z,sx:50,sz:50,h:(x,z)=>{const u=Math.hypot(x-X,z-Z)/r;return u>1.25?-8:H*Math.pow(Math.max(0,1-u),1.2)+nz(x*3,z*3)*2*(1-u)-1.5;},col:(x,z,y)=>y<1.2?0xe8c89a:y<H*.5?0x4f8a5a:0x4a7a52});
+  scat(P,palmGeo(),palmM,12,()=>{const a=R(0,6.3),u=R(.2,.8);const x=X+Math.cos(a)*r*u,z=Z+Math.sin(a)*r*u;return[x,H*Math.pow(1-u,1.2)-1.6,z,R(1.2,1.6),R(0,6.3),0xffffff];},0);});
+ // ---- rocky headland and rocks on the waterline
+ scatInk(P,rockG[0],rockM,190,i=>{const a=R(0,6.3),u=i<120?R(.7,1.15):R(.1,.7),x=-95+Math.cos(a)*38*u,z=-8+Math.sin(a)*30*u;return[x,hB(x,z)-.4,z,R(1.2,3.6),R(0,6),[0x9a8a84,0x8a7a7a,0xaa968a][i%3]];});
+ scatInk(P,rockG[1],rockM,70,()=>{const x=R(-130,-55),z=R(-45,10);return[x,hB(x,z)-.3,z,R(.8,2.4),R(0,6),0x8e7e7a];});
+ scatInk(P,rockG[2],rockM,26,()=>{const x=R(-50,120),z=sz(x)-R(4,40);return[x,hB(x,z)+R(-.4,.2),z,R(.5,1.6),R(0,6),0x8a7e76];});
+ trees(P,Array.from({length:60},()=>{const a=R(0,6.3),u=R(0,.55),x=-95+Math.cos(a)*38*u,z=-8+Math.sin(a)*30*u;return[x,hB(x,z)-.3,z,R(.8,1.4),R(0,6),[0x4f8a3a,0x5f9a40,0x6aa048][Math.floor(R(0,3))]];}));
+const gl0=(x,z)=>{const d=z-sz(x);return x>-42&&x<2&&d>20&&d<25||Math.abs(Math.hypot(x-10,z-4)-28)<4.5;};
+ // ---- palm sway (instanced) material
+ const pU={value:0};const palmS=palmM.clone();palmS.onBeforeCompile=s=>{s.uniforms.uT=pU;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=vec3(position);
+#ifdef USE_INSTANCING
+float ph=instanceMatrix[3].x*.21+instanceMatrix[3].z*.13;
+#else
+float ph=0.;
+#endif
+float sw=position.y*position.y/49.;transformed.x+=sin(uT*1.1+ph)*.18*sw;transformed.z+=cos(uT*.8+ph)*.1*sw;transformed.y+=sin(uT*2.3+ph+position.x)*.05*sw*step(6.5,position.y);`);};
+ const palmG=palmGeo(),palms=[];
+ for(let i=0;i<220;i++){const x=R(-170,190),d=i<70?R(12,30):R(24,90),z=sz(x)+d;if(hd(x,z)>.3&&hd(x,z)<.6)continue;if(Math.abs(x-25)<3&&d<16||gl0(x,z))continue;palms.push([x,hB(x,z)-.15,z,R(.85,1.35),PI/2+R(-.9,.9),0xffffff,R(.85,1.2)]);}
+ scat(P,palmG,palmS,palms.length,i=>palms[i]);scat(P,palmG,INK1,palms.length,i=>palms[i],0);
+ // jungle behind: leafy trees, bushes, grass, hibiscus
+ trees(P,Array.from({length:520},()=>{const x=R(-300,300),z=sz(x)+R(30,260);return[x,hB(x,z)-.2,z,R(.9,1.8),R(0,6),[0x4f8a3a,0x5f9a40,0x3f7a3a,0x6aa048][Math.floor(R(0,4))]];}));
+ scat(P,bushG,leafM,420,()=>{const x=R(-200,220),z=sz(x)+R(19,70);if(hd(x,z)>.3||gl0(x,z))return null;return[x,hB(x,z),z,R(.35,.7),R(0,6),[0x4f8a3a,0x6aa048,0x3f7a3a][Math.floor(R(0,3))]];});
+ grass(P,14000,[-220,240,14,120],hB,()=>[0x8aa84a,0x9ab85a,0x7a9a40][Math.floor(R(0,3))],{skip:(x,z)=>z-sz(x)<19||hd(x,z)>.35});
+ scat(P,flowerG,flowerM,1800,()=>{const x=R(-200,220),z=sz(x)+R(19,70);return[x,hB(x,z),z,R(1.4,2.4),0,[0xff4a6a,0xff8a3a,0xffd24a,0xff6ab0][Math.floor(R(0,4))]];},0);
+ // dune grass on the upper beach
+ grass(P,5000,[-160,200,0,30],hB,()=>[0xc8b86a,0xb8a85a,0xd8c87a][Math.floor(R(0,3))],{skip:(x,z)=>{const d=z-sz(x);return d<13||d>26||hd(x,z)>.2;},s:1.3});
+ // ---- jetty to overwater bungalows
+ const b=new Bld(),pl=LM(0xe0c098,{map:rep(TXS.plank,.5,.5)}),pl2=LM(0x9a7050,{map:TX.wood}),post=LM(0x7a5a40,{map:TX.wood}),th=LM(0xffffff,{map:rep(thatchT,1,1)});
+ const JX=25,JY=1.4;for(let z=10;z>-58;z-=.5)b.box(2.6,.1,.44,(z*2|0)%3?pl:pl2,[JX+R(-.03,.03),JY,z],[0,R(-.02,.02),0]);
+ for(let z=8;z>-58;z-=3.2)for(const s of[-1.2,1.2]){const g=hB(JX+s,z);b.cyl(.13,.15,JY-g+.4,post,[JX+s,(JY+g)/2-.2,z]);b.cyl(.1,.1,.95,post,[JX+s,JY+.5,z]);}
+ for(const s of[-1.2,1.2])b.box(.1,.08,66,pl,[JX+s,JY+.95,-24]);
+ // bungalows: platform, walls, big hipped thatch, deck, steps to the water
+ const walls=[LM(0xffd6c0),LM(0xc8f0e0),LM(0xe4d4f4),LM(0xfff0c0),LM(0xffc8c8)],trim=GL(0xffffff,.4),shut=[GL(0x3fb8b0,.4),GL(0xff7a6a,.4),GL(0x8a6ad0,.4)];
+ const bung=(x,z,ry,i,y0=JY)=>{const c=Math.cos(ry),s=Math.sin(ry),Q=(a,h,d)=>[x+a*c+d*s,y0+h,z-a*s+d*c];
+  for(const a of[-2.8,0,2.8])for(const d of[-3,0,3]){const g=hB(Q(a,0,d)[0],Q(a,0,d)[2]);b.cyl(.15,.17,y0-g+.2,post,[Q(a,0,d)[0],(y0+g)/2,Q(a,0,d)[2]]);}
+  b.box(6.4,.2,7,pl,Q(0,.1,0),[0,ry,0]);b.box(5,2.8,4.4,walls[i%5],Q(0,1.6,-.6),[0,ry,0]);
+  b.box(1,1.9,.08,shut[i%3],Q(0,1.15,1.65),[0,ry,0]);for(const a of[-1.6,1.6])b.box(.9,.9,.08,WIN.lit,Q(a,1.8,1.65),[0,ry,0]);for(const a of[-1.4,1.4])b.box(.08,.9,.9,WIN.lit,Q(-2.53*Math.sign(a)*-1,1.8,-.6+a*.6),[0,ry,0]);
+  b.a(new THREE.ConeGeometry(4.9,3.2,4,1),th,Q(0,4.5,-.4),[0,ry+PI/4,0],[1,1,1.1]);b.cyl(.12,.05,.8,post,Q(0,6.4,-.4),[0,ry,0]);
+  for(const a of[-3.1,3.1])b.box(.08,.9,7,trim,Q(a,.65,0),[0,ry,0]);b.box(6.3,.08,.08,trim,Q(0,1.05,3.45),[0,ry,0]);
+  b.box(1.4,.12,2.2,GL(0x3fc0c8,.3),Q(1.8,.3,2.4),[0,ry,0]);};// small plunge pool lid
+ bung(JX-9,-62,.25,0);bung(JX+9,-62,-.25,1);bung(JX,-70,0,2);
+ for(const [x0,z0,x1,z1] of[[JX,-58,JX-8,-58],[JX,-58,JX+8,-58],[JX,-58,JX,-65]]){const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/.5);for(let i=0;i<n;i++){const u=(i+.5)/n;b.box(2.4,.1,.44,pl,[lerp(x0,x1,u),JY,lerp(z0,z1,u)],[0,Math.atan2(x1-x0,z1-z0),0]);}}
+ // beach huts on stilts along the upper beach
+ const HUT=[];for(let i=0;i<9;i++){const x=-44+i*13+R(-1.5,1.5);if(Math.abs(x-JX)<6)continue;const z=sz(x)+R(14,17),ry=PI+R(-.25,.25),g=hB(x,z),y0=g+1.2,c=Math.cos(ry),s=Math.sin(ry),Q=(a,h,d)=>[x+a*c+d*s,y0+h,z-a*s+d*c];HUT.push([x,z]);
+  for(const a of[-1.6,1.6])for(const d of[-1.6,1.6]){const q=Q(a,0,d);b.cyl(.12,.14,1.6,post,[q[0],y0-.7,q[2]]);}
+  b.box(4,.16,4.6,pl,Q(0,0,.3),[0,ry,0]);b.box(3.4,2.4,3.2,walls[(i+2)%5],Q(0,1.28,-.4),[0,ry,0]);for(let k=0;k<5;k++)b.box(.6,.12,.5,pl2,Q(0,-.25-k*.25,2.75+k*.4),[0,ry,0]);
+  b.box(.9,1.7,.08,shut[i%3],Q(0,.95,1.22),[0,ry,0]);b.box(.7,.7,.08,WIN.lit,Q(1.1,1.5,1.22),[0,ry,0]);b.box(.08,.7,.7,WIN.lit,Q(1.72,1.5,-.4),[0,ry,0]);b.box(.08,.7,.7,WIN.lit,Q(-1.72,1.5,-.4),[0,ry,0]);
+  b.a(new THREE.ConeGeometry(3.3,2.3,4,1),th,Q(0,3.6,-.2),[0,ry+PI/4,0]);for(const a of[-1.9,1.9])b.box(.07,.7,4.4,trim,Q(a,.45,.3),[0,ry,0]);
+  const sc=[0xff6a6a,0x3fc6c0,0xffc84a,0xa87ae0,0xff8ac0][i%5];b.a(new THREE.SphereGeometry(1,16,10),GL(sc,.25),Q(-2.4+.2,.9,1.5),[0,ry,.08],[.32,1.15,.06]);}
+ // cams (defined here so props keep clear of the camera paths)
+ const CAMS={
+  lowSand:[[-30,.75,sz(-30)+4],[-21,.85,sz(-21)+4.5],[10,1.6,sz(10)+2],[18,2,sz(18)+1],40,16],
+  jettyWalk:[[JX,JY+1.7,9],[JX,JY+1.8,-30],[JX,JY+1.6,-45],[JX,JY+2.2,-70],48,12],
+  palmGlide:[[-40,hB(-40,sz(-40)+8.5)+2.2,sz(-40)+8.5],[-14,hB(-14,sz(-14)+8.5)+2.4,sz(-14)+8.5],[-26,3.5,30],[-2,3.5,30],44,14],
+  hutPush:[[HUT[2][0]+6,1.6,HUT[2][1]-19],[HUT[2][0]+4,2.1,HUT[2][1]-13.5],[HUT[2][0],2.8,HUT[2][1]],[HUT[2][0],2.8,HUT[2][1]],42,14],
+  fromSea:[[2,.9,-34],[-4,1.3,-20],[0,3,18],[-4,4,22],44,10],
+  sunsetLow:[[-30,2.4,4],[-26,2.8,2],[10,5,-50],[14,5,-52],40,10],
+  bungalowRise:[[JX-18,1.5,-48],[JX-24,8,-40],[JX,3,-64],[JX,2,-66],44,12],
+  highWide:[[60,26,-50],[30,42,-75],[0,0,12],[-10,0,8],46,8]};
+ const CP=[];Object.values(CAMS).forEach(c=>{for(let k=0;k<=8;k++){const u=k/8;CP.push(c[0].map((v,q)=>lerp(v,c[1][q],u)));}});
+ const near=(x,z,r,yy=4)=>CP.some(p=>p[1]<yy+hB(p[0],p[2])&&Math.hypot(p[0]-x,p[2]-z)<r);
+ // lifeguard tower
+ {const x=-20,z=sz(-20)+9,g=hB(x,z),rd=GL(0xe8483a,.35),wt=GL(0xffffff,.4);for(const a of[-1,1])for(const d of[-1,1])b.cyl(.09,.09,3.4,wt,[x+a,g+1.6,z+d],[d*.08,0,-a*.08]);b.box(2.6,.15,2.6,pl,[x,g+3.3,z]);b.box(2.4,1.2,.1,rd,[x,g+3.9,z-1.25]);for(const a of[-1.2,1.2])b.box(.1,1.2,2.4,rd,[x+a,g+3.9,z]);
+  b.a(new THREE.ConeGeometry(2.1,1,4,1),rd,[x,g+5.6,z],[0,PI/4,0]);for(const a of[-1.2,1.2])b.cyl(.05,.05,1.3,wt,[x+a,g+4.75,z-1.2]);for(let k=0;k<6;k++)b.box(.9,.07,.25,wt,[x,g+.3+k*.5,z+1.4+k*.25],[-.5,0,0]);}
+ b.done(P,INK1,[pl,pl2]);
+ // ---- beach life: umbrellas, towels, loungers, surfboards, buckets, shells, starfish, tiki torches
+ const p2=new Bld(),pole=GL(0xf4efe6,.4);const UC=[[0xff6a7a,0xffffff],[0x3fc8c0,0xffffff],[0xffb43a,0xff6a7a],[0xa07ae0,0xfff0c0],[0x2a8ad6,0xffd84a]];
+ const umb=(x,z,j)=>{const g=hB(x,z),tl=R(-.15,.15);for(let w=0;w<8;w++)p2.a(new THREE.ConeGeometry(1.5,.55,6,1,true,w*PI/4,PI/4),GL(UC[j%5][w%2],.5,0,{side:THREE.DoubleSide}),[x+tl*2.2,g+2.35,z],[tl,0,0]);p2.cyl(.03,.03,2.4,pole,[x+tl*1.1,g+1.1,z],[tl,0,0]);p2.sph(.06,pole,[x+tl*2.3,g+2.64,z]);};
+ const towelM=[0,1,2,3,4].map(j=>LM(0xffffff,{map:stripeT(['#ff6a7a','#3fc8c0','#ffc84a','#a07ae0','#ff9a3c'][j],'#fff8ee',j%2?4:8)}));
+ for(let i=0;i<34;i++){const x=R(-52,110),d=R(4,12),z=sz(x)+d;if(Math.abs(x-JX)<4||near(x,z,3.2))continue;const g=hB(x,z),k=rnd();
+  if(k<.5){umb(x,z,i);const ry=R(-.5,.5);p2.box(.95,.03,1.9,towelM[i%5],[x+1,g+.02,z+.6],[0,ry,0]);if(rnd()<.5)p2.box(.95,.03,1.9,towelM[(i+2)%5],[x-1.1,g+.02,z+.4],[0,ry+.2,0]);
+   if(rnd()<.5){p2.cyl(.16,.12,.3,GL([0xffd84a,0x3fc8c0,0xff6a7a][i%3],.3),[x+2,g+.15,z-.8]);p2.cyl(.02,.02,.4,GL(0x2a8ad6,.3),[x+2.1,g+.3,z-.7],[.4,0,0]);}
+   if(rnd()<.6)p2.sph(.28,GL(0xffffff,.3),[x-.4,g+.28,z-1.3]);}
+  else if(k<.75){const ry=R(-.3,.3),c=Math.cos(ry),s=Math.sin(ry);const LC=GL([0xffffff,0x3fc8c0,0xff8a8a][i%3],.35);for(let q=0;q<5;q++)p2.box(.75,.06,.36,LC,[x+.38*q*s,g+.35,z+.38*q*c],[0,ry,0]);p2.box(.75,.06,.8,LC,[x-.4*s,g+.62,z-.4*c],[-.7,ry,0]);for(const a of[-.32,.32])for(const q of[0,1.5])p2.box(.05,.35,.05,pole,[x+a*c+q*s,g+.17,z-a*s+q*c]);}
+  else{const sc=[0xff6a6a,0x3fc6c0,0xffc84a,0xa87ae0,0xff8ac0,0xffffff][i%6];p2.a(new THREE.SphereGeometry(1,16,10),GL(sc,.22),[x,g+.95,z],[R(-.2,.2),R(0,3),R(-.2,.2)],[.3,1.1,.06]);p2.a(new THREE.SphereGeometry(1,16,10),GL(0xffffff,.3),[x,g+.95,z],[0,0,0],[.31,.06,.065]);}}
+ // tiki torches along the sand path + string lights between huts
+ const flames=[];const tc=LM(0x8a6038,{map:TX.wood});for(let i=0;i<16;i++){const x=-48+i*10.5,z=sz(x)+R(11,12.5),g=hB(x,z);if(Math.abs(x-JX)<3||near(x,z,2.5))continue;p2.cyl(.06,.08,2.2,tc,[x,g+1.1,z]);p2.cyl(.14,.09,.35,LM(0x5a3a20),[x,g+2.3,z]);flames.push([glow(P,[x,g+2.62,z],0xffa040,1.4,.9),glow(P,[x,g+2.55,z],0xfff0a0,.5,1),R(0,6)]);
+  p2.a(new THREE.ConeGeometry(.12,.4,7),new THREE.MeshBasicMaterial({color:0xffb040}),[x,g+2.65,z]);}
+ const bulbs=[];const bm=new THREE.MeshBasicMaterial({color:0xffe6a0});for(let i=0;i<HUT.length-1;i++){const [x0,z0]=HUT[i],[x1,z1]=HUT[i+1];if(Math.hypot(x1-x0,z1-z0)>20)continue;const y0=hB(x0,z0)+4.4,y1=hB(x1,z1)+4.4;for(let k=1;k<14;k++){const u=k/14,x=lerp(x0,x1,u),z=lerp(z0,z1,u)+1.8,y=lerp(y0,y1,u)-Math.sin(u*PI)*1.1;p2.sph(.07,bm,[x,y,z]);if(k%2)bulbs.push(glow(P,[x,y,z],[0xffd27a,0xff8a9a,0x8ae0ff][k%3],.7,.75));}}
+ p2.done(P,INK1,[bm]);
+ // shells + starfish + pebbles on the wet and dry sand
+ const star=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*2*PI,r=i%2?.05:.14;i?star.lineTo(Math.cos(a)*r,Math.sin(a)*r):star.moveTo(r,0);}const starG=new THREE.ExtrudeGeometry(star,{depth:.03,bevelEnabled:true,bevelSize:.015,bevelThickness:.015,bevelSegments:1}).rotateX(-PI/2);
+ scat(P,starG,GL(0xffffff,.6),90,()=>{const x=R(-55,130),z=sz(x)+R(-1,9);return[x,hB(x,z)+.02,z,R(.8,1.5),R(0,6),[0xff7a5a,0xffa04a,0xff6a8a][Math.floor(R(0,3))]];},0);
+ const shellG=new THREE.SphereGeometry(.08,10,6,0,PI*2,0,PI/2).scale(1,.5,1.3);scat(P,shellG,GL(0xffffff,.3),420,()=>{const x=R(-55,150),z=sz(x)+R(-.5,14);return[x,hB(x,z),z,R(.7,1.6),R(0,6),[0xfff0e8,0xffd0c0,0xf8e0b0,0xe8c0d8][Math.floor(R(0,4))]];},0);
+ scat(P,rockG[2],rockM,300,()=>{const x=R(-55,150),z=sz(x)+R(-6,3);return[x,hB(x,z),z,R(.05,.18),R(0,6),0x9a8e86];},0);
+ // ---- sailboat at sea + distant yacht
+ const boats=[];const [HG,DG]=hullGeo(7,2.2,1);const mkSail=(col,sc)=>{const bb=new Bld();bb.a(HG,GL(col,.25),[0,0,0]);bb.a(DG,LM(0xffffff,{map:rep(TXS.plank,1,2)}),[0,.02,0]);bb.cyl(.06,.07,8,GL(0xeeeeee,.3,.3),[0,4,.6]);
+  const s1=new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(0,7.4),new THREE.Vector2(3.2,.2)]);bb.a(new THREE.ShapeGeometry(s1),LM(0xfff4ec,{side:THREE.DoubleSide}),[0,.6,.55],[0,PI/2,0]);
+  const s2=new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(0,6.6),new THREE.Vector2(-2.6,.2)]);bb.a(new THREE.ShapeGeometry(s2),LM(0xff8a7a,{side:THREE.DoubleSide}),[0,.6,.75],[0,PI/2,0]);const g=bb.done(P,INK1);g.scale.setScalar(sc);return g;};
+ [[0x2a3a6a,-38,-90,.6,1],[0xffffff,70,-150,-.8,1.2],[0xe8483a,-110,-210,.2,1.4]].forEach(([c,x,z,r,s])=>{const g=mkSail(c,s);g.position.set(x,0,z);g.rotation.y=r;boats.push([g,R(0,6)]);});
+ const gulls=birds(P,12,[10,0,-20],50,18,0x2a1a2a,1.4);
+ S.tick=t=>{seaU.t.value=t;pU.value=t;gulls(t);boats.forEach(([g,ph])=>{g.position.y=.15+Math.sin(t*1.1+ph)*.12;g.rotation.z=Math.sin(t*.8+ph)*.05;});
+  flames.forEach(([a,c,ph])=>{const f=.8+.2*Math.sin(t*13+ph)+.1*Math.sin(t*23+ph*2);a.scale.set(1.4*f,1.6*f,1);a.material.opacity=.75*f;c.scale.setScalar(.5*f);});bulbs.forEach((g,i)=>g.material.opacity=.6+.2*Math.sin(t*2+i));};
+ const g0=x=>hB(x,sz(x)+6);
+ S.spots={shore:[5,hB(5,sz(5)+4),sz(5)+4],towels:[12,g0(12),sz(12)+6],jettyEnd:[JX,JY+.05,-56],bungalow:[JX,JY+.1,-66],hutDeck:[HUT[2][0],hB(HUT[2][0],HUT[2][1])+1.3,HUT[2][1]-2.1],headland:[-92,hB(-92,-6),-6],palmGrove:[0,hB(0,sz(0)+24),sz(0)+24]};
+ S.cams=CAMS;
+ S.orbit={c:[10,1.5,4],r:28,h:14};
+});
