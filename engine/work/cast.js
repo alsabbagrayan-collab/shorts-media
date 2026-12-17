@@ -358,6 +358,9 @@ const CAST_HAT={
   const gm=castMat(o.gog??0xc89a3a,'gold'),gl=castMat(0x9fe6ff,'gloss');p.a(new THREE.TorusGeometry(1,.035,8,48),castMat(0x3a2418,'leather'),castM([0,hc[1]+hr*.42,-hr*.08],[CAST_PI/2-.45,0,0],[hr*1.115,hr*1.115,hr*1.115]));
   for(const k of[1,-1]){const q=P(k*.36,.6,1.08);const rot=[-.55,k*.36,0];p.a(new THREE.TorusGeometry(1,.26,10,24),gm,castM(q,rot,hr*.2));p.sph(hr*.2,gl,q,[1,1,.45],rot);}
   p.seg(P(.15,.62,1.1),P(-.15,.62,1.1),hr*.05,hr*.05,gm);p.done(c.B.head,.008*(hr/.21));},
+ fur(c,o){const hr=c.d.hr,hc=c.hc;c.hatO={p:[0,hc[1]+hr*.5,-hr*.04],tilt:-.12};const p=new CAST_P(),m=castMat(o.c??0x5a3a24,'knit',CAST_TX.knit),f=castMat(o.f??0xf0e6d4,'knit',CAST_TX.knit),P=(y,pi,rr)=>castHP(c,y,pi,rr);
+  castCap(c,p,m,{th:1.45,tilt:-.32,r:1.1});p.a(new THREE.TorusGeometry(1,.2,12,44),f,castM([0,hc[1]+hr*.36,-hr*.06],[CAST_PI/2-.32,0,0],hr*1.1));
+  for(const k of[1,-1])p.sph(1,f,P(k*1.5,-.3,1.02),[hr*.22,hr*.44,hr*.34],[0,k*1.5,0]);p.sph(hr*.16,f,[0,hc[1]+hr*1.12,-hr*.18]);p.done(c.B.head,.008);c.hatR=hr*1.25;},
  straw(c,o){const hr=c.d.hr,hc=c.hc;c.hatO={p:[0,hc[1]+hr*.5,-hr*.04],tilt:-.12};const p=new CAST_P(),m=castMat(o.c??0xe8c870,'cloth');
   p.a(castLath([[0,hr*.62],[hr*.82,hr*.6],[hr*1.0,hr*.25],[hr*1.05,0],[hr*1.9,-.01],[hr*2.05,hr*.06],[hr*2.05,hr*.04],[hr*1.9,-.035],[hr*1.0,-.03]],40),m,castM([0,hc[1]+hr*.5,-hr*.04],[-.12,0,0]));
   p.a(castLath([[hr*1.015,hr*.02],[hr*1.035,hr*.18],[hr*.99,hr*.2]],40),castMat(o.band??0x9a3020),castM([0,hc[1]+hr*.5,-hr*.04],[-.12,0,0]));p.done(c.B.head,.008);c.hatR=hr*2.1;c.hatY=hc[1]+hr*.5;},

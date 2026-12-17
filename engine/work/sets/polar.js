@@ -79,7 +79,7 @@ void main(){float u=vu.x,v=vu.y;float rays=pow(n1(u*300.+t*.9)*.55+n1(u*95.-t*.4
   deckM=LM(0xc8a880,{map:rep(TXS.plank,1.5,6),side:THREE.DoubleSide}),spar=GL(0xb88a58,.5,0,{map:TX.wood}),canvas=LM(0xf0e6d0),snowM=LM(0xf6faff,{map:snowTx}),ropeM=LM(0x3a2a1e),
   portM=new THREE.MeshBasicMaterial({color:0xffb850}),brass=GL(0xd8a848,.3,.7),blackM=GL(0x1c1c20,.4,.3),houseM=GL(0xe6dcc6,.5,0),iceM=GL(0xbfe8ff,.1,0,{envMapIntensity:.5,emissive:0x0a2846});
  sb.a(hullPart(PI/2,PI/2,4.2),hullM);sb.a(hullPart(PI/2-.3,.3,3.6),creamM);sb.a(hullPart(PI/2+.015,.05,4.2,1.004),goldM);sb.a(hullPart(PI/2+.2,.035,4.2,1.004),goldM);
- {const[,dk]=hullGeo(SHL,SHB*.97,4.2);sb.a(dk,deckM,[0,.02,0]);}
+ {const[,dk]=hullGeo(SHL,SHB*.97,4.2);const q=dk.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),z=q.getZ(i),lim=SHB/2*hullF(z/(SHL/2))*.94;if(Math.abs(x)>lim)q.setX(i,Math.sign(x)*lim);const zn=z/(SHL/2);q.setY(i,q.getY(i)+Math.max(0,zn*zn*1.3-.26));}q.needsUpdate=true;dk.computeVertexNormals();sb.a(dk,deckM,[0,.02,0]);}   // deck clamped inside the hull (Dec 17 fix)
  // rail cap along the bulwark top
  for(let i=0;i<64;i++){const u=-1+(i+.5)/32,zn=u,hw=SHB/2*hullF(zn)*.955,y=1.08+zn*zn*1.3,z=zn*SHL/2;for(const s of[-1,1])sb.box(.22,.1,SHL/32+.05,capM,[s*hw,y,z],[0,s*Math.atan2(SHB/2*(hullF(zn+.02)-hullF(zn-.02)),SHL*.02),0]);}
  // masts, yards, furled sails, tops, bowsprit
@@ -91,17 +91,18 @@ void main(){float u=vu.x,v=vu.y;float rays=pow(n1(u*300.+t*.9)*.55+n1(u*95.-t*.4
  sb.box(5,2.3,5,houseM,[0,1.15,4.5]);sb.box(5.5,.22,5.5,capM,[0,2.36,4.5]);sb.box(5.3,.35,5.3,snowM,[0,2.6,4.5]);
  for(const s of[-1,1]){for(const z of[3,6])sb.box(.08,.8,1,WIN.lit,[s*2.52,1.35,z]);sb.box(1,.8,.08,WIN.lit,[s*1.2,1.35,7.02]);}sb.box(.9,1.8,.1,capM,[0,.9,1.98]);
  sb.cyl(.6,.6,3.4,blackM,[0,4.2,3.4],null,14);sb.cyl(.62,.62,.6,goldM,[0,5,3.4],null,14);
- sb.box(6.4,1.4,4.2,houseM,[0,.7,-14]);sb.box(6.8,.2,4.6,capM,[0,1.48,-14]);sb.box(6.6,.3,4.4,snowM,[0,1.7,-14]);sb.box(1.6,.6,1.2,WIN.lit,[0,1.9,-13.4]);
- for(const s of[-1,1])for(const z of[-15,-13])sb.cyl(.16,.16,.1,portM,[s*3.22,.8,z],[0,0,PI/2],12);
+ sb.box(5.6,1.4,4.2,houseM,[0,.7,-14]);sb.box(6.0,.2,4.6,capM,[0,1.48,-14]);sb.box(5.8,.3,4.4,snowM,[0,1.7,-14]);sb.box(1.6,.6,1.2,WIN.lit,[0,1.9,-13.4]);
+ for(const s of[-1,1])for(const z of[-15,-13])sb.cyl(.16,.16,.1,portM,[s*2.82,.8,z],[0,0,PI/2],12);
  sb.tor(.6,.06,spar,[0,2.9,-11.6]);sb.cyl(.08,.08,1.6,spar,[0,2.2,-11.6]);for(let k=0;k<8;k++){const a=k*PI/4;sb.cyl(.03,.03,1.4,spar,[0,2.9,-11.6],[0,0,a]);}
  // portholes along both sides (lit) with brass rims
  const PORTS=[];for(let z=-13;z<=13;z+=2.6){const zn=z/(SHL/2),hw=SHB/2*hullF(zn)*.965+.04,y=-.85+zn*zn*1.3*.6;for(const s of[-1,1]){sb.cyl(.2,.2,.14,portM,[s*hw,y,z],[0,0,PI/2],14);sb.tor(.23,.05,brass,[s*hw+s*.04,y,z],[0,PI/2,0]);PORTS.push([s*(hw+.25),y,z]);}}
- // deck clutter: barrels, crates, rope coils, lifeboats, snow piles
- for(const[x,z]of[[-2.6,-3],[-2.6,-3.8],[2.4,12.8],[2.6,10.5],[-2.4,11.2],[1.8,-7.6]]){sb.cyl(.32,.32,.85,GL(0x7a4a2a,.5),[x,.43,z],null,12);sb.cyl(.33,.33,.06,blackM,[x,.2,z],null,12);sb.cyl(.33,.33,.06,blackM,[x,.66,z],null,12);sb.sph(.3,snowM,[x,.88,z],[1,.35,1]);}
- for(const[x,z]of[[2.2,-2.2],[2.9,-2.9],[-2.8,12.6],[2.5,12]]){sb.box(.75,.65,.75,LM(0xc9a06a,{map:TX.wood}),[x,.33,z],[0,R(-.4,.4),0]);}
- for(const[x,z]of[[-1.8,-6.5],[1.6,14.5]])for(let k=0;k<4;k++)sb.tor(.38-k*.06,.05,LM(0xd8c090),[x,.07+k*.07,z],[PI/2,0,0]);
+ // deck clutter: barrels, crates, rope coils, lifeboats, snow piles (DX keeps each item inside the hull, Dec 17 fix: bow items stood outside the hull)
+ const DX=(x,z,r=.45)=>Math.sign(x)*Math.min(Math.abs(x),SHB/2*hullF(z/(SHL/2))*.78-r);
+ for(const[x0,z]of[[-2.6,-3],[-2.6,-3.8],[1.8,-7.6]]){const x=DX(x0,z);sb.cyl(.32,.32,.85,GL(0x7a4a2a,.5),[x,.43,z],null,12);sb.cyl(.33,.33,.06,blackM,[x,.2,z],null,12);sb.cyl(.33,.33,.06,blackM,[x,.66,z],null,12);sb.sph(.3,snowM,[x,.88,z],[1,.35,1]);}
+ for(const[x0,z]of[[2.2,-2.2],[2.9,-2.9]]){const x=DX(x0,z);sb.box(.75,.65,.75,LM(0xc9a06a,{map:TX.wood}),[x,.33,z],[0,R(-.4,.4),0]);}
+ for(const[x0,z]of[[-1.8,-6.5]]){const x=DX(x0,z,.5);for(let k=0;k<4;k++)sb.tor(.38-k*.06,.05,LM(0xd8c090),[x,.07+k*.07,z],[PI/2,0,0]);}
  {const[bh,bd]=hullGeo(5,1.5,.6);for(const s of[-1]){sb.a(bh,GL(0xe8e0cc,.4),[s*3.2,2.1,-5.5]);sb.a(bd,snowM,[s*3.2,2.12,-5.5]);for(const z of[-7.2,-3.8])sb.box(.12,2.1,.12,blackM,[s*3.6,1.05,z]);}}
- for(const[x,z,s]of[[-3,-9,1],[3,8,1.2],[-3.2,1,.9],[3.1,-12,1]])sb.sph(.8*s,snowM,[x,.05,z],[1.4,.4,1]);
+ for(const[x0,z,s]of[[-3,-9,1],[-3.2,1,.9]]){const x=DX(x0,z,1.1*s);sb.sph(.8*s,snowM,[x,.05,z],[1.4,.4,1]);}
  // icicles along the bulwark and portholes
  const ICI=[];for(let z=-15;z<=15;z+=.55){const zn=z/(SHL/2),hw=SHB/2*hullF(zn)*.955;for(const s of[-1,1])if(rnd()<.7)ICI.push([s*(hw+.05),1.02+zn*zn*1.3,z,R(.5,1.2)]);}
  for(const[x,y,z,l]of ICI)sb.a(new THREE.ConeGeometry(.05,.5*l,5).rotateX(PI),iceM,[x,y-.25*l,z]);
@@ -123,8 +124,9 @@ void main(){float u=vu.x,v=vu.y;float rays=pow(n1(u*300.+t*.9)*.55+n1(u*95.-t*.4
  const deckL=new THREE.PointLight(0xffa050,30,20,1.5);deckL.position.copy(toW([3,2.6,4.5]));P.add(deckL);
  // ---------- gangway, lantern path, camp, sled, crates, flags ----------
  const cb=new Bld(),wood=LM(0xb08a60,{map:TX.wood}),woodD=LM(0x6a4a30,{map:TX.wood}),lampM=new THREE.MeshBasicMaterial({color:0xffd080}),crateM=LM(0xc9a06a,{map:TX.wood}),tarpM=LM(0x5a6a4a),tarpM2=LM(0x8a3a2a);
- {const a=toW([-4.6,.05,-3]),c=new V3(-3,gy(-3,10)+.1,10);const d=c.clone().sub(a),L=d.length(),n=Math.ceil(L/.45);const ang=Math.atan2(a.y-c.y,Math.hypot(d.x,d.z));
+ const gwB=new Bld();{const cb=gwB;const a=toW([-4.6,.05,-3]),c=new V3(-3,gy(-3,10)+.1,10);const d=c.clone().sub(a),L=d.length(),n=Math.ceil(L/.45);const ang=Math.atan2(a.y-c.y,Math.hypot(d.x,d.z));
   for(let i=0;i<n;i++){const u=(i+.5)/n;cb.box(1.3,.08,.42,wood,[lerp(a.x,c.x,u),lerp(a.y,c.y,u),lerp(a.z,c.z,u)],[ang,0,0]);}for(const s of[-.7,.7]){lineB(cb,[a.x+s,a.y+.9,a.z],[c.x+s,c.y+.9,c.z],.04,woodD);lineB(cb,[a.x+s,a.y,a.z],[c.x+s,c.y,c.z],.06,woodD);for(let u=.15;u<1;u+=.28)lineB(cb,[lerp(a.x,c.x,u)+s,lerp(a.y,c.y,u),lerp(a.z,c.z,u)],[lerp(a.x,c.x,u)+s,lerp(a.y,c.y,u)+.9,lerp(a.z,c.z,u)],.035,woodD);}}
+ const gwG=gwB.done(P,INK1);
  const LAMPS=[[-1.4,10.6],[-3.6,12.6],[-5.8,13.8],[6.5,12.5],[13,7],[-12,14],[-16,22]];const lampGl=[];
  for(const[x,z]of LAMPS){const y=gy(x,z);cb.cyl(.07,.1,2.4,woodD,[x,y+1.2,z],null,8);cb.box(.6,.07,.07,woodD,[x+.25,y+2.35,z]);cb.box(.26,.34,.26,lampM,[x+.5,y+2.05,z]);cb.cyl(0,.22,.18,blackM,[x+.5,y+2.3,z],null,8);cb.cyl(.15,.15,.04,blackM,[x+.5,y+1.87,z],null,8);lampGl.push(glow(P,[x+.5,y+2.05,z],0xffb860,2.4,.8));}
  for(let i=0;i<LAMPS.length-1;i++)if(i!==2&&i!==4){const[x1,z1]=LAMPS[i],[x2,z2]=LAMPS[i+1];if(Math.hypot(x2-x1,z2-z1)<9)lineB(cb,[x1,gy(x1,z1)+2.3,z1],[x2,gy(x2,z2)+2.3,z2],.02,ropeM);}
@@ -207,5 +209,7 @@ void main(){float u=vu.x,v=vu.y;float rays=pow(n1(u*300.+t*.9)*.55+n1(u*95.-t*.4
   BERGS.forEach(([c,ph])=>c.material.opacity=.65+.3*Math.sin(t*.8+ph));};
  S.spots={iceFront:[9,gy(9,8.5),8.5],gangway:[-3,gy(-3,11),11],camp:[-7,gy(-7,20.5),20.5],sled:[3.2,gy(3.2,15.4),15.4],dogTeam:[11,gy(11,19.4),19.4],deck:[-6,SHY+.05,0],leadEdge:[16,gy(16,leadZ(16)+7),leadZ(16)+7],ridge:[-30,gy(-30,-7.5),-7.5]};
  S.cams=cams;
+ // story handles (Dec 17): ship group, gangway, penguins, aurora uniforms, ground height
+ S.ship=shipG;S.gangway=gwG;S.peng=PENG.map(q=>q[0]);S.aurora=auroraU;S.gy=gy;S.toW=toW;S.portGl=portGl;S.deckL=deckL;
  S.orbit={c:[0,4,3],r:36,h:14};
 });
