@@ -13,6 +13,14 @@ function comp(){
   x.globalCompositeOperation='source-over';
   for(const e of document.querySelectorAll('#ui .t')){if(e.style.display==='none'||!e.textContent)continue;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);x.save();x.font=`900 ${parseFloat(cs.fontSize)*(r.width/e.offsetWidth||1)}px Mont`;x.textAlign='center';x.textBaseline='middle';const cx=r.left+r.width/2,cy=r.top+r.height/2;x.lineJoin='round';x.lineWidth=17*(r.width/e.offsetWidth||1);x.strokeStyle='#000';x.shadowColor='rgba(0,0,0,.5)';x.shadowOffsetY=8;x.shadowBlur=6;const parts=e.children.length?[...e.children].map(q=>[q.textContent,getComputedStyle(q).color]):[[e.textContent,cs.color]],sp=x.measureText(' ').width,ws=parts.map(q=>x.measureText(q[0]).width),tw=ws.reduce((m,v)=>m+v,0)+sp*(parts.length-1);x.textAlign='left';
     let px=cx-tw/2;parts.forEach((q,i)=>{x.strokeText(q[0],px,cy);px+=ws[i]+sp;});x.shadowColor='transparent';px=cx-tw/2;parts.forEach((q,i)=>{x.fillStyle=q[1];x.fillText(q[0],px,cy);px+=ws[i]+sp;});x.restore();}
+  for(const e of document.querySelectorAll('#ui .bub')){if(e.style.display==='none')continue;const cs=getComputedStyle(e),op=+cs.opacity;if(!(op>.01))continue;   // thought bubbles (Dec 17): rounded card + border + two tail dots, with scale/rotate/blur/grey
+    const w=e.offsetWidth,h=e.offsetHeight,L=parseFloat(e.style.left),T=parseFloat(e.style.top),m=new DOMMatrix(cs.transform),bw=parseFloat(cs.borderTopWidth)||7,bg=cs.backgroundColor,fg=cs.color,bc=cs.borderTopColor;
+    x.save();x.globalAlpha=Math.min(1,op);if(cs.filter&&cs.filter!=='none')x.filter=cs.filter;x.translate(L+w/2,T+h/2);x.transform(m.a,m.b,m.c,m.d,m.e,m.f);x.translate(-w/2,-h/2);
+    x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.roundRect(0,10,w,h,56);x.fill();
+    const dot=(cx,cy,r)=>{x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle=bc;x.fill();x.beginPath();x.arc(cx,cy,r-bw*.85,0,7);x.fillStyle=bg;x.fill();};
+    dot(w*.46+21,h+23,21);dot(w*.42+14,h+48,14);
+    x.fillStyle=bc;x.beginPath();x.roundRect(0,0,w,h,56);x.fill();x.fillStyle=bg;x.beginPath();x.roundRect(bw,bw,w-2*bw,h-2*bw,Math.max(4,56-bw));x.fill();
+    x.fillStyle=fg;x.font=`900 ${cs.fontSize} Mont`;x.textAlign='center';x.textBaseline='middle';x.fillText(e.childNodes[0].textContent,w/2,h/2+2);x.restore();}
   for(const e of document.querySelectorAll('#ui .lb')){if(e.style.display==='none')continue;const cs=getComputedStyle(e),op=+cs.opacity;if(!(op>.01))continue;const r=e.getBoundingClientRect(),sc=r.width/e.offsetWidth||1,m=new DOMMatrix(cs.transform);
     x.save();x.globalAlpha=Math.min(1,op);x.translate(r.left+r.width/2,r.top+r.height/2);x.transform(m.a,m.b,m.c,m.d,0,0);const w=e.offsetWidth,h=e.offsetHeight;x.translate(-w/2,-h/2);
     const bg=cs.backgroundColor,badge=bg!=='rgb(255, 255, 255)'&&bg!=='rgba(0, 0, 0, 0)',top=badge?0:20,rr=badge?26:10;   // badge labels (red/green, Dec 11): own colour + dark rim, no red top strip
