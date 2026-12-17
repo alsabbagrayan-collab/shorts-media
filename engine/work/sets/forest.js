@@ -36,10 +36,26 @@ defSet('forest',{title:'Forest',desc:'Golden autumn afternoon in a deep forest c
  const canopy=(n,det,spread)=>{const gs=[],c=new THREE.Color();for(let i=0;i<n;i++){const r=R(.6,1.45)*(det<2?1.15:1),g=new THREE.IcosahedronGeometry(r,det);const p=g.attributes.position;const q=[R(-spread,spread),R(2.4,4.1),R(-spread,spread)];
    for(let j=0;j<p.count;j++){const x=p.getX(j),y=p.getY(j),z=p.getZ(j),f=1+.14*Math.sin(x*9+i)*Math.sin(y*8)*Math.sin(z*9+2);p.setXYZ(j,x*f,y*f*.85,z*f);}const nn=g.attributes.normal;for(let j=0;j<p.count;j++){const v=new THREE.Vector3(p.getX(j),p.getY(j)/.7,p.getZ(j)).normalize();nn.setXYZ(j,v.x,v.y,v.z);}g.translate(...q);
    const tint=[R(.9,1.08),R(.78,1.12),R(.8,1)];const col=[];for(let j=0;j<p.count;j++){const v=cl((p.getY(j)-1.6)/3.4),k2=.64+.48*v;c.setRGB(k2*tint[0],k2*tint[1],k2*tint[2]*.9);col.push(c.r,c.g,c.b);}g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));gs.push(g);}return mergeGeometries(gs);};
+ // --- leafy crowns: darken the base blobs (inner shade) and cover them with lighter outer leaf clusters + leaf cards (own RNG so the set layout is unchanged) ---
+ const LR=(()=>{let s=0x2545F491;return (a=0,b=1)=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return a+(b-a)*(((t^t>>>14)>>>0)/4294967296);};})();
+ const leafCard=(()=>{const sh=new THREE.Shape();sh.moveTo(0,-.5);sh.quadraticCurveTo(.46,-.12,0,.5);sh.quadraticCurveTo(-.46,-.12,0,-.5);return new THREE.ShapeGeometry(sh,2);})();
+ const leafy=(g,nc,nl,o={})=>{o={rc:[.25,.45],cs:[.13,.22],dk:.7,lt:[.95,1.35],det:1,out:.3,...o};g=g.index?g.toNonIndexed():g;const keys=Object.keys(g.attributes);
+  const p=g.attributes.position,n=g.attributes.normal,col=g.attributes.color;for(let i=0;i<col.count;i++)col.setXYZ(i,col.getX(i)*o.dk,col.getY(i)*o.dk,col.getZ(i)*o.dk);
+  let y0=1e9,y1=-1e9;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y<y0)y0=y;if(y>y1)y1=y;}
+  const gs=[g],V=new THREE.Vector3(),N=new THREE.Vector3(),T=new THREE.Vector3(),Q=new THREE.Quaternion(),Q2=new THREE.Quaternion(),Zv=new THREE.Vector3(0,0,1);
+  const pick=()=>{for(let t=0;t<24;t++){const i=Math.floor(LR()*p.count);N.set(n.getX(i),n.getY(i),n.getZ(i)).normalize();if(N.y>-.25||LR()<.65||t>20){V.set(p.getX(i),p.getY(i),p.getZ(i));return;}}};
+  const fin=s=>{s=s.index?s.toNonIndexed():s;for(const k of Object.keys(s.attributes))if(!keys.includes(k))s.deleteAttribute(k);if(keys.includes('uv')&&!s.attributes.uv)s.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(s.attributes.position.count*2),2));
+   const sp=s.attributes.position,cc=[],tn=[LR(.9,1.08),LR(.92,1.1),LR(.8,.98)];for(let j=0;j<sp.count;j++){const k=lerp(o.lt[0],o.lt[1],cl((sp.getY(j)-y0)/(y1-y0+1e-6)))*LR(.94,1.06);cc.push(k*tn[0],k*tn[1],k*tn[2]);}s.setAttribute('color',new THREE.Float32BufferAttribute(cc,3));gs.push(s);};
+  for(let k=0;k<nc;k++){pick();const r=LR(o.rc[0],o.rc[1]);const s=new THREE.IcosahedronGeometry(r,o.det),sp=s.attributes.position,sn=s.attributes.normal,ph=LR(0,6);
+   for(let j=0;j<sp.count;j++){const x=sp.getX(j),y=sp.getY(j),z=sp.getZ(j),f=1+.16*Math.sin(x*14/r*.3+ph)*Math.sin(y*12/r*.3)*Math.sin(z*13/r*.3+ph);sp.setXYZ(j,x*f,y*f*.82,z*f);T.set(x,y/.8,z).normalize();sn.setXYZ(j,T.x,T.y,T.z);}
+   s.translate(V.x+N.x*r*o.out,V.y+N.y*r*o.out,V.z+N.z*r*o.out);fin(s);}
+  for(let k=0;k<nl;k++){pick();const s=leafCard.clone(),sc=LR(o.cs[0],o.cs[1]);s.scale(sc*LR(.8,1.1),sc,sc);s.rotateZ(LR(0,6.28));T.set(N.x+LR(-.45,.45),N.y+LR(-.2,.5),N.z+LR(-.45,.45)).normalize();Q.setFromUnitVectors(Zv,T);s.applyQuaternion(Q);
+   const d=LR(.02,.16);s.translate(V.x+N.x*d,V.y+N.y*d,V.z+N.z*d);fin(s);}
+  return mergeGeometries(gs);};
  const trunkGeo=(()=>{const L=new THREE.LatheGeometry([[.52,-.3],[.42,0],[.26,.35],[.2,1],[.17,2],[.14,2.9],[.1,3.6],[0,3.7]].map(q=>new THREE.Vector2(...q)),10);const gs=[L.toNonIndexed()];
   for(let i=0;i<3;i++){const b=new THREE.CylinderGeometry(.04,.08,1.5,6).translate(0,.75,0);b.rotateZ(.75);b.rotateY(i*2.1+.4);b.translate(0,2.1+i*.35,0);gs.push(b.toNonIndexed());}return mergeGeometries(gs);})();
  const leafMat=LM(0xffffff,{vertexColors:true,map:leafTx}),barkMat=LM(0xffffff,{map:barkTx});
- const CAN=[canopy(8,2,1.15),canopy(7,2,.95),canopy(9,2,1.3)],FAR=[canopy(4,1,1),canopy(5,1,1.1)],FAR2=canopy(3,0,.9);
+ const CAN=[leafy(canopy(8,2,1.15),40,200),leafy(canopy(7,2,.95),36,180),leafy(canopy(9,2,1.3),44,220)],FAR=[leafy(canopy(4,1,1),14,40,{det:0}),leafy(canopy(5,1,1.1),16,40,{det:0})],FAR2=leafy(canopy(3,0,.9),7,0,{det:0,rc:[.3,.5]});
  const AUT=[0xf2b632,0xb8242a,0xe09a20,0xf6d040,0x9e1f30,0xc8302a,0xf0c040,0xd8582a,0xa8b040,0x6f9a3a,0xf4c850,0xa02838];
  const ok=(x,z,pm=3.2,sm=3.8)=>pathD(x,z)>pm&&strD(x,z)>sm;
  const near=[],mid=[],far=[],cons=[],consF=[],CON=[0x5a7a40,0x4a6a38,0x6a8a44];const KEEP=[];const clear=(x,z,r=1.6)=>KEEP.every(k=>Math.hypot(k[0]-x,k[1]-z)>r);
@@ -61,7 +77,7 @@ defSet('forest',{title:'Forest',desc:'Golden autumn afternoon in a deep forest c
  for(let i=0;i<2600&&near.length<150;i++){const a=R(0,6.283),r=R(23,48),x=Math.sin(a)*r,z=-4+Math.cos(a)*r;if(!ok(x,z)||Math.hypot(x-hero[0],z-hero[2])<8||!clear(x,z,3))continue;if(near.some(q=>Math.hypot(q[0]-x,q[2]-z)<4.2))continue;near.push([x,hgt(x,z)-.1,z,R(2.4,3.7),R(0,6.3),AUT[Math.floor(R(0,AUT.length))],R(.8,1.3)]);}
  for(let i=0;i<9000&&mid.length<900;i++){const a=R(0,6.283),r=R(46,130),x=Math.sin(a)*r,z=-4+Math.cos(a)*r;if(!ok(x,z,2.6,3.5)||!clear(x,z,3))continue;if(rnd()<.2)cons.push([x,hgt(x,z)-.2,z,R(1.9,2.9),R(0,6.3),CON[Math.floor(R(0,3))],R(.9,1.25)]);else mid.push([x,hgt(x,z)-.1,z,R(2.6,3.8),R(0,6.3),AUT[Math.floor(R(0,AUT.length))],R(.75,1.35)]);}
  for(let i=0;i<5200;i++){const a=R(0,6.283),r=R(125,500),x=Math.sin(a)*r,z=-4+Math.cos(a)*r;if(strD(x,z)<4)continue;if(rnd()<.2)consF.push([x,hgt(x,z)-.3,z,R(2.4,3.6),R(0,6.3),CON[Math.floor(R(0,3))],R(.9,1.3)]);else far.push([x,hgt(x,z)-.3,z,R(3,4.6),R(0,6.3),AUT[Math.floor(R(0,AUT.length))],R(.7,1.4)]);}
- scat(P,canopy(12,3,1.3),leafMat,1,()=>heroT);scat(P,trunkGeo,barkMat,1,()=>[...heroT.slice(0,5),0xffffff]);scat(P,trunkGeo,INK1,1,()=>[...heroT.slice(0,5),0xffffff],0);CAN.forEach((g,q)=>{const L=near.filter((_,i)=>i%3===q);scat(P,g,leafMat,L.length,i=>L[i]);});
+ scat(P,leafy(canopy(12,3,1.3),70,520),leafMat,1,()=>heroT);scat(P,trunkGeo,barkMat,1,()=>[...heroT.slice(0,5),0xffffff]);scat(P,trunkGeo,INK1,1,()=>[...heroT.slice(0,5),0xffffff],0);CAN.forEach((g,q)=>{const L=near.filter((_,i)=>i%3===q);scat(P,g,leafMat,L.length,i=>L[i]);});
  scatInk(P,trunkGeo,barkMat,near.length,i=>[...near[i].slice(0,5),0xffffff]);
  FAR.forEach((g,q)=>{const L=mid.filter((_,i)=>i%2===q);scat(P,g,leafMat,L.length,i=>L[i],0);});scat(P,trunkGeo,barkMat,mid.length,i=>[...mid[i].slice(0,5),0xffffff],0);
  scat(P,FAR2,leafMat,far.length,i=>far[i],0);scat(P,pineGeo(0,5),pineM,cons.length,i=>cons[i],0);{const pf=pineGeo(0,3);pf.scale(1,1.45,1);scat(P,pf,pineM,consF.length,i=>consF[i],0);}
@@ -138,6 +154,27 @@ defSet('forest',{title:'Forest',desc:'Golden autumn afternoon in a deep forest c
  S.tick=t=>{shM.uniforms.t.value=t;crows(t);
   fl.forEach(([u,off,ph],i)=>{const x=-70+fr(u+t*.012)*140,z=sz(x)+off*.8;E4.set(0,ph+t*.2,0);Q4.setFromEuler(E4);V1.set(x,WY+.02+Math.sin(t*2+ph)*.015,z);M4.compose(V1,Q4,V2);FL.setMatrixAt(i,M4);});FL.instanceMatrix.needsUpdate=true;
   motes.forEach(([g,x,y,z,ph])=>{g.position.set(x+Math.sin(t*.3+ph)*.6,hgt(x,z)+y+Math.sin(t*.5+ph*2)*.4,z+Math.cos(t*.25+ph)*.5);g.material.opacity=.5+.4*Math.sin(t*1.5+ph*3);});};
+ // ---------- ground cover: dense low tufts, ferns, litter, pebbles, twigs and flowers under every cam's frame bottom and the orbit ring ----------
+ {const GC={n:240,no:2600,ok:(x,z)=>strD(x,z)>2.3&&Math.hypot(x-BX,z-BZ)>5.5&&clear(x,z,.5)&&!LOGS.some(([lx,lz,lry,lL,lr])=>{const dx=x-lx,dz=z-lz,ax=Math.cos(lry),az=-Math.sin(lry),al=dx*ax+dz*az;return Math.abs(al)<lL/2+.3&&Math.hypot(dx-al*ax,dz-al*az)<lr+.3;}),bare:(x,z)=>pathD(x,z)<1.35,
+  leafG,fernG,fernM,tuft:[0x8ab048,0x6f9a3a,0xd8b060,0x5f8a34,0xa8b850,0x7aa040],fern:[0x5f8a3a,0x7a9a3a,0xb09a40,0x6a8a40,0xc08a3a],litter:AUT,rock:[0xb8b098,0xa8a088,0xc4bca4,0x9a9a7a],twig:[0x6b4426,0x7a5030,0x5a3a22],flower:[0xf4f0e0,0xf6d040,0xc860c0,0xf08a40,0xffffff]},cp=[];for(const c of Object.values(cams))for(let u=0;u<=1.001;u+=.05)cp.push([lerp(c[0][0],c[1][0],u),lerp(c[0][2],c[1][2],u)]);
+  const camFar=(x,z)=>cp.every(q=>Math.hypot(q[0]-x,q[1]-z)>1.5),pts=[];
+  for(const c of Object.values(cams))for(const e of[0,.25,.5,.75,1]){const p=c[0].map((v,i)=>lerp(v,c[1][i],e)),l=c[2].map((v,i)=>lerp(v,(c[3]||c[2])[i],e));if(p[1]-hgt(p[0],p[2])>14)continue;
+   let dx=l[0]-p[0],dz=l[2]-p[2];const L=Math.hypot(dx,dz);if(L<1)continue;dx/=L;dz/=L;const hw=Math.tan((c[4]||46)*PI/360)*.5625;
+   for(let k=0;k<GC.n;k++){const D=LR(1.6,Math.min(18,L*.95)),lat=LR(-1,1)*(hw*D+1.2),x=p[0]+dx*D-dz*lat,z=p[2]+dz*D+dx*lat;if(!GC.ok(x,z)||!camFar(x,z))continue;
+    const y=hgt(x,z),mh=Math.min(p[1]+(l[1]-p[1])*D/L-y-.25,1.3);if(mh<.12)continue;pts.push([x,y,z,mh,D]);}}
+  const O={c:[0,1,-4],r:17};for(let k=0;k<GC.no;k++){const a=LR(0,6.283),r=LR(O.r*.25,O.r+4),x=O.c[0]+Math.sin(a)*r,z=O.c[2]+Math.cos(a)*r;if(!GC.ok(x,z)||!camFar(x,z))continue;pts.push([x,hgt(x,z),z,1.3,99]);}
+  const pk=a=>a[Math.floor(LR(0,a.length))],tu=[],fe=[],li=[],pb=[],tw=[],fl=[];
+  pts.forEach(([x,y,z,mh,D])=>{const sc=Math.min(1,.35+D*.13);const bare=GC.bare&&GC.bare(x,z),q=LR();
+   for(let k=0;k<4;k++){const xx=x+LR(-.6,.6),zz=z+LR(-.6,.6);li.push([xx,hgt(xx,zz)+.03,zz,LR(.7,1.4),LR(0,6.3),pk(GC.litter),1,LR(-.3,.3),LR(-.3,.3)]);}
+   if(bare){if(q<.35)pb.push([x,y+.01,z,LR(.05,.14),LR(0,6),pk(GC.rock)]);else if(q<.5&&GC.twig)tw.push([x,y+.03,z,1,LR(0,6.3),pk(GC.twig),LR(.3,.8),PI/2,0]);return;}
+   if(q<.58){for(let k=0;k<3;k++){const xx=x+LR(-.35,.35),zz=z+LR(-.35,.35);tu.push([xx,hgt(xx,zz),zz,Math.min(LR(.9,1.7)*sc,mh/.5),LR(0,6.3),pk(GC.tuft),LR(.8,1.3)]);}}
+   else if(q<.76)fe.push([x,y,z,Math.min(LR(.4,.8)*sc,mh/.9),LR(0,6.3),pk(GC.fern)]);
+   else if(q<.86)pb.push([x,y+.01,z,Math.min(LR(.07,.22),mh/.8),LR(0,6),pk(GC.rock)]);
+   else if(q<.92&&GC.twig)tw.push([x,y+.03,z,1,LR(0,6.3),pk(GC.twig),LR(.4,1),PI/2,0]);
+   else if(mh>.4&&D>4.5){const s=LR(.8,1.3);tu.push([x,y,z,s,LR(0,6.3),pk(GC.tuft),1]);fl.push([x+LR(-.05,.05),y+.28*s,z+LR(-.05,.05),LR(.8,1.2)*(GC.flS||1),LR(0,6),pk(GC.flower)]);}});
+  scat(P,tuftG,tuftM,tu.length,i=>tu[i],0);scat(P,GC.leafG,LM(0xffffff,{side:THREE.DoubleSide}),li.length,i=>li[i],0);scat(P,GC.fernG,GC.fernM,fe.length,i=>fe[i],0);scatInk(P,rockG[2],rockM,pb.length,i=>pb[i]);
+  if(tw.length)scat(P,new THREE.CylinderGeometry(.018,.03,1,5),LM(0xffffff),tw.length,i=>tw[i],0);
+  scat(P,GC.flG||new THREE.IcosahedronGeometry(.05,1),LM(0xffffff,{vertexColors:!!GC.flG,emissive:0x221810}),fl.length,i=>fl[i],0);}
  S.spots={path:[px(10),hgt(px(10),10),10],bridge:[BX,by(0),BZ],stones:[SX,WY+.12,SZ],log:[LG[0]+.6,hgt(LG[0]+.6,LG[1]+1.4),LG[1]+1.4],clearing:[0,hgt(0,-2),-2],heroTree:[hero[0]+3,hgt(hero[0]+3,hero[2]+3),hero[2]+3],pathFar:[px(-34),hgt(px(-34),-34),-34]};
  const sp=S.spots;
  S.cams=cams;
