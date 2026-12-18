@@ -8,7 +8,9 @@ defSet('millcanal',{title:'Mill Canal',desc:'Overcast spring morning in light dr
  const ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t);};
  const UP=-.7,CH=-1.9,LO=-2.4,BED=-3.2,BRZ=-34,WZ=-22;
  const deck=x=>3.4*(1-(x/16)**2);
- const hgt=(x,z)=>{const ax=Math.abs(x);if(ax<4.05&&Math.abs(z)<430)return BED;if(x>4.6&&x<8.6&&z>-28.5&&z<-15.5)return -3;
+ const VAL=window.MC_VALLEY,VSK=window.MC_SKIP;
+ const hgt=(x,z)=>{const h=hgt0(x,z);if(!VAL)return h;const f=VAL(x,z),k=2.5,d=h-f;return d<-k?h:d>k?f:(h+f)/2-(d*d/(4*k)+k/4);};// optional valley floor (window.MC_VALLEY): the ground takes the smooth minimum
+ const hgt0=(x,z)=>{const ax=Math.abs(x);if(ax<4.05&&Math.abs(z)<430)return BED;if(x>4.6&&x<8.6&&z>-28.5&&z<-15.5)return -3;
   let y=.02*nz(x*4,z*4,2);if(x<-9)y+=ss(-9,-30,x)*((-x-9)*.32)+ss(-30,-90,x)*((-x-30)*.18);if(x>34)y+=(x-34)*.06;
   y+=ss(120,430,Math.hypot(x,z))*(24+14*nz(x*.25,z*.25,.7))*ss(10,40,ax+Math.max(0,Math.abs(z)-180)*.35);return y*(1-ss(470,555,Math.max(ax,Math.abs(z))));};
  // ---------- materials ----------
@@ -127,7 +129,7 @@ defSet('millcanal',{title:'Mill Canal',desc:'Overcast spring morning in light dr
  // ---------- greenery: blossom trees, spring trees, hedges, daffodils ----------
  const BLO=[0xf8c8d8,0xf4b8cc,0xfbeef2,0xf0a8c0],SPR=[0x7ab84a,0x8ac852,0x6aa842,0x9ad060];const T=[];
  for(let i=0;i<60;i++){const x=R(-28,-10),z=R(-90,90);if(inB(x,z,3)||!clearC(x,z,3.5))continue;T.push([x,hgt(x,z)-.2,z,R(.7,1.1),R(0,6),rnd()<.6?BLO[Math.floor(R(0,4))]:SPR[Math.floor(R(0,4))]]);}
- for(let i=0;i<380;i++){const a=R(0,6.28),r=R(40,320),x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<12||inB(x,z,4)||!clearC(x,z,5))continue;if(x<-26&&x>-96&&Math.abs(z)<152&&rnd()<.6)continue;T.push([x,hgt(x,z)-.2,z,R(.9,1.6),R(0,6),rnd()<.25?BLO[Math.floor(R(0,4))]:SPR[Math.floor(R(0,4))]]);}
+ for(let i=0;i<380;i++){const a=R(0,6.28),r=R(40,320),x=Math.cos(a)*r,z=Math.sin(a)*r;if((VSK&&VSK(x,z))||Math.abs(x)<12||inB(x,z,4)||!clearC(x,z,5))continue;if(x<-26&&x>-96&&Math.abs(z)<152&&rnd()<.6)continue;T.push([x,hgt(x,z)-.2,z,R(.9,1.6),R(0,6),rnd()<.25?BLO[Math.floor(R(0,4))]:SPR[Math.floor(R(0,4))]]);}
  for(const[x,z]of[[10,-36],[6.4,-40],[-12,-38],[-13,12],[24,44],[6.5,88]])if(clearC(x,z,2.5))T.push([x,hgt(x,z)-.2,z,1,R(0,6),BLO[Math.floor(R(0,4))]]);
  trees(P,T);
  scat(P,bushG,leafM,420,()=>{const x=R(-30,-9.4),z=R(-140,140);if(inB(x,z,1)||!clearC(x,z,1.8))return null;return[x,hgt(x,z),z,R(.3,.55),R(0,6),SPR[Math.floor(R(0,4))]];});
@@ -150,5 +152,5 @@ defSet('millcanal',{title:'Mill Canal',desc:'Overcast spring morning in light dr
  {const L=[];for(let i=0;i<8;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTx,color:0xd0d4d8,transparent:true,depthWrite:false}));P.add(s);L.push(s);}
   const t0=S.tick;S.tick=t=>{t0(t);L.forEach((s,i)=>{const a=fr(t*.18+i/8),zz=BZ(t-a*5);s.position.set(a*1.4,UP+3.1+a*4,zz+2.8-a*1.2);const q=.4+a*2.2;s.scale.set(q,q,1);s.material.opacity=.45*(1-a)*Math.min(1,a*6);});};}
  S.spots={lockGate:[-4.6,0,-7.8],towpath:[-6.2,0,-20],bridgeTop:[0,deck(0),BRZ],wharf:[6.2,0,0],millDoor:[7.2,0,17],wheelBank:[-5.6,0,-22],cottage:[-11.4,0,4],lowerLock:[-4.8,0,17.5]};
- S.cams=cams;S.orbit={c:[-4,1,-40],r:22,h:18};
+ S.boat=boat;S.hgt=hgt;S.cams=cams;S.orbit={c:[-4,1,-40],r:22,h:18};
 });
