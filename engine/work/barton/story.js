@@ -178,13 +178,13 @@ const SHOTS=[
   at(DK,TX0+1.0,TZ+1.0,'idle',t,t<34.3?'think':'happy',{face:[TX0-1.2,0,TZ],look:[TX0,1,TZ]});
   const tr=t>31.7;PRP.trough.visible=tr;PRP.lump.visible=!tr&&t>30.4;PRP.trough.position.set(TX0-.1,.98,TZ);PRP.trough.rotation.y=PI/2;PRP.lump.position.set(TX0-.1,.98,TZ);PRP.lump.scale.set(1+.15*Math.sin(t*9),1-.1*Math.sin(t*9),1);
   const fill=ss((t-33.4)/.9);PRP.tw.visible=fill>0;PRP.tw.position.y=.08+.1*fill;
-  const pour=t>33.2&&t<34.4;PRP.jug.visible=t>32.6;PRP.jug.visible=false;if(t>32.6&&t<34.6){BR.g.updateMatrixWorld(true);const hp=BR.handPos('R');PRP.jug.visible=true;PRP.jug.position.set(hp.x+.05,hp.y-.2,hp.z);PRP.jug.rotation.set(0,0,0);PRP.jug.rotateOnWorldAxis(new V3(1,0,0),pour?1.2:0);}PRP.stream.visible=pour;PRP.stream.position.set(TX0-.1,1.42,TZ-.05);PRP.stream.scale.set(1,.34,1);
+  const pour=t>33.2&&t<34.4;PRP.jug.visible=t>32.6;PRP.jug.visible=false;if(t>32.6&&t<34.6){BR.g.updateMatrixWorld(true);const hp=BR.handPos('R');PRP.jug.visible=true;PRP.jug.position.set(hp.x,hp.y-.12,hp.z);PRP.jug.rotation.set(0,0,0);PRP.jug.rotateOnWorldAxis(new V3(1,0,0),pour?1.2:0);}PRP.stream.visible=pour;PRP.stream.position.set(TX0-.1,1.42,TZ-.05);PRP.stream.scale.set(1,.34,1);
   at(BR,TX0-.7,TZ-1.6,t<30.4?'idle':t<32.4?'hold':t<34.6?'point':'idle',t,t<30.4?'determined':t<34.3?'think':'smug',{face:[TX0-.1,0,TZ],look:[TX0,1,TZ],both:t<32.4,high:.2,side:'R',target:[TX0-.1,1.0,TZ]});
   const a=ss(u),p=pop(t,34.35,.3);CAMF([L(TX0-4.2,TX0-3.4,a),L(2.0,1.85,a),L(TZ+2.6,TZ+2.2,a)-.3*p],[TX0-.4,L(1.3,1.15,a),TZ-.5],L(50,44,a)-3*p,16);SHK=t>34.35&&t<34.6?.003:0;}],
 // 10: then came the test - the water rushes into the empty channel in the sky; Brindley watches it come
 [35.46,(t,d,u)=>{setMood(DAY);fillTo(lerp(0,.19,ss((t-35.6)/2.6)));foam(t);
-  at(GI,11.5,ZT+.5,'idle',t,'determined',{y:DKY,face:[-20,0,ZT],look:[-20,DY,178]});at(BR,4.6,ZT-.1,'idle',t,t<37.4?'think':'scared',{y:DKY,face:[-20,0,ZT],look:[lerp(-70,330,FILL),DY-.4,178]});arch(0,0);
-  const a=ss(u);CAMF([L(9.5,8.6,a),DY+L(2.4,2.0,a),L(ZT+2.2,ZT+1.6,a)],[L(-6,-4,a),DY+L(.2,.6,a),178.6],L(46,44,a),12);}],
+  at(GI,11.5,ZT+.5,'idle',t,'determined',{y:DKY,face:[-20,0,ZT],look:[-20,DY,178]});at(BR,4.6,ZT-.1,'idle',t,t<37.4?'think':'scared',{y:DKY,face:[9,0,ZT+3],look:[lerp(-70,330,FILL),DY-.4,178]});arch(0,0);
+  const a=ss(u);CAMF([L(9.5,8.6,a),DY+L(2.4,2.0,a),L(ZT+2.6,ZT+2.2,a)],[L(-6,-4,a),DY+L(.2,.6,a),178.6],L(50,48,a),12);}],
 // 11: and one arch began to buckle - close on the middle arch: stones sag, cracks run, dust falls
 [39.38,(t,d,u)=>{setMood(DAY);fillTo(.19);const k=ss((t-39.6)/1.5);arch(k,k);for(const tt of[39.75,40.3,40.8])chips(t,tt,new V3(R(-1.5,1.5),8.6,ZA-4.8),{n:7,v:.8,up:.3,life:1.4,s:.18});puffs(t,40.0,new V3(0,8.4,ZA-5),{n:6,v:1,s:.8,life:1.6,op:.4});
   const a=ss(u),p=pop(t,40.14,.3);CAMF([L(-3,-2,a),L(1.6,2.4,a),L(160,163,a)-p],[0,L(8,8.6,a),ZA-4.6],L(44,38,a)-2*p,10);SHK=t>40.1?.006:0;}],
@@ -197,7 +197,7 @@ const SHOTS=[
   if(t<47.9){const W0=43.94;GI.g.visible=true;if(t<46.8){walkTo(GI,t-W0,[[-1.6,ZT],[3.6,ZT]],1.1,()=>DKY);GI.set('walk+carry',t-W0,{size:[.55,.4,.4]});GI.face('determined',{blink:true});PRP.clayB.visible=true;GI.g.updateMatrixWorld(true);const hp=GI.handPos('R').add(GI.handPos('L')).multiplyScalar(.5);PRP.clayB.position.copy(hp);PRP.clayB.rotation.y=GI.g.rotation.y;}
    else at(GI,3.6,ZT,'push',t,'determined',{y:DKY,face:[3.6,0,ZW],look:[3.6,DY,ZW]});
    const a=ss(cl((t-43.94)/4));CAMF([L(7.6,7.0,a),DY+L(2.2,2.5,a),L(ZT+.2,ZT-.6,a)],[L(-1.2,2.0,a),DY+L(1.0,.5,a),L(ZT,179.2,a)],L(48,46,a),14);}
-  else if(t<49.5){at(GI,1.4,ZT+.4,'cheer',t,'happy',{y:DKY,face:[8,0,ZT+1.6],look:[-6,DY,178.4],intensity:.7});const a=ss((t-47.9)/1.6);CAMF([L(8,7.4,a),DY+L(2.2,2.0,a),L(ZT+1.6,ZT+1.2,a)],[L(-6,-2,a),DY+.2,178.6],46,12);}
+  else if(t<49.5){at(GI,3.6,ZT+.9,'cheer',t,'happy',{y:DKY,face:[8,0,ZT+1.6],look:[-6,DY,178.4],intensity:.7});const a=ss((t-47.9)/1.6);CAMF([L(9.5,9.0,a),DY+L(2.3,2.1,a),L(ZT+.4,ZT+.1,a)],[L(-4,-1,a),DY+.4,179.4],48,12);}
   else{arch(1-.85*ss((t-49.5)/.6),1);at(GI,3.6,ZT,'cheer',t,'laugh',{y:DKY,face:[0,0,150],look:[0,6,150],intensity:1});const a=ss((t-49.5)/1.4);CAMF([L(2,1,a),L(-.4,.6,a),L(158,156,a)],[0,L(8.4,10,a),ZA-4],L(46,48,a),9);}
   for(let i=0;i<4;i++){PRP['st'+i]=PRP['st'+i]||(()=>{const c=PRP.straw.clone();scene.add(c);return c;})();PRP['st'+i].visible=t>46.8+i*.25;PRP['st'+i].position.set(1.4+i*.95,DY-1.25,178.3);}}],
 // 14: in July 1761, barges full of coal floated across - wide, the loaded barge crossing in the sky, horse on the towpath
@@ -213,7 +213,7 @@ const SHOTS=[
 // 17: soon all of Britain was digging canals - navvies dig a new cut on the hillside, crane up past them to the aqueduct
 [61.22,(t,d,u)=>{setMood(DAY);fillTo(1);arch(.15,0);PRP.trench.visible=true;PRP.trench.position.set(-17,GH(-17,157.6)-.05,157.6);PRP.trench.rotation.y=0;
   NV.forEach((c,i)=>{const x=-21+i*3,z=159.0;at(c,x,z,'push',t+i*.4,i===1?'happy':'determined',{face:[x,0,157],dist:.6});c.g.updateMatrixWorld(true);const sp=PRP.spades[i];sp.visible=true;sp.position.copy(c.handPos('R'));sp.rotation.set(-.9+.2*Math.sin((t+i*.4)*3),0,0);});
-  team(t-50.93,[-2.5,DKY,ZT],[-1,0],1.3,DY-.45);const a=ss(u);CAMF([L(-17,-15,a),GH(-16,153)+L(1.5,7,a),L(153.6,146,a)],[L(-18,-12,a),GH(-18,159)+L(.9,6,a),L(159,175,a)],L(46,50,a),L(14,8,a));}],
+  team(t-50.93,[-2.5,DKY,ZT],[-1,0],1.3,DY-.45);const a=ss(u);CAMF([L(-17,-15,a),GH(-16,153)+L(1.4,6,a),L(154.6,148,a)],[L(-18,-12,a),GH(-18,159)+L(.9,6,a),L(159,175,a)],L(46,50,a),L(14,8,a));}],
 // 18: and the castle in the air? (golden sunset) ... so solid that in 1893 they needed dynamite - the blast, and it still stands
 [63.93,(t,d,u)=>{setMood(GOLD);fillTo(1);arch(.15,0);PRP.dyn.visible=t<68.75;PRP.dyn.position.set(7.0,.07,ZA-5.4);PRP.spark.visible=t>66.6;PRP.spark.position.set(.25,.36+.02*Math.sin(t*40),.08);PRP.spark.scale.setScalar(.3+.15*Math.sin(t*37));
   for(const[tt,x]of[[68.75,7],[68.9,-7],[69.05,0]]){puffs(t,tt,new V3(x,1,ZA-5),{n:14,v:6,s:4.5,up:5,life:3,c:0xf0dcc0,op:.95});puffs(t,tt,new V3(x,1,ZA-5),{n:6,v:2,s:2.2,up:2,life:.5,c:0xffc040,op:1});chips(t,tt,new V3(x,1.5,ZA-5),{n:20,v:9,up:9,life:1.8,s:.4,c:0xd8c8a8});}
