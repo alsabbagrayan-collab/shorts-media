@@ -2,6 +2,8 @@
 
 Read this before picking any Short. Pick from FRESH IDEAS, never from USED. After you make a story, move it to USED with the date. Last updated Dec 18, 2026.
 
+Source rule (user, Dec 18): story ideas come from stories that already went viral in a reel or Short (far more views than that account usually gets). Tell the true story in our own words and look; never copy their script.
+
 Rules for picking (from the user):
 - No repeats. No more trains, ships or floods for a while (user was annoyed at repeat train videos on Dec 16).
 - Money-centred stories bore them. "Why" questions about everyday things and "they did it on purpose" twists work best.
@@ -48,8 +50,116 @@ Made or started, not posted (still count as used):
 
 Offered and turned down (don't offer again): Domino's tattoos, Hoover free flights, cheese bank, airline loopholes, why cats purr, brain freeze, contagious yawns, wind turbine blades, Pisa, plane windows, rats that sniff landmines (liked, but already offered).
 
-## FRESH IDEAS: ranked, all checked against real sources
+## FRESH IDEAS FROM VIRAL REELS: ranked, each checked against a real source
 
+Each one: where it went viral (views), hook in our words, the twist, best set, fact source.
+"Topic read from frames" means the reel's caption wasn't readable, so the topic comes from its frames in engine/reference/pack.
+
+1. **The tire company that invented the Michelin star**
+   Viral: Instagram 2511.studio, 6.5M views (their TikTok median is about 1K).
+   Hook: "The world's top restaurant award was invented to sell tires."
+   Twist: In 1900 France had under 3,000 cars. The Michelin brothers gave away a guide to make people drive further and wear out tires. Three stars means "worth a special journey", a long drive.
+   Set: country road + fancy restaurant. Source: https://guide.michelin.com/kr/en/article/features/history-michelin-guide
+
+2. **They designed McDonald's in chalk on a tennis court**
+   Viral: Instagram adam_atom, 11.2M views.
+   Hook: "Two brothers drew a kitchen in chalk on a tennis court, and made their staff pretend to cook in it."
+   Twist: 1948, San Bernardino. They rehearsed every step, rubbed out the chalk and redrew it until a burger took seconds. That layout became the Speedee system every fast-food kitchen copies.
+   Set: tennis court + diner. Source: https://www.pbs.org/video/how-mcdonalds-revolutionized-fast-food-burgers
+
+3. **Making ice in a 50-degree desert, 2,000 years ago**
+   Viral: Instagram staticstickmen, 9.8M views.
+   Hook: "In a desert hotter than 40 degrees, Persians made ice. With no electricity."
+   Twist: Yakhchals: shallow water pools froze overnight under the clear desert sky, then the ice was stored in a giant mud-brick dome with walls two metres thick, all summer.
+   Set: desert. Source: https://www.atlasobscura.com/places/yakhchals
+
+4. **Why the ends of guardrails look so weird**
+   Viral: Instagram watchthewhyside, 8.1M views.
+   Hook: "The end of a guardrail used to kill more people than the crash."
+   Twist: Blunt ends speared through cars. Ramped ends launched them into rollovers. Today's big square head squeezes the rail into a ribbon and peels it away from the car.
+   Set: highway. Source: https://tti.tamu.edu/wp-content/uploads/2014/12/ET-Plus-Development-and-Testing12-17-2014.pdf
+
+5. **The bus that jumped Tower Bridge**
+   Viral: Instagram yesjcxo, 2.6M views (topic read from frames).
+   Hook: "A bus driver felt the road start to rise. He floored it."
+   Twist: 1952. Tower Bridge began opening with a double-decker on it. Albert Gunter accelerated and jumped the gap with 20 passengers. Nobody was badly hurt; he got a day off and 10 pounds.
+   Set: city bridge. Source: https://www.towerbridge.org.uk/stories/bus-jump
+
+6. **The rats that swam for 60 hours**
+   Viral: Instagram brainsketch_1, 11.4M views (topic read from frames).
+   Hook: "Some rats gave up in 15 minutes. Others swam for 60 hours. The only difference: hope."
+   Twist: 1950s, Curt Richter. Rats that had once been rescued kept swimming far longer, because they expected to be saved. Tell it gently, no suffering on screen.
+   Set: lab. Source: https://www.psychologytoday.com/gb/blog/animal-emotions/201201/drowning-rats-and-human-depression-positive-psychology-whom
+
+7. **Hoover Dam would have taken 125 years to cool**
+   Viral: YouTube The Why Side, 54.7K views (about 25 times their usual).
+   Hook: "If they'd poured Hoover Dam in one go, it would still be hot today."
+   Twist: Setting concrete gets hot. One big pour would take 125 years to cool and crack. So they built it in blocks and ran 582 miles of pipe through it with ice-cold water.
+   Set: canyon. Source: https://www.usbr.gov/lc/hooverdam/History/essays/concrete.html
+
+8. **The test question every student got wrong**
+   Viral: TikTok veritasium, 2.0M views (23 times their usual).
+   Hook: "In 1982, every single student got one test question wrong. Even the people who wrote it."
+   Twist: Roll a coin around a coin 3 times bigger: it turns 4 times, not 3. The right answer wasn't on the test. Three students wrote in, and 300,000 scores were changed. Ends on a viewer question.
+   Set: exam hall. Source: https://www.scientificamerican.com/article/the-sat-problem-that-everybody-got-wrong/
+
+9. **Why the football is black and white**
+   Viral: TikTok cleoabram, 3.5M views (11 times their usual).
+   Hook: "The black and white football was designed for TV, not for players."
+   Twist: 1970 World Cup, the first on live TV around the world. Most people had black and white sets, so Adidas made a ball you could follow on a grey screen.
+   Set: stadium. Source: https://inside.fifa.com/en/news/telstar-story-fifa-world-cup-ball-3073424
+
+10. **The barber pole is painted with blood**
+    Viral: Instagram animationmenu, 3.3M views; also TikTok scishow, 461K (24 times their usual).
+    Hook: "That spinning barber pole is a warning about blood."
+    Twist: Barbers used to be surgeons and did bloodletting. Patients gripped a pole, and bloody bandages were hung outside to dry, twisting in the wind. Most accounts agree; keep it "the story goes".
+    Set: old town street. Source: https://www.history.com/articles/why-are-barber-poles-red-white-and-blue
+
+11. **Food experts praised McDonald's as gourmet organic**
+    Viral: YouTube Zack D. Films, 6.0M views.
+    Hook: "Food experts called it fresh, organic and delicious. It was McDonald's."
+    Twist: 2014, two Dutch pranksters served cut-up McDonald's on nice plates at an organic food fair. Experts raved. Shows how much we taste with our eyes.
+    Set: food fair. Source: https://www.npr.org/sections/thesalt/2014/10/23/358324106/don-t-mock-these-organic-food-experts-for-praising-mcdonald-s
+
+12. **The tank trap that does nothing until a tank climbs it**
+    Viral: Instagram segmentzerostories, 758K views (their flops get about 15K).
+    Hook: "Three steel beams, not even bolted down, can stop a 30-ton tank."
+    Twist: The Czech hedgehog tips as the tank climbs it, lifting the tank's belly off the ground so the tracks spin in the air and the thin armour underneath is exposed.
+    Set: beach / countryside. Source: https://www.popsci.com/technology/czech-hedgehog-tank-trap-ukraine/
+
+13. **The Statue of Liberty is a costume on a tower**
+    Viral: YouTube The Why Side, 51K views (about 25 times their usual).
+    Hook: "The Statue of Liberty's skin is as thin as two pennies. So what holds it up?"
+    Twist: Gustave Eiffel, before his tower, built an iron skeleton inside with springy bars, so the copper skin floats and sways in the wind instead of tearing.
+    Set: harbour (statue only, no ship focus). Source: https://www.nps.gov/stli/historyculture/alexandre-gustave-eiffel.htm
+
+14. **Sapphires made by dripping powder through fire**
+    Viral: Instagram tingle.ai, 6.3M views (topic read from frames).
+    Hook: "Your watch glass is a real sapphire. It was grown in a flame."
+    Twist: In 1902 Auguste Verneuil dripped powder through a 2,000-degree flame onto a spinning stand, and a crystal grew drop by drop. Same method makes most watch glass today.
+    Set: workshop. Source: https://en.wikipedia.org/wiki/Verneuil_method
+
+15. **Why hospitals made their alarms quieter**
+    Viral: YouTube Animation Menu, 36K views (about 25 times their usual).
+    Hook: "Hospitals had so many alarms that patients started dying from them."
+    Twist: One hospital logged 2.5 million alarms in a month, almost all false. Nurses tuned them out, and real emergencies got missed. Fewer, smarter alarms saved lives.
+    Set: hospital. Source: https://www.ucsf.edu/news/2014/10/119601/hospital-logs-staggering-25-million-alarms-just-month
+
+16. **Sprinklers don't all go off at once**
+    Viral: YouTube The Why Side, 36K views.
+    Hook: "In movies, one match sets off every sprinkler. In real life, that never happens."
+    Twist: Each sprinkler has a tiny glass bulb of liquid that bursts only when it gets hot right there. Red bulb, 68 degrees. So only the ones over the fire open.
+    Set: office / warehouse. Source: https://www.thefpa.co.uk/advice-and-guidance/advice-and-guidance-articles/how-do-fire-sprinklers-work-
+
+17. **The last stitch through a dead sailor's nose**
+    Viral: TikTok animationmenu, 8.3K views (20 times their usual).
+    Hook: "When a sailor died, they put the last stitch through his nose."
+    Twist: Before burial at sea, the sailmaker stitched the body into a hammock, and the last stitch went through the nose, to make sure he really was dead. A sailors' tradition, so say "the custom was".
+    Set: deck at sunset (ship is background only). Source: https://www.rmg.co.uk/stories/blog/library-archive/burial-sea
+
+Still to check before use (viral, not yet fact-checked): seal-gut raincoats (Zack D. Films, 5.6M), how a peasant became a knight (animationmenu TikTok, 209 times usual), Swarovski's crystal marketing (2511.studio TikTok, 256 times usual).
+
+## BACKUP IDEAS: true and checked, but no viral reel found for them yet
 Each one: hook (first line), the twist, best set, source.
 
 1. **Your lightbulb is designed to die**
@@ -152,7 +262,7 @@ Each one: hook (first line), the twist, best set, source.
     Twist: The Mechanical Turk toured for 84 years. A chess master was hidden inside, sliding on a seat while doors were opened to show the "machine".
     Set: palace hall. Source: https://www.history.com/articles/how-a-phony-18th-century-chess-robot-fooled-the-world
 
-## More checked ideas (backup)
+### More backup ideas
 - **The world's slowest experiment:** a drop of pitch falls about once a decade; nobody saw one fall for 86 years, and the camera died the night one finally did (UQ, 2000). https://news.uq.edu.au/2014-11-10-explainer-pitch-drop-experiment
 - **28,000 rubber ducks lost at sea** (1992) became an ocean-current map. https://en.wikipedia.org/wiki/Friendly_Floatees_spill
 - **A dog named Robot found 17,000-year-old cave paintings** (Lascaux, 1940); visitors' breath later forced it shut. https://www.history.com/this-day-in-history/september-12/lascaux-cave-paintings-discovered
@@ -160,5 +270,5 @@ Each one: hook (first line), the twist, best set, source.
 - **Oregon blew up a whale on a beach** (1970); blubber crushed a car a quarter mile away. https://oregonencyclopedia.org/articles/florence_whale_explosion/
 - **The Door to Hell:** a gas crater set alight on purpose to burn off in weeks, still burning 50 years later. (Its start date is disputed; say "decades".) https://www.smithsonianmag.com/travel/giant-hole-ground-has-been-fire-more-40-years-180951247/
 
-## How these were found
+### How the backup list was found
 Step 1, 60+ short titles. Step 2, made bolder and more different (cut anything close to trains, ships, floods, money or a past Short). Step 3, named and checked the best against the sources above.
