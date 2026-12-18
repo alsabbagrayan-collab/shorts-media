@@ -1,6 +1,6 @@
 // ===== THE COUNTRY THAT DROWNED ITSELF (1672 Dutch Water Line) — shot table
 const XP=X_P;let SHK=0;
-function CAM(p,l,fov=46,o={}){camera.fov=fov;camera.up.set(0,1,0);camera.position.set(...p);camera.lookAt(...l);const d=o.foc||Math.hypot(p[0]-l[0],p[1]-l[1],p[2]-l[2]);PU.F.value=d;PU.K.value=o.blur??8;camera.updateProjectionMatrix();}
+function CAM(p,l,fov=46,o={}){if(o.t){p=p.map((v,i)=>l[i]+(v-l[i])*o.t);}if(o.dy){l=[l[0],l[1]+o.dy,l[2]];}camera.fov=fov;camera.up.set(0,1,0);camera.position.set(...p);camera.lookAt(...l);const d=o.foc||Math.hypot(p[0]-l[0],p[1]-l[1],p[2]-l[2]);PU.F.value=d;PU.K.value=o.blur??8;camera.updateProjectionMatrix();}
 const mixA=(a,b,u)=>a.map((v,i)=>lerp(v,b[i],u));
 const hit=(t,a,amp=.09,d=.45)=>t>=a&&t<a+d?amp*Math.pow(1-(t-a)/d,2):0;
 // axe swing: 0 wound up, 1 chopped. chops at c
@@ -21,10 +21,10 @@ function MOODT(t){return t<37.29?'day':t<42.33?'gold':t<58.01?'winter':t<62.05?'
 const SH=[
  [0,(t,d,u)=>{ // A: the axe on the dike
   const P=XP.axeman,sw=chopSw(t,[.9,2.75,3.95]);pput(P,-.9,-2.3,{y:2.4});prun(P,t,[[0,'hips',{...X_axePose(sw),eyes:'angry',brow:'angry',mouthS:'teeth',mouth:.5,sweat:t>2.5?1:0}]]);X_axe(P,sw);
-  SHK=hit(t,.9,.06)+hit(t,2.75,.07)+hit(t,3.95,.09);CAM(mixA([-6.6,3.5,3.4],[-5.2,3.3,2.4],ez(u)),[-.5,2.9,-1.3],46);}],
+  SHK=hit(t,.9,.06)+hit(t,2.75,.07)+hit(t,3.95,.09);CAM(mixA([-6.6,3.5,3.4],[-5.2,3.3,2.4],ez(u)),[-1.5,3.1,-1.9],46,{t:0.68,dy:0.3});}],
  [4.29,(t,d,u)=>{ // B: water bursts through
   const P=XP.axeman;pput(P,lerp(.4,.9,k(t,4.3,4.7)),lerp(-3.4,-4.6,k(t,4.3,4.7)),{y:2.4});prun(P,t,[[0,'scared',{eyes:'wide',mouthS:'O',mouth:.9,sweat:1}]]);
-  SHK=hit(t,4.32,.12,.7);CAM(mixA([-10.5,2.6,5.2],[-8.6,2.8,4.2],ez(u)),[0,2,-.8],50);}],
+  SHK=hit(t,4.32,.12,.7);CAM(mixA([-10.5,2.6,5.2],[-8.6,2.8,4.2],ez(u)),[-0.6,2.3,-2.6],50,{t:0.8,dy:0.3});}],
  [5.79,(t,d,u)=>{ // C: next dike broke, and the next
   SHK=hit(t,6.32,.05)+hit(t,7.32,.05);CAM([-26,20,lerp(30,86,ez(u))],[0,1,lerp(66,136,ez(u))],50,{blur:4});}],
  [8.35,(t,d,u)=>{ // D: whole country flooding
@@ -49,7 +49,7 @@ const SH=[
   const x=-88+1.1*(t-23.4),pl=k(t,28.8,29.5);const A=XP.french1,B=XP.french2;
   pput(A,Math.min(x,-82.2),58,{y:-1.3*pl});prun(A,t,[[0,'scared',{walk:1,dir:1,eyes:'wide',sweat:1,mouthS:'wavy'}],[28.8,'scared',{eyes:'wide',mouthS:'O',mouth:1}]]);
   pput(B,x-2.6,56.2);prun(B,t,[[0,'scared',{walk:1,dir:1,eyes:'wide',sweat:1}],[29,'scared',{eyes:'wide',mouthS:'O',mouth:.8}]],{ph:1});
-  splash(t,28.85,-81.4,.5,59.2,.4);SHK=hit(t,28.85,.06);CAM([Math.min(x,-82.2)+5.2,1.5,lerp(61.6,60.6,u)],[Math.min(x,-82.2),.95,57.6],44);}],
+  splash(t,28.85,-81.4,.5,59.2,.4);SHK=hit(t,28.85,.06);CAM([Math.min(x,-82.2)+5.2,1.5,lerp(61.6,60.6,u)],[Math.min(x,-82.2),.95,57.6],44,{t:0.6,dy:0.5});}],
  [30.18,(t,d,u)=>{ // J: farmers grab guns
   const g=t>=31.81;[['farmer1',-21.2,18],['farmer2',-18.6,18.8],['wife',-19.9,16.4]].forEach(([n,x,z],i)=>{const P=XP[n];pput(P,x,z);
    if(n==='wife')prun(P,t,[[0,'fork',{eyes:'angry',brow:'angry',smile:-.5}]],{ph:2});
@@ -58,7 +58,7 @@ const SH=[
  [34.49,(t,d,u)=>{ // K: French reach the water's edge — and stop
   if(t<36.4)X_ARMY.set(t,{x:-115.4,z:60,y:.4,rows:12,cols:22,yaw:PI/2,march:1.25,t0:34.49,state:'march'});
   else X_ARMY.set(t,{x:-113,z:60,y:.4,rows:12,cols:22,yaw:PI/2,state:'stop',t0:36.4});
-  SHK=hit(t,36.4,.07,.6);CAM(mixA([-93,1.5,67],[-95,2,65],ez(u)),[-113,1.8,60],44);}],
+  SHK=hit(t,36.4,.07,.6);CAM(mixA([-93,1.5,67],[-95,2,65],ez(u)),[-113,1.8,60],44,{t:0.6,dy:0.9});}],
  [37.29,(t,d,u)=>{ // L: for months, staring
   X_ARMY.set(t,{x:-113,z:60,y:.4,rows:12,cols:22,yaw:PI/2,state:'stand',blocks:[{dx:-36,dz:-8},{dx:34,dz:-6}]});
   const P=XP.frenchOff;pput(P,-109.4,56,{y:1.1});prun(P,t,[[0,'lookout',{eyes:'open',brow:'sad',smile:-.2}]]);
@@ -69,24 +69,24 @@ const SH=[
  [45.42,(t,d,u)=>{ // N: 9,000 onto the ice. Closer. Closer.
   X_ARMY.set(t,{x:-74,z:60,y:.5,rows:10,cols:22,yaw:PI/2,march:1.35,t0:45.42,state:'march',blocks:[{dx:-33,dz:-6},{dx:33,dz:-4}]});
   const fx=-74+1.35*(t-45.42),z=pop(t,48.74,.25)*.5+pop(t,49.53,.25)*.5;
-  CAM([fx+lerp(16,10,z),lerp(1.2,1.5,z),lerp(64,61.5,z)],[fx,2,60],lerp(52,40,z));}],
+  CAM([fx+lerp(16,10,z),lerp(1.2,1.5,z),lerp(64,61.5,z)],[fx,2,60],lerp(52,40,z),{t:0.65,dy:0.8});}],
  [50.48,(t,d,u)=>{ // O: they reached Woerden
   X_ARMY.set(t,{x:-15,z:298,y:.5,rows:10,cols:18,yaw:PI/2,march:.6,t0:50.48,state:'march'});
   CAM(mixA([-48,5,286],[-40,9,290],ez(u)),[57,18,300],44,{foc:60,blur:6});}],
  [52.29,(t,d,u)=>{ // O2: one more day
   const P=XP.frenchOff;pput(P,-14,296,{y:.5});prun(P,t,[[0,'hips',{eyes:'smug',smirk:1,brow:'up'}]]);
   X_ARMY.set(t,{x:-26,z:312,y:.5,rows:6,cols:12,yaw:PI/2,state:'stand'});
-  CAM(mixA([-19.6,1.75,291.6],[-18.4,1.9,292.6],ez(u)),[-14,2,296],38,{blur:18});}],
+  CAM(mixA([-19.6,1.75,291.6],[-18.4,1.9,292.6],ez(u)),[-14,2,296],38,{blur:18,t:0.6,dy:0.5});}],
  [53.44,(t,d,u)=>{ // P: the thaw — slush — turned back
   const sk=k(t,53.7,55.6);X_ARMY.set(t,t<56.54?{x:-56,z:62,y:lerp(.5,.15,sk),rows:10,cols:22,yaw:PI/2,state:'stand'}:{x:-56,z:62,y:.15,rows:10,cols:22,yaw:PI/2,march:1.1,state:'retreat',t0:56.54});
   const P=XP.french1;pput(P,-49,58.6,{y:lerp(.5,0,sk)});prun(P,t,[[0,'scared',{eyes:'wide',sweat:1,mouthS:'wavy'}],[54.8,'scared',{eyes:'wide',mouthS:'O',mouth:1,tears:1}]]);
-  SHK=hit(t,53.62,.08,.7);CAM(mixA([-48.4,1.5,64.2],[-42,17,78],ez(k(t,55.6,58))),mixA([-49,1.3,58.6],[-58,0,60],ez(k(t,55.6,58))),46,{blur:t<55.6?16:5});}],
+  SHK=hit(t,53.62,.08,.7);CAM(mixA([-48.4,1.5,64.2],[-42,17,78],ez(k(t,55.6,58))),mixA([-49,1.3,58.6],[-58,0,60],ez(k(t,55.6,58))),46,{blur:t<55.6?10:5,t:t<55.6?.65:1,dy:t<55.6?.5:0});}],
  [58.01,(t,d,u)=>{ // Q: the country that drowned its own land never sank
   [['axeman',-.74,46.06],['wife',-.48,47.64]].forEach(([n,x,z],i)=>{const P=XP[n];pput(P,x,z,{y:2.4});prun(P,t,[[0,i?'laugh':'hips',{eyes:'happy',smile:.8}]],{ph:i});});
   CAM(mixA([3.6,3.4,43.4],[8,7.5,39],ez(u)),mixA([-.3,3.4,46.6],[-12,2,52],ez(u)),46,{blur:t<60?16:6});}],
  [62.05,(t,d,u)=>{ // R: question — loops back to A
   const P=XP.axeman;pput(P,.4,-17.4,{y:2.4});prun(P,t,[[0,'point',{eyes:'open',brow:'up',smile:.4,mouth:.3}]]);
-  CAM(mixA([.1,3.55,-12.6],[-.4,3.7,-11.6],ez(u)),[.4,3.35,-17.4],44);}],
+  CAM(mixA([.1,3.55,-12.6],[-.4,3.7,-11.6],ez(u)),[.4,3.35,-17.4],44,{t:0.55,dy:0.5});}],
 ];
 const FIN=64.75,CUTS=SH.map(s=>s[0]).slice(1);
 const KEYW=/axe|dike|purpose|1672|100,000|tiny|water|Knee|ditch|guns|stopped|months|froze|ice|Closer|Woerden|day|thaw|slush|back|sank|drowned/;
