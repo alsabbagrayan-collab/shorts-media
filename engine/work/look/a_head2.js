@@ -15,9 +15,9 @@ const hemi=new THREE.HemisphereLight(0xcfe6ff,0x7d8a4e,1.5);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffedc8,2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-26,right:26,top:30,bottom:-30,near:1,far:120});sun.shadow.bias=-.0008;sun.shadow.normalBias=.04;scene.add(sun,sun.target);
 scene.fog=new THREE.Fog(0xbfdcf0,60,420);
 const RT=new THREE.WebGLRenderTarget(W,H,{samples:+(QS.get('aa')??4),type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapNearestFilter,depthTexture:new THREE.DepthTexture(W,H,THREE.UnsignedIntType)});
-const PU={tC:{value:RT.texture},tD:{value:RT.depthTexture},F:{value:6},K:{value:16},MX:{value:15},n:{value:.15},f:{value:900},whip:{value:new THREE.Vector2()},tint:{value:new THREE.Color(1,1,1)},zoom:{value:0},EI:{value:0},
+const PU={tC:{value:RT.texture},tD:{value:RT.depthTexture},F:{value:6},K:{value:9},MX:{value:15},n:{value:.15},f:{value:900},whip:{value:new THREE.Vector2()},tint:{value:new THREE.Color(1,1,1)},zoom:{value:0},EI:{value:0},
   // look v2 (all tunable per shot): BLM bloom strength, BLT bloom threshold (linear luminance), BLN taps per ring (speed/quality), BLF bloom kept on in-focus pixels (faces stay crisp), GRN film grain, VIG vignette, WRM warm grade, EXP exposure, time (set PU.time.value=t every frame for moving grain)
-  BLM:{value:.7},BLT:{value:.55},BLN:{value:4},BLF:{value:.15},GRN:{value:.035},VIG:{value:.2},WRM:{value:.09},EXP:{value:1.07},time:{value:0}};
+  BLM:{value:.35},BLT:{value:.8},BLN:{value:4},BLF:{value:.15},GRN:{value:.035},VIG:{value:.14},WRM:{value:.07},EXP:{value:1.03},time:{value:0}};
 const pscene=new THREE.Scene(),pcam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 pscene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:PU,depthTest:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`
 varying vec2 v;uniform sampler2D tC,tD;uniform float F,K,MX,n,f,zoom,EI,BLM,BLT,BLN,BLF,GRN,VIG,WRM,EXP,time;uniform vec2 whip;uniform vec3 tint;

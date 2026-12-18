@@ -12,7 +12,7 @@ function LK_capInit(words,opts={}){
   if(cur)LK_PHR.push(cur);
   if(!document.getElementById('lkcss')){const st=document.createElement('style');st.id='lkcss';st.textContent=
     `.lkc{position:absolute;left:50%;font-family:Mont;font-weight:900;white-space:nowrap;line-height:1;letter-spacing:-1px;text-align:center;pointer-events:none;will-change:transform,opacity}
-     .lkc span{display:inline-block;margin:0 .2em;color:#fff;paint-order:stroke fill;-webkit-text-stroke:16px #120d0a;text-shadow:0 7px 0 rgba(10,6,4,.55),0 10px 22px rgba(0,0,0,.35);transform-origin:50% 60%;will-change:transform}`;
+     .lkc span{display:inline-block;margin:0 .34em;color:#fff;paint-order:stroke fill;-webkit-text-stroke:16px #120d0a;text-shadow:0 7px 0 rgba(10,6,4,.55),0 10px 22px rgba(0,0,0,.35);transform-origin:50% 60%;will-change:transform}`;
     document.head.appendChild(st);}
   const ui=document.getElementById('ui');LK_box=document.createElement('div');LK_box.className='lkc';LK_box.style.fontSize=(opts.size||84)+'px';LK_box.style.display='none';ui.appendChild(LK_box);LK_cur=-1;
   return LK_PHR;}

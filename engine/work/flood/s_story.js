@@ -1,6 +1,6 @@
 // ===== THE COUNTRY THAT DROWNED ITSELF (1672 Dutch Water Line) — shot table
 const XP=X_P;let SHK=0;
-function CAM(p,l,fov=46,o={}){camera.fov=fov;camera.up.set(0,1,0);camera.position.set(...p);camera.lookAt(...l);const d=o.foc||Math.hypot(p[0]-l[0],p[1]-l[1],p[2]-l[2]);PU.F.value=d;PU.K.value=o.blur??16;camera.updateProjectionMatrix();}
+function CAM(p,l,fov=46,o={}){camera.fov=fov;camera.up.set(0,1,0);camera.position.set(...p);camera.lookAt(...l);const d=o.foc||Math.hypot(p[0]-l[0],p[1]-l[1],p[2]-l[2]);PU.F.value=d;PU.K.value=o.blur??8;camera.updateProjectionMatrix();}
 const mixA=(a,b,u)=>a.map((v,i)=>lerp(v,b[i],u));
 const hit=(t,a,amp=.09,d=.45)=>t>=a&&t<a+d?amp*Math.pow(1-(t-a)/d,2):0;
 // axe swing: 0 wound up, 1 chopped. chops at c
@@ -93,7 +93,7 @@ const KEYW=/axe|dike|purpose|1672|100,000|tiny|water|Knee|ditch|guns|stopped|mon
 LK_capInit(words,{size:84});
 function update(t){
   X_hideAll();SPL.forEach(s=>s.visible=false);
-  W_mood(MOODT(t));{const w=MOODT(t)==='winter';PU.BLM.value=w?.4:.75;PU.EXP.value=w?.98:1.07;}const[ic,sl]=ICE(t);W_FLOOD.set(FL(t),ic,sl);BRK(t).forEach((f,i)=>W_BREACH[i].set(f,t));
+  W_mood(MOODT(t));{const w=MOODT(t)==='winter';PU.BLM.value=w?.22:.35;PU.EXP.value=w?.98:1.03;}const[ic,sl]=ICE(t);W_FLOOD.set(FL(t),ic,sl);BRK(t).forEach((f,i)=>W_BREACH[i].set(f,t));
   let i=0;while(i+1<SH.length&&t>=SH[i+1][0])i++;const a=SH[i][0],b=i+1<SH.length?SH[i+1][0]:FIN;SHK=0;
   SH[i][1](t,t-a,cl((t-a)/(b-a)));camera.updateMatrixWorld();SH[i][1](t,t-a,cl((t-a)/(b-a)));
   if(SHK){camera.position.x+=Math.sin(t*71)*SHK;camera.position.y+=Math.cos(t*83)*SHK;}
