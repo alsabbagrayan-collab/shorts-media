@@ -96,7 +96,7 @@ function update(t){
   W_mood(MOODT(t));{const w=MOODT(t)==='winter';PU.BLM.value=w?.22:.35;PU.EXP.value=w?.98:1.03;}const[ic,sl]=ICE(t);W_FLOOD.set(FL(t),ic,sl);BRK(t).forEach((f,i)=>W_BREACH[i].set(f,t));
   let i=0;while(i+1<SH.length&&t>=SH[i+1][0])i++;const a=SH[i][0],b=i+1<SH.length?SH[i+1][0]:FIN;SHK=0;
   SH[i][1](t,t-a,cl((t-a)/(b-a)));camera.updateMatrixWorld();SH[i][1](t,t-a,cl((t-a)/(b-a)));
-  if(SHK){camera.position.x+=Math.sin(t*71)*SHK;camera.position.y+=Math.cos(t*83)*SHK;}
+  if(SHK&&0){camera.position.x+=Math.sin(t*71)*SHK;camera.position.y+=Math.cos(t*83)*SHK;}
   let wx=0,wz=0;CUTS.forEach((c,j)=>{const dd=t-c,w=1-Math.abs(dd)/.13;if(w>0){if(j%3===2)wz=Math.max(wz,w*w*.22);else{wx=w*w*.22;camera.rotateY((dd<0?-1:1)*w*w*.3);}}});PU.whip.value.set(wx,0);PU.zoom.value=wz;
   camera.updateMatrixWorld();W_tick(t);
   LK_capTick(t,{key:KEYW,y:68,yAt:t=>t>=52.29&&t<53.44?82:null});

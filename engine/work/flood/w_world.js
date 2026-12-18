@@ -33,8 +33,8 @@ const NRM=(()=>{const N=128,c=document.createElement('canvas');c.width=c.height=
 // ---------- shared uniforms: water level for drowned-ground tint, frost
 const WU={wl:{value:-10},fr:{value:0}};
 const patchW=m=>{m.onBeforeCompile=s=>{s.uniforms.uWL=WU.wl;s.uniforms.uFR=WU.fr;
- s.vertexShader='varying vec3 vWq;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;\n#endif\nvWq=(modelMatrix*wq).xyz;}');
- s.fragmentShader='uniform float uWL,uFR;varying vec3 vWq;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float dp=uWL-vWq.y;if(dp>0.&&vWq.x<-5.&&vWq.x>-111.)diffuseColor.rgb*=mix(vec3(1.),vec3(.38,.52,.42),smoothstep(0.,.25,dp));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.93,1.)*(.84+.2*diffuseColor.g),uFR*.72);}');};return m;};
+ s.vertexShader='varying vec3 vWq;varying float vNy;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 wq=vec4(transformed,1.);vec3 nq=objectNormal;\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;nq=mat3(instanceMatrix)*nq;\n#endif\nvWq=(modelMatrix*wq).xyz;vNy=normalize(mat3(modelMatrix)*nq).y;}');
+ s.fragmentShader='uniform float uWL,uFR;varying vec3 vWq;varying float vNy;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float dp=uWL-vWq.y;if(dp>0.&&vWq.x<-5.&&vWq.x>-111.)diffuseColor.rgb*=mix(vec3(1.),vec3(.38,.52,.42),smoothstep(0.,.25,dp));float sn=uFR*(.18+.74*smoothstep(.2,.7,vNy));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33))),uFR*.3);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92,.95,1.),sn);}');};return m;};
 // ---------- sky, clouds, far horizon (group follows the camera)
 const FAR=G(scene);
 const skyW=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{a:{value:new THREE.Color()},b:{value:new THREE.Color()},c:{value:new THREE.Color()},sd:{value:new THREE.Vector3(0,.3,1)},sc:{value:new THREE.Color()}},vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -245,22 +245,6 @@ const SMILLS=[];{const sm=(x,y,z,ry,s)=>{const g=G(scene,[x,y,z]);g.rotation.y=r
  sm(-92,0,215,PI*.1,1);sm(-74,0,-168,-.2,1.05);sm(-97,0,392,.3,.95);sm(66,1.7,140,PI,1);sm(-68,0,330,0,.9);sm(-160,.4,-60,.5,1);
  const b=new Bld();for(const[x,z,ry]of[[-72,142,0],[-88,-58,.2],[-62,262,-.15]]){const c=Math.cos(ry),n=Math.sin(ry),q=(a,y,d)=>[x+a*c+d*n,y,z-a*n+d*c];b.box(6,3.2,7,MW.brick,q(0,1.6,0),[0,ry,0]);b.a(prism(3.8,4.2,6.4),MW.pan,q(0,3.15,0),[0,ry+PI/2,0]);b.box(8,2.8,8,MW.brick2,q(-7,1.4,0),[0,ry,0]);b.a(new THREE.ConeGeometry(6.6,6,4,1),MW.thatch,q(-7,5.8,0),[0,ry+PI/4,0]);winS(b,q(3.05,1.7,1.5),ry+PI/2,.8);b.box(.12,2,1,MW.doorG,q(3.05,1,-1.3),[0,ry,0]);}
  b.done(scene,INK1).traverse(m=>{if(m.isMesh&&m.material.type!=='MeshBasicMaterial')m.castShadow=m.receiveShadow=true;});}
-// ---------- Woerden: walled town east of the canal, gabled brick houses + church tower
-{const b=new Bld(),Y=1.7,BR=[MW.brick,MW.brick2,MW.brick3];
- const gab=(x,z,w,d,h,mat,roof)=>{b.box(d,h,w,mat,[x+d/2,Y+h/2,z]);b.a(prism(w/2+.15,w*.85,d),roof,[x+d/2,Y+h,z],[0,PI/2,0]);const n=4,rh=w*.85;for(let i=0;i<n;i++){const ww=w*(1-(i+.5)/n)+.2;b.box(.35,rh/n,ww,mat,[x-.05,Y+h+rh/n*(i+.5),z]);b.box(.45,.12,ww+.1,MW.white,[x-.08,Y+h+rh/n*(i+1),z]);}
-  b.box(.4,.15,w+.1,MW.white,[x-.08,Y+h,z]);const fl=Math.floor(h/2.6);for(let f=0;f<fl;f++)for(const s of(w>5.5?[-1.4,1.4]:[-1,1])){if(f==0&&s<0)continue;b.box(.1,1.25,.85,MW.win,[x-.02,Y+1.5+f*2.6,z+s]);}b.box(.12,2,1,MW.doorG,[x-.03,Y+1,z-1.2]);b.box(.1,.9,.6,MW.win,[x-.12,Y+h+rh*.35,z]);};
- for(const X of[40,53,67])for(let z=262;z<340;){const w=R(5,6.8);if(!(X>45&&Math.abs(z+w/2-300)<13)&&!(Math.abs(z+w/2-300)<w/2+3.8))gab(X+R(-.4,.4),z+w/2,w,R(8,10),R(6.5,10),BR[Math.floor(rnd()*3)],rnd()<.75?MW.pan:MW.slate);z+=w+.05;}
- // church: tower west end + nave
- const tx=57,tz=300;b.box(8,30,8,MW.brick,[tx,Y+15,tz]);for(const y of[8,15,22,29])b.box(8.3,.45,8.3,MW.stone,[tx,Y+y,tz]);
- for(const[dx,dz,ry]of[[-4.06,0,-PI/2],[4.06,0,PI/2],[0,-4.06,PI],[0,4.06,0]])for(const s of[-1.4,1.4]){const c=Math.cos(ry),n=Math.sin(ry);b.box(1.1,3.2,.12,MW.arch,[tx+dx+s*c,Y+25.4,tz+dz-s*n],[0,ry,0]);b.box(1.1,2.6,.12,MW.arch,[tx+dx+s*c,Y+17.4,tz+dz-s*n],[0,ry,0]);}
- b.cyl(3.2,3.7,5,MW.brick,[tx,Y+32.5,tz],[0,PI/8,0],8);b.cyl(3.85,3.85,.4,MW.stone,[tx,Y+30.2,tz],[0,PI/8,0],8);b.a(new THREE.ConeGeometry(3.4,15,8),MW.slate,[tx,Y+42.5,tz],[0,PI/8,0]);b.sph(.55,MW.gold,[tx,Y+50.4,tz]);b.cyl(.06,.06,2,MW.gold,[tx,Y+51.5,tz],null,6);b.a(new THREE.ConeGeometry(.35,1.1,6),MW.gold,[tx+.2,Y+52.4,tz],[0,0,-PI/2]);
- b.box(22,13,12,MW.brick2,[tx+15,Y+6.5,tz]);b.a(prism(6.4,8,22.4),MW.slate,[tx+15,Y+13,tz],[0,PI/2,0]);for(let i=0;i<5;i++)for(const s of[-1,1])b.box(1.6,6,.12,MW.arch,[tx+7+i*4,Y+6.5,tz+s*6.04],[0,s>0?0:PI,0]);
- // town wall with towers and a gate facing the canal
- const wall=(x0,z0,x1,z1)=>{b.box(Math.max(1.1,Math.abs(x1-x0)),4.2,Math.max(1.1,Math.abs(z1-z0)),MW.brick,[(x0+x1)/2,Y+2.1,(z0+z1)/2]);const L=Math.hypot(x1-x0,z1-z0),n=Math.floor(L/1.4);for(let i=0;i<n;i++){const u=(i+.5)/n;b.box(.7,.7,.7,MW.brick,[lerp(x0,x1,u),Y+4.5,lerp(z0,z1,u)]);}};
- wall(37,255,37,296.5);wall(37,303.5,37,345);wall(37,255,92,255);wall(37,345,92,345);
- for(const z of[255,345,277,323]){b.cyl(2.4,2.6,7,MW.brick,[37,Y+3.5,z],null,16);b.a(new THREE.ConeGeometry(2.9,3.6,16),MW.pan,[37,Y+8.8,z]);}
- b.box(6,10,7,MW.brick,[37.5,Y+5,300]);b.box(.12,4.5,3.4,MW.arch,[34.45,Y+2.25,300],[0,-PI/2,0]);b.a(new THREE.ConeGeometry(5.2,5,4),MW.slate,[37.5,Y+12.5,300],[0,PI/4,0]);for(const s of[-1,1])b.box(.12,1.2,.9,MW.win,[34.45,Y+7.5,300+s*1.6],[0,-PI/2,0]);
- b.done(scene,INK1).traverse(m=>{if(m.isMesh&&m.material.type!=='MeshBasicMaterial')m.castShadow=m.receiveShadow=true;});}
 // ---------- breaches: notch in the dike + gushing stream + foam/spray
 const fl={lv:0,y:-.12};
 const notchY=(x,z,zb,f)=>{const d=cl(f*1.6),w=lerp(1.4,5.6,ez(cl(f))),pr=1-ez(cl((Math.abs(z-zb)-w*.5)/(w*.5)));return 2.45-2.4*d*pr;};
@@ -305,7 +289,7 @@ const ENVC={};let MN='',SD=new THREE.Vector3(-.5,.62,.6);const ring0=[new THREE.
 W_mood=n=>{const m=MOOD[n]||MOOD.day,u=skyW.uniforms;u.a.value.setHex(m.a);u.b.value.setHex(m.b);u.c.value.setHex(m.c);u.sc.value.setHex(m.sc);u.sd.value.set(...m.sd);SD.set(...m.sd).normalize();
  sun.color.setHex(m.sun);sun.intensity=m.si;hemi.intensity=m.h;hemi.color.setHex(m.hc);hemi.groundColor.setHex(m.hg);scene.fog.color.setHex(m.fog);scene.fog.near=m.fn;scene.fog.far=m.ff;PU.tint.value.setRGB(...m.tint);
  ringM.forEach((q,i)=>q.color.copy(ring0[i]).lerp(cT.setHex(m.fog),i?.38:.62).lerp(cT.setHex(0xeef4f8),m.fr*.35));CLM.forEach(c=>c.color.setHex(m.cl));envCl.color.setHex(m.cl);envG.material.color.setHex(m.fr?0xdfe8ee:0x6e9a50);envB.material.color.copy(ring0[1]).lerp(cT.setHex(m.fog),.3).lerp(cT.setHex(0xe8f0f4),m.fr*.6);
- WU.fr.value=m.fr;FLW.visible=!m.fr;leafM.color.setHex(m.fr?0xe2d8cc:0xffffff);
+ WU.fr.value=m.fr;FLW.visible=!m.fr;leafM.color.setHex(m.fr?0xd4dccd:0xffffff);
  if(MN!==n){MN=n;const e=ENVC[n]||(ENVC[n]=pm.fromScene(envS,.02,.1,500).texture);WM.envMap=FM.envMap=e;foamM.envMap=e;iceM.envMap=e;floes.material.envMap=e;}};
 // ---------- per-frame
 W_tick=t=>{W_MILL.sails.rotation.x=-t*.85;SMILLS.forEach((s,i)=>s.rotation.x=-t*(.6+.13*i)-i);FARMILLS.forEach((s,i)=>s.rotation.z=t*(.4+.1*(i%3))+i);

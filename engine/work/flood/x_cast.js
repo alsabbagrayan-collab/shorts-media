@@ -110,11 +110,38 @@ const X_A=(()=>{const N=1600,NS=96;let sd=12345;const rr=()=>(sd=(sd*16807)%2147
   R.cloth.m.castShadow=false;
   const rnd=[];for(let i=0;i<N;i++)rnd.push([rr(),rr(),rr(),rr(),rr(),rr()]);
   return{N,NS,R,rnd};})();
+// ---- soldier billboards: the same flat puppet look as the general, baked once into an atlas (walk frames + standing), one instanced plane each
+const X_SB=(()=>{const CW=360,CH=600,COLS=6,ROWS=5,NW=8,at=document.createElement('canvas');at.width=CW*COLS;at.height=CH*ROWS;const ax=at.getContext('2d');let cell=0;
+  const gun=(P,front)=>{const x=P.x,h=P.handR||[418,700];x.save();x.lineCap='round';x.lineJoin='round';
+    let bx,by,tx,ty;if(front){bx=h[0]+18;by=1140;tx=h[0]+40;ty=330;}else{bx=h[0]+34;by=h[1]+150;tx=h[0]-78;ty=h[1]-520;}
+    const L=Math.hypot(tx-bx,ty-by),ux=(tx-bx)/L,uy=(ty-by)/L,nx=-uy,ny=ux,P2=(k,o)=>[bx+ux*k+nx*o,by+uy*k+ny*o];
+    const poly=(pts,fill,lw)=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle=fill;x.fill();x.lineWidth=lw;x.strokeStyle=PINK;x.stroke();};
+    poly([P2(0,-17),P2(0,17),P2(L*.36,12),P2(L*.36,-9)],'#8a5428',10);            // stock
+    poly([P2(L*.3,-6),P2(L*.3,6),P2(L*.86,5),P2(L*.86,-5)],'#4a4e58',9);           // barrel
+    poly([P2(L*.84,-3),P2(L*.84,4),P2(L*1.05,0)],'#e6edf4',7);                      // bayonet
+    x.fillStyle='#e8c14a';x.beginPath();x.arc(...P2(L*.33,0),9,0,2*PI);x.fill();x.restore();};
+  const bake=(o,musket)=>{const P=pup(o);P.g.visible=false;P.lwFix=2.1;P.xPost=Q=>X_cockade(Q,'#fbf8f0','#e8c14a');const base=cell;
+    const put=front=>{if(musket)gun(P,front);const c=cell++,cx=(c%COLS)*CW,cy=Math.floor(c/COLS)*CH;ax.drawImage(P.c,cx,cy,CW,CH);};
+    for(let i=0;i<NW;i++){prun(P,1,[[0,'down',{walk:1,dir:1,eyes:'open',smile:.4,...(musket?X_musketPose('shoulder'):{})}]],{wph:i/NW*2*PI});put(0);}
+    prun(P,1.5,[[0,'down',{eyes:'open',smile:.4,...(musket?{hR:[425,800],noSwing:1,touch:1}:{})}]]);put(1);
+    prun(P,2,[[0,'down',{eyes:'open',smile:.6,brows:.3,...(musket?{hR:[425,800],noSwing:1,touch:1}:{})}]]);put(1);
+    P.c.width=P.c.height=1;P.tex.dispose();scene.remove(P.g);return base;};
+  const sets=[bake(X_OUT.french1,1),bake(X_OUT.french2,1),bake(X_OUT.french1,0)];
+  const tex=new THREE.CanvasTexture(at);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+  const HT=1.95,N=X_A.N,geo=new THREE.PlaneGeometry(HT*.6,HT).translate(0,HT/2,0),aC=new Float32Array(N*3);geo.setAttribute('aCell',new THREE.InstancedBufferAttribute(aC,3));
+  const mat=new THREE.MeshBasicMaterial({map:tex,alphaTest:.35,side:THREE.DoubleSide});
+  mat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aCell;').replace('#include <uv_vertex>',
+    `#include <uv_vertex>\n vMapUv=vec2(aCell.x+(aCell.z>.5?1.-uv.x:uv.x)*${(1/COLS).toFixed(6)},aCell.y+uv.y*${(1/ROWS).toFixed(6)});`);};
+  const m=new THREE.InstancedMesh(geo,mat,N);m.frustumCulled=false;m.count=0;scene.add(m);
+  const shM=new THREE.InstancedMesh(new THREE.CircleGeometry(.34,20).rotateX(-PI/2).translate(0,.02,0),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false}),N);shM.frustumCulled=false;shM.count=0;scene.add(shM);
+  const setCell=(i,c,flip)=>{aC[i*3]=(c%COLS)/COLS;aC[i*3+1]=1-(Math.floor(c/COLS)+1)/ROWS;aC[i*3+2]=flip?1:0;};
+  return{sets,NW,m,shM,setCell,attr:geo.attributes.aCell};})();
 const X_ARMY=(()=>{const{N,NS,R,rnd}=X_A,M=new THREE.Matrix4(),M2=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),S1=new THREE.Vector3(1,1,1),Z=new THREE.Matrix4().makeScale(0,0,0);
   const legM=(base,s,a,out)=>out.multiplyMatrices(base,M2.compose(V.set(s*.1,.86,0),Q.setFromEuler(E.set(a,0,0)),S1));
   const LM2=new THREE.Matrix4();
-  function hide(){for(const k in R){R[k].m.count=0;if(R[k].k)R[k].k.count=0;}}
-  function set(t,o={}){const x0=o.x||0,z0=o.z||0,y0=o.y||0,rows=o.rows||12,cols=o.cols||20,sp=o.spacing||1.4,yaw=o.yaw||0,mv=o.march??1.2,st=o.state||'march',t0=o.t0||0;
+  function hide(){for(const k in R){R[k].m.count=0;if(R[k].k)R[k].k.count=0;}X_SB.m.count=X_SB.shM.count=0;}
+  const SB=X_SB,CR=new THREE.Vector3();
+  function set(t,o={}){camera.updateMatrixWorld();CR.setFromMatrixColumn(camera.matrixWorld,0);const x0=o.x||0,z0=o.z||0,y0=o.y||0,rows=o.rows||12,cols=o.cols||20,sp=o.spacing||1.4,yaw=o.yaw||0,mv=o.march??1.2,st=o.state||'march',t0=o.t0||0;
     const fx=Math.sin(yaw),fz=Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
     let cx=x0,cz=z0;const walkT=st==='march'?t-t0:0;if(st==='march'){cx+=fx*mv*walkT;cz+=fz*mv*walkT;}
     const blocks=[{dx:0,dz:0,rows,cols},...(o.blocks||[]).map(b=>({rows,cols,...b}))];
@@ -122,25 +149,30 @@ const X_ARMY=(()=>{const{N,NS,R,rnd}=X_A,M=new THREE.Matrix4(),M2=new THREE.Matr
     for(const bk of blocks)for(let r=0;r<bk.rows;r++)for(let c=0;c<bk.cols;c++){if(n>=N)break;const q=rnd[n%N],edge=(r===bk.rows-1||c===0||c===bk.cols-1);
       if(r===bk.rows-1&&q[5]<.35)continue;if((c===0||c===bk.cols-1)&&r>2&&q[5]<.15)continue;   // ragged back row and flanks
       const jit=edge?.3:.16;let u=(c-(bk.cols-1)/2)*sp+bk.dx+(q[0]-.5)*jit*sp,w=-r*sp+bk.dz+(q[1]-.5)*jit*sp;
-      let face=yaw,lean=0,legA=0,bob=0,wob=0;const ph=(st==='march'?walkT:t)*rate+(q[2]-.5)*.5;
-      if(st==='march'){legA=.42*Math.sin(ph);bob=.035*Math.abs(Math.cos(ph));lean=.05;wob=.03*Math.sin(ph+q[3]*6);}
+      let face=yaw,lean=0,legA=0,bob=0,wob=0,wk=0;const ph=(st==='march'?walkT:t)*rate+(q[2]-.5)*.5;
+      if(st==='march'){wk=1;legA=.42*Math.sin(ph);bob=.035*Math.abs(Math.cos(ph));lean=.05;wob=.03*Math.sin(ph+q[3]*6);}
       else if(st==='stand'){wob=.05*Math.sin(t*.7+q[3]*9)*(q[4]>.7?1:.3);lean=.01*Math.sin(t+q[2]*7);}
       else if(st==='stop'){const dt=Math.max(0,t-t0),rd=.35+r*.12,k2=cl(dt/rd);   // front stops first, the rows behind walk on a step and bunch up
-        w=w-(-r*sp)*0+(r*sp)*.3*ez(cl((dt-.1*r)/(1.2)))*1;const walking=dt<rd+.1*r?1-k2:0;legA=.4*Math.sin(dt*rate+(q[2]-.5))*walking;
+        w=w-(-r*sp)*0+(r*sp)*.3*ez(cl((dt-.1*r)/(1.2)))*1;const walking=dt<rd+.1*r?1-k2:0;wk=walking>.05;legA=.4*Math.sin(dt*rate+(q[2]-.5))*walking;
         const jl=Math.exp(-dt*1.2);lean=-.12*Math.sin(cl(dt/.5)*PI)*(r===0?1:.5)+.03*Math.sin(t*3+q[3]*9)*(1-jl*.5);
         wob=(q[4]-.5)*.5*ez(cl(dt/1.5))+.06*Math.sin(t*2.3+q[3]*9);u+=.12*Math.sin(t*1.7+q[2]*9)*ez(cl(dt/1.2));w+=.1*Math.sin(t*1.3+q[4]*9)*ez(cl(dt/1.2));}
-      else if(st==='retreat'){const dt=Math.max(0,t-t0),tr=ez(cl((dt-q[3]*.5)/.6));face=yaw+PI*tr;const go=Math.max(0,dt-.6-q[3]*.5);w-=mv*go*(1+.15*(q[4]-.5));legA=(tr>.2?.45:0)*Math.sin(dt*rate*1.2+q[2]);bob=.04*Math.abs(legA);lean=.06*tr;wob=.06*Math.sin(t*2+q[3]*9);}
+      else if(st==='retreat'){const dt=Math.max(0,t-t0),tr=ez(cl((dt-q[3]*.5)/.6));face=yaw+PI*tr;wk=tr>.2;const go=Math.max(0,dt-.6-q[3]*.5);w-=mv*go*(1+.15*(q[4]-.5));legA=(tr>.2?.45:0)*Math.sin(dt*rate*1.2+q[2]);bob=.04*Math.abs(legA);lean=.06*tr;wob=.06*Math.sin(t*2+q[3]*9);}
       const px=cx+rx*u+fx*w,pz=cz+rz*u+fz*w;
-      M.compose(V.set(px,y0+bob,pz),Q.setFromEuler(E.set(lean,face+wob,0,'YXZ')),S1);
-      R.body.m.setMatrixAt(n,M);legM(M,1,legA,LM2);R.leg.m.setMatrixAt(2*n,LM2);legM(M,-1,-legA,LM2);R.leg.m.setMatrixAt(2*n+1,LM2);
-      const drummer=r===0&&c%7===3&&ns<NS,bearer=r===1&&bk.cols>6&&(c===Math.floor(bk.cols/2)||c===Math.floor(bk.cols/5)||c===Math.floor(bk.cols*4/5))&&ns<NS;
+      M.compose(V.set(px,y0,pz),Q.setFromEuler(E.set(0,face,0,'YXZ')),S1);
+      const drummer=false,bearer=r===1&&bk.cols>6&&(c===Math.floor(bk.cols/2)||c===Math.floor(bk.cols/5)||c===Math.floor(bk.cols*4/5))&&ns<NS;
+      {const base=SB.sets[drummer||bearer?2:(q[0]<.5?0:1)],walking=wk;
+        const wp=st==='retreat'?Math.max(0,t-t0)*rate*1.2+q[2]:st==='stop'?Math.max(0,t-t0)*rate+(q[2]-.5):ph;
+        const fr=walking?base+(((Math.floor(wp/(2*PI)*SB.NW)%SB.NW)+SB.NW)%SB.NW):base+SB.NW+(q[4]>.6?1:0);
+        const flip=walking?(Math.sin(face)*CR.x+Math.cos(face)*CR.z)<0:q[3]>.5;SB.setCell(n,fr,flip);
+        M2.compose(V.set(px,y0,pz),Q.setFromEuler(E.set(0,Math.atan2(camera.position.x-px,camera.position.z-pz),0)),S1);SB.m.setMatrixAt(n,M2);
+        M2.makeTranslation(px,y0,pz);SB.shM.setMatrixAt(n,M2);}
       if(drummer||bearer){R.mus.m.setMatrixAt(n,Z);R.bay.m.setMatrixAt(n,Z);
         if(drummer){R.drum.m.setMatrixAt(nb,M);nb++;}
         if(bearer){R.pole.m.setMatrixAt(ns,M);M2.compose(V.set(.3,0,.08),Q.setFromEuler(E.set(0,.25*Math.sin(t*1.6+q[3]*6),0)),S1).premultiply(M);M2.multiply(LM2.makeTranslation(-.3,0,-.08));R.cloth.m.setMatrixAt(ns,M2);ns++;}}
       else{R.mus.m.setMatrixAt(n,M);R.bay.m.setMatrixAt(n,M);}
       n++;}
     const cnt=(k,c)=>{R[k].m.count=c;R[k].m.instanceMatrix.needsUpdate=true;if(R[k].k)R[k].k.count=c;};
-    cnt('body',n);cnt('leg',2*n);cnt('mus',n);cnt('bay',n);cnt('drum',nb);cnt('pole',ns);cnt('cloth',ns);
+    cnt('body',0);cnt('leg',0);cnt('mus',0);cnt('bay',0);SB.m.count=SB.shM.count=n;SB.m.instanceMatrix.needsUpdate=SB.shM.instanceMatrix.needsUpdate=true;SB.attr.needsUpdate=true;cnt('drum',nb);cnt('pole',ns);cnt('cloth',ns);
     return{count:n,cx,cz};}
   return{set,hide,R:X_A.R};})();
 X_ARMY.hide();
