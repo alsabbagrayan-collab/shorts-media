@@ -15,7 +15,7 @@ const MOOD={day:{a:0x2f7fe0,b:0x8cc6f5,c:0xe8f5fb,sc:0xfff0c8,sd:[-.55,.55,.6],s
  eve:{a:0x4a4a9a,b:0xf08a6a,c:0xffd27a,sc:0xffb050,sd:[.8,.13,-.5],sun:0xffb066,si:3.0,h:1.15,hc:0xd9b8e8,hg:0xa86a4a,fog:0xf5b98a,tint:[1.06,.97,.9],hill:[0x9a7aa8,0xa8808a,0x9a8a5a],cl:0xffc9b0}};
 function mood(n){const m=MOOD[n],u=skyM.uniforms;u.a.value.setHex(m.a);u.b.value.setHex(m.b);u.c.value.setHex(m.c);u.sc.value.setHex(m.sc);u.sd.value.set(...m.sd);sun.color.setHex(m.sun);sun.intensity=m.si;hemi.intensity=m.h;hemi.color.setHex(m.hc);hemi.groundColor.setHex(m.hg);scene.fog.color.setHex(m.fog);PU.tint.value.setRGB(...m.tint);hillM.forEach((q,i)=>q.color.setHex(m.hill[i]));CL.forEach(c=>c.material.color.setHex(m.cl));}
 // ---------- camera
-let SHK=0;function CAM(p,l,fov=46,o={}){camera.fov=fov;camera.up.set(0,1,0);camera.position.set(...p);camera.lookAt(...l);const d=o.foc||Math.hypot(p[0]-l[0],p[1]-l[1],p[2]-l[2]);PU.F.value=d;PU.K.value=o.blur??17;camera.updateProjectionMatrix();}
+let SHK=0,LK=[0,0,0];function CAM(p,l,fov=46,o={}){LK=l;camera.fov=fov;camera.up.set(0,1,0);camera.position.set(...p);camera.lookAt(...l);const d=o.foc||Math.hypot(p[0]-l[0],p[1]-l[1],p[2]-l[2]);PU.F.value=d;PU.K.value=o.blur??17;camera.updateProjectionMatrix();}
 const mixA=(a,b,u)=>a.map((v,i)=>lerp(v,b[i],u)),V3=(a)=>new THREE.Vector3(...a);
 const hit=(t,a,s=.05,r=5)=>t>a?s*Math.exp(-(t-a)*r):0;
 // ---------- materials + signs
@@ -249,7 +249,7 @@ const SH=[
   BIRD.visible=true;BIRD.position.copy(headTop(SHAG,40));BIRD.lookAt(camera.position.x,BIRD.position.y,camera.position.z);LINE.slice(0,6).forEach((g,i)=>{g.visible=true;g.position.set(3.3,GY(3.3,40.6+i*1.05),40.6+i*1.05);g.rotation.y=Math.atan2(camera.position.x-3.3,camera.position.z-g.position.z);});
   const a=ez(k(t,62.35,63.05)),yaw=lerp(PI,0,a),r=2.6;const c=[lerp(-.6,.6,a),1.45,37.4];CAM(c,[c[0]+Math.cos(yaw)*5,1.2,c[2]-Math.sin(yaw)*5],46,{blur:12,foc:6.1});}],
 ];
-const FIN=65.6,CUTS=SH.map(s=>s[0]).slice(1);
+const FIN=65.6,SUBC=[[4.58,'L'],[13.77,'in'],[21.70,'R'],[28.30,'in'],[45.41,'L'],[57.68,'in']],CUTS=[...SH.map(s=>s[0]).slice(1),...SUBC.map(c=>c[0])].sort((a,b)=>a-b);
 // ===== captions: short phrases (yellow on the words that matter)
 const PHR=[];{let cur=null;words.forEach((w,i)=>{if(cur&&(cur.n>=3||cur.txt.length+w.w.length>15||/[.,!?]$/.test(cur.txt)||w.s-cur.e>.3)){PHR.push(cur);cur=null;}if(!cur)cur={txt:w.w,s:w.s,e:w.e,n:1};else{cur.txt+=' '+w.w;cur.e=w.e;cur.n++;}});PHR.push(cur);}
 const KEYW=/purpose|two barbers|perfect|worst|can't|back|Snip|best|Friday|block|empty|chair/;
@@ -263,6 +263,11 @@ function update(t){
   for(const P of[...MAIN,...EX])P.g.visible=false;LINE.forEach(g=>g.visible=false);PROPS.forEach(p=>{p.visible=false;p.scale.setScalar(1);p.rotation.set(0,0,0);});for(const a of[DST,STAR,TUFT])a.forEach(s=>s.visible=false);
   let i=0;while(i+1<SH.length&&t>=SH[i+1][0])i++;const a=SH[i][0],b=i+1<SH.length?SH[i+1][0]:FIN;EVE=0;SHK=0;
   SH[i][1](t,t-a,cl((t-a)/(b-a)));camera.updateMatrixWorld();PROPS.forEach(p=>{p.visible=false;p.scale.setScalar(1);p.rotation.set(0,0,0);});for(const s of[DST,STAR,TUFT])s.forEach(q=>q.visible=false);SH[i][1](t,t-a,cl((t-a)/(b-a)));
+  {// energy: every shot keeps pushing in, and extra angle cuts on key words
+   let sb=null,nx=null;for(const c of SUBC)if(t>=c[0]&&t>=a&&c[0]>=a)sb=c;const L=V3(LK),P=camera.position.clone(),v=P.clone().sub(L);
+   const segA=sb?sb[0]:a,nxt=[...CUTS,FIN].find(c=>c>segA)||b,uu=cl((t-segA)/(nxt-segA));v.multiplyScalar(1-.16*ez(uu));
+   if(sb){if(sb[1]==='in'){v.multiplyScalar(.62);camera.fov*=.9;}else{v.applyAxisAngle(V3([0,1,0]),sb[1]==='L'?.42:-.42);v.y*=.85;}}
+   camera.position.copy(L).add(v);camera.lookAt(L);PU.F.value=v.length();camera.updateProjectionMatrix();}
   NS.pt.offset.y=-t*.45;SS.pt.offset.y=-t*.12;
   mood(EVE?'eve':'day');scene.fog.far=420;
   if(SHK){camera.position.x+=Math.sin(t*71)*SHK;camera.position.y+=Math.cos(t*83)*SHK;}
