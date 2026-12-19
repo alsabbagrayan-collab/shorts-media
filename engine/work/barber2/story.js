@@ -1,3 +1,4 @@
+await document.fonts.load('900 100px Bitter');await document.fonts.load('italic 700 50px Bitter');await document.fonts.load('700 50px Bitter');
 // ===== THE TOWN WITH TWO BARBERS (Dec 18), rebuilt on the train video's engine: slip core + flat puppets + one bright outdoor world.
 // Star props: the two barbershops facing each other across a dusty village road. Neat's = glossy mint and gold; Shaggy's = tired brown wood.
 // ---------- effects (same sprites as the train video)
@@ -24,15 +25,31 @@ const M={mint:GL(0x7fd3bf,.32,.05),mintD:GL(0x3f9f8a,.3,.05),gold:GL(0xf0b429,.1
 const mirT=ctex(128,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#e8f6ff');g.addColorStop(1,'#9fcbe6');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='rgba(255,255,255,.8)';x.beginPath();x.moveTo(20,h);x.lineTo(70,0);x.lineTo(92,0);x.lineTo(42,h);x.fill();x.beginPath();x.moveTo(60,h);x.lineTo(110,0);x.lineTo(118,0);x.lineTo(68,h);x.fill();});M.mir=new THREE.MeshBasicMaterial({map:mirT});
 const checkT=ctex(256,256,(x,w,h)=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?'#1d1d24':'#f6f2ea';x.fillRect(i*32,j*32,32,32);}});M.check=GL(0xffffff,.18,.05,{map:rep(checkT,3,3)});
 // ---------- shop textures (painted wood siding, wallpaper, panelled doors, fitted signs)
-function signT(word,bg,fg,o={}){return ctex(1024,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,o.bg2||bg);g.addColorStop(1,bg);x.fillStyle=g;x.fillRect(0,0,w,h);
-  if(o.grain){for(let i=0;i<70;i++){x.fillStyle=`rgba(50,28,12,${R(.06,.22)})`;x.fillRect(0,R(0,h),w,R(1,4));}for(let i=1;i<4;i++){x.fillStyle='rgba(40,22,10,.55)';x.fillRect(0,i*h/4-2,w,3);}}
-  x.strokeStyle=o.trim||'rgba(0,0,0,.35)';x.lineWidth=12;x.strokeRect(18,18,w-36,h-36);x.lineWidth=3;x.strokeRect(34,34,w-68,h-68);
-  let sz=o.size||160;x.font=`900 ${sz}px Mont`;while(x.measureText(word).width>w-280){sz-=4;x.font=`900 ${sz}px Mont`;}
-  x.save();x.translate(w/2,h/2+8);x.rotate(o.rot||0);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
-  x.fillStyle='rgba(0,0,0,.45)';x.fillText(word,7,8);x.lineWidth=14;x.strokeStyle='#1a1210';x.strokeText(word,0,0);
-  if(o.gold){const q=x.createLinearGradient(0,-sz/2,0,sz/2);q.addColorStop(0,'#fff3b0');q.addColorStop(.45,'#ffcf3a');q.addColorStop(.55,'#d8961a');q.addColorStop(1,'#ffd860');x.fillStyle=q;}else x.fillStyle=fg;x.fillText(word,0,0);
-  if(o.gold){x.fillStyle='rgba(255,255,255,.55)';x.fillText(word,0,-3);x.globalCompositeOperation='source-atop';x.fillStyle=q2(x,sz);x.fillText(word,0,0);x.globalCompositeOperation='source-over';}
-  x.restore();if(o.wear){x.globalCompositeOperation='destination-out';for(let i=0;i<40;i++){x.beginPath();x.arc(R(60,w-60),R(40,h-40),R(1,4),0,7);x.fill();}x.globalCompositeOperation='source-over';}});}
+function signT(word,bg,fg,o={}){return ctex(1536,384,(x,w,h)=>{
+ if(o.shabby){for(let i=0;i<4;i++){const y=i*h/4,v=R(.85,1.1);x.fillStyle=`rgb(${122*v},${80*v},${46*v})`;x.fillRect(0,y,w,h/4);for(let j=0;j<40;j++){x.fillStyle=`rgba(40,22,10,${R(.08,.25)})`;x.fillRect(0,y+R(0,h/4),w,R(1,3));}x.fillStyle='rgba(30,16,6,.75)';x.fillRect(0,y+h/4-3,w,4);x.fillStyle='rgba(255,230,190,.12)';x.fillRect(0,y,w,3);}
+   for(const nx of[30,w-30])for(let i=0;i<4;i++){x.fillStyle='#3a2a1a';x.beginPath();x.arc(nx,i*h/4+h/8,6,0,7);x.fill();}
+   x.font=`900 ${o.size||190}px Bitter`;x.textBaseline='middle';const chars=[...word];let tw=0;const ws=chars.map(c=>x.measureText(c).width*.98);tw=ws.reduce((a,b)=>a+b,0);let cx=(w-tw)/2;
+   chars.forEach((c,i)=>{x.save();x.translate(cx+ws[i]/2,h*.44+Math.sin(i*2.1)*9);x.rotate(Math.sin(i*1.7)*.09-.03);x.textAlign='center';x.fillStyle='rgba(0,0,0,.35)';x.fillText(c,5,6);x.fillStyle='#f3e2bf';x.fillText(c,0,0);
+     x.globalCompositeOperation='destination-out';for(let k=0;k<6;k++){x.beginPath();x.arc(R(-40,40),R(-60,60),R(2,6),0,7);x.fill();}x.globalCompositeOperation='source-over';
+     if(i%3==1){x.fillStyle='#f3e2bf';x.fillRect(-4,60,7,R(20,45));x.beginPath();x.arc(-.5,60+40,5,0,7);x.fill();}x.restore();cx+=ws[i];});
+   x.font='italic 700 58px Bitter';x.textAlign='center';x.fillStyle='#e9d3a8';x.save();x.translate(w*.62,h*.86);x.rotate(-.05);x.fillText('haircuts (cheap)',0,0);x.restore();
+   x.globalCompositeOperation='destination-out';x.beginPath();x.moveTo(0,0);x.lineTo(150,0);x.lineTo(0,64);x.closePath();x.fill();x.globalCompositeOperation='source-over';return;}
+ const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2b7a62');g.addColorStop(1,'#123f33');x.fillStyle=g;x.fillRect(0,0,w,h);
+ const gold=(y0,y1)=>{const q=x.createLinearGradient(0,y0,0,y1);q.addColorStop(0,'#fff4c2');q.addColorStop(.42,'#f7c63a');q.addColorStop(.55,'#b8800f');q.addColorStop(1,'#ffe08a');return q;};
+ x.strokeStyle=gold(0,h);x.lineWidth=14;x.strokeRect(20,20,w-40,h-40);x.lineWidth=4;x.strokeRect(42,42,w-84,h-84);
+ for(const[cx,cy]of[[42,42],[w-42,42],[42,h-42],[w-42,h-42]]){x.fillStyle=gold(cy-20,cy+20);x.beginPath();x.arc(cx,cy,16,0,7);x.fill();}
+ let sz=o.size||200;x.font=`900 ${sz}px Bitter`;while(x.measureText(word).width>w-300){sz-=6;x.font=`900 ${sz}px Bitter`;}
+ x.textAlign='center';x.textBaseline='middle';const ty=h*.42;x.fillStyle='rgba(0,0,0,.55)';x.fillText(word,w/2+8,ty+10);x.lineWidth=10;x.strokeStyle='#5a3a06';x.strokeText(word,w/2,ty);x.fillStyle=gold(ty-sz/2,ty+sz/2);x.fillText(word,w/2,ty);
+ x.save();x.beginPath();x.rect(0,ty-sz/2,w,sz*.35);x.clip();x.fillStyle='rgba(255,255,255,.35)';x.fillText(word,w/2,ty);x.restore();
+ x.font='700 54px Bitter';x.fillStyle=gold(h*.78-27,h*.78+27);x.fillText('B A R B E R   S H O P',w/2,h*.8);x.fillRect(w/2-560,h*.8-3,200,5);x.fillRect(w/2+360,h*.8-3,200,5);
+ x.font='italic 600 34px Bitter';x.fillText('est.',120,h*.42-20);x.fillText('1899',120,h*.42+22);x.fillText('fine',w-120,h*.42-20);x.fillText('cuts',w-120,h*.42+22);});}
+// window-box plants: leafy rosettes with real petal flowers (geraniums for Neat, tired droopy ones for Shaggy)
+const LEAF=new THREE.SphereGeometry(1,10,6),PET=new THREE.SphereGeometry(1,10,6);
+function plants(b,cx,y,z,len,rich){const lv=rich?[GL(0x3f9a3a,.5),GL(0x5bb04a,.5),GL(0x2f7f34,.5)]:[LM(0x7a8a3a),LM(0x9a8a4a),LM(0x6a7a34)],fl=rich?[GL(0xe8322a,.35),GL(0xffffff,.4),GL(0xff6f9a,.35)]:[LM(0xd8b04a),LM(0xb07a4a)],ctr=LM(0xffd23a);
+  const n=Math.round(len/.42);for(let i=0;i<n;i++){const px=cx-len/2+(i+.5)*len/n;
+    for(let k=0;k<14;k++){const a=k*2.4+i,r=R(.03,.14),tilt=rich?R(.25,.8):R(1.0,1.5);b.a(LEAF,lv[k%3],[px+Math.cos(a)*r,y+R(.04,.16),z+Math.sin(a)*r*.8],[tilt*Math.sin(a),a,tilt*Math.cos(a)],[.08,.016,.16]);}
+    const nf=rich?4:(i%2?1:0);for(let f=0;f<nf;f++){const fx=px+R(-.13,.13),fz=z+R(-.09,.09),fy=y+(rich?R(.26,.4):R(.08,.16)),m=fl[(i+f)%fl.length];b.cyl(.008,.008,fy-y,lv[2],[fx,y+(fy-y)/2,fz]);
+      for(let q=0;q<5;q++){const a=q*1.2566;for(const[ox,oz]of(rich?[[0,0],[.05,.03],[-.04,.04]]:[[0,0]])){b.a(PET,m,[fx+ox+Math.cos(a)*.03,fy+(ox?-.02:0),fz+oz+Math.sin(a)*.03],[0,-a,rich?0:.6],[.032,.012,.024]);}}b.a(PET,ctr,[fx,fy+.01,fz],null,[.016,.012,.016]);}}}
 function q2(x,sz){const q=x.createLinearGradient(0,-sz/2,0,sz/2);q.addColorStop(0,'#fff6c0');q.addColorStop(.45,'#ffd23a');q.addColorStop(.56,'#c98a12');q.addColorStop(1,'#ffdd70');return q;}
 const sidingT=(base,line,wear)=>ctex(512,512,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<10;i++){const y=i*51.2;const g=x.createLinearGradient(0,y,0,y+51);g.addColorStop(0,'rgba(255,255,255,.16)');g.addColorStop(.85,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.28)');x.fillStyle=g;x.fillRect(0,y,w,51.2);x.fillStyle=line;x.fillRect(0,y+48,w,3.5);}
   for(let i=0;i<120;i++){x.fillStyle=`rgba(0,0,0,${R(.02,.06)})`;x.fillRect(R(0,w),R(0,h),R(30,160),1.5);}
@@ -70,10 +87,11 @@ function shop(o){const g=G(scene),b=new Bld(),W=o.wall,T=o.trim,rich=o.rich,IW=o
   b.box(8.0,.16,.36,T,[0,3.62,.1]);b.box(6.8,1.75,.1,T,[0,4.5,.17]);
   // wall lamps beside the door
   for(const lx of[.75,3.95])if(o.lamps){b.box(.05,.3,.05,M.black,[lx,2.55,.3]);b.lat([[0,0],[.12,0],[.14,.22],[.06,.32],[0,.32]],M.black,[lx,2.25,.35]);b.sph(.08,M.lamp,[lx,2.36,.35]);}
+  {const hx=4.35;b.box(.04,.04,.5,M.black,[hx,3.05,.25]);b.cyl(.004,.004,.45,M.black,[hx,2.82,.48]);b.lat([[0,0],[.16,.02],[.2,.18],[0,.18]],o.rich?M.gold:M.rust,[hx,2.45,.48]);plants(b,hx,2.62,.48,.3,o.rich);}
   // door leaf (panelled, swung open inside)
   const dm=GL(0xffffff,.45,0,{map:o.door});b.box(.07,2.35,1.05,dm,[3.38,1.5,-.6]);b.sph(.05,M.gold,[3.32,1.4,-1.0]);
   // flower box
-  b.rbox(4.3,.3,.4,.05,o.rich?M.cream:M.woodD,[-1.3,.45,.32]);for(let i=0;i<9;i++){b.sph(.14,M.green,[-3.2+i*.47,.68,.34]);if(o.rich||i%3==0)b.sph(.08,[M.red,M.pink,M.gold][i%3],[-3.2+i*.47,.8,.42]);}
+  b.rbox(4.3,.3,.4,.05,o.rich?M.cream:M.woodD,[-1.3,.45,.32]);b.box(4.1,.04,.32,LM(0x4a3020),[-1.3,.61,.32]);plants(b,-1.3,.62,.32,4.0,o.rich);
   // back wall: shelves with bottles, clock, framed pictures, sink
   b.box(4.4,.08,.35,T,[-1.0,1.6,-5.45]);b.box(4.4,.08,.35,T,[-1.0,2.3,-5.45]);
   for(let i=0;i<10;i++){const m=[M.red,M.mint,M.gold,M.glassB,M.pink][i%5],x0=-3.0+i*.42;b.cyl(.07,.08,.26,m,[x0,1.78,-5.42]);b.sph(.05,M.black,[x0,1.95,-5.42]);if(i%2)b.cyl(.06,.06,.22,m,[x0+.1,2.45,-5.42]);}
@@ -96,7 +114,7 @@ function shop(o){const g=G(scene),b=new Bld(),W=o.wall,T=o.trim,rich=o.rich,IW=o
   // glass
   const gl=new THREE.Mesh(new THREE.PlaneGeometry(4.35,1.6),new THREE.MeshStandardMaterial({color:0xcfefff,roughness:.05,metalness:.2,envMap:ENV,transparent:true,opacity:rich?.06:.1,depthWrite:false}));gl.position.set(-1.3,1.9,.02);g.add(gl);
   // sign board
-  const sg=new THREE.Mesh(new THREE.PlaneGeometry(6.4,1.6),GL(0xffffff,.35,.05,{map:o.sign}));sg.position.set(0,4.5,.23);sg.rotation.z=rich?0:-.025;g.add(sg);
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(6.4,1.6),GL(0xffffff,.35,.05,{map:o.sign,transparent:true,alphaTest:.5}));sg.position.set(0,4.5,.23);sg.rotation.z=rich?0:-.025;g.add(sg);
   // barber pole on its bracket
   const pt=o.pole;pt.wrapS=pt.wrapT=THREE.RepeatWrapping;const pole=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,1.3,24,1,true),GL(0xffffff,.15,.05,{map:pt}));pole.position.set(4.05,2.1,.38);if(!rich)pole.rotation.z=.08;g.add(pole);
   const gc=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,1.3,24,1,true),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.05,metalness:.1,envMap:ENV,transparent:true,opacity:.18,depthWrite:false}));gc.position.copy(pole.position);gc.rotation.z=pole.rotation.z;g.add(gc);
@@ -107,10 +125,10 @@ function shop(o){const g=G(scene),b=new Bld(),W=o.wall,T=o.trim,rich=o.rich,IW=o
 const PICS=[0,1,2,3].map(i=>ctex(128,100,(x,w,h)=>{x.fillStyle=['#f6efe0','#e9f3ef','#d8c8a8','#cdbb98'][i];x.fillRect(0,0,w,h);x.fillStyle='#fff';x.strokeStyle='#1a1210';x.lineWidth=3;x.beginPath();x.arc(64,58,24,0,7);x.fill();x.stroke();x.fillStyle=['#1c1c2a','#6a3a1a','#8a5a2a','#3a2418'][i];x.beginPath();x.ellipse(64,42,27,14,0,PI,0);x.fill();x.stroke();x.fillStyle='#1a1210';x.fillRect(55,56,4,4);x.fillRect(69,56,4,4);}));
 M.mintS=LM(0xffffff,{map:rep(sidingT('#86d6c2','#3f8f7c'),1.6,1)});M.dirtS=LM(0xffffff,{map:rep(sidingT('#d7c39c','#7a5a3a',1),1.6,1)});
 const NS=shop({rich:1,lamps:1,wall:M.mintS,trim:M.gold,trim2:GL(0xfff3dc,.35),bulk:LM(0xffffff,{map:rep(TX.brick,1.2,.4)}),floor:M.check,ceil:M.cream,deck:LM(0xffffff,{map:rep(TX.stone,4,1)}),roof:LM(0xffffff,{map:rep(TX.tiles,1,1)}),
-  inWall:LM(0xffffff,{map:rep(paperT('#bfe9dc','#a6dccb'),3,1)}),panel:GL(0x2f8f7a,.4),door:doorT('#2f9f8a','#1f6f5e'),sign:signT("NEAT'S",'#17503f','#ffd23a',{bg2:'#2a7a62',trim:'#f0b429',gold:1,size:180}),pole:stripeT(),awn:awnT('#d8261e','#fff8ec'),chairs:[[-2.5,-2.1],[-.3,-2.1]]});
+  inWall:LM(0xffffff,{map:rep(paperT('#bfe9dc','#a6dccb'),3,1)}),panel:GL(0x2f8f7a,.4),door:doorT('#2f9f8a','#1f6f5e'),sign:signT("Neat's",0,0,{size:210}),pole:stripeT(),awn:awnT('#d8261e','#fff8ec'),chairs:[[-2.5,-2.1],[-.3,-2.1]]});
 NS.position.set(-4.4,0,37.5);NS.rotation.y=PI/2;
 const SS=shop({wall:M.dirtS,trim:LM(0x7a5236),trim2:LM(0x5e3f2a),bulk:M.woodD,floor:M.plank,ceil:M.woodD,deck:LM(0xffffff,{map:rep(TX.wood,4,1)}),roof:LM(0x8a7a6a,{map:rep(TX.tiles,1,1)}),boarded:1,
-  inWall:LM(0xffffff,{map:rep(paperT('#d9c9a2','#c9b68a',1),3,1)}),panel:M.woodD,door:doorT('#7a5236','#5a3a24'),sign:signT("SHAGGY'S",'#7a4a2a','#f4e6c8',{bg2:'#9a6a44',grain:1,wear:1,rot:-.04,size:170}),pole:stripeT(0,1),awn:awnT('#9a6a5a','#e6d6b6',1),chairs:[[-1.3,-2.0]]});
+  inWall:LM(0xffffff,{map:rep(paperT('#d9c9a2','#c9b68a',1),3,1)}),panel:M.woodD,door:doorT('#7a5236','#5a3a24'),sign:signT("Shaggy's",0,0,{shabby:1,size:215}),pole:stripeT(0,1),awn:awnT('#9a6a5a','#e6d6b6',1),chairs:[[-1.3,-2.0]]});
 SS.position.set(4.4,0,37.5);SS.rotation.y=-PI/2;
 {// Shaggy's shop is tired: cobwebs, hair on the floor, a broom, a crack in the window frame
  const b=new Bld(),hm=LM(0x6b4423);for(let i=0;i<14;i++)b.sph(R(.06,.12),hm,[R(-2.6,0),.32,R(-3,-1)],[1.4,.3,1]);b.cyl(.025,.025,1.5,M.woodD,[-3.2,1.0,-4.9],[0,0,.35]);b.box(.4,.3,.08,M.brown,[-2.95,.28,-4.9],[0,0,.35]);
