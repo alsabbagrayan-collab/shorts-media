@@ -47,9 +47,9 @@ const awnT=(a,b,fade)=>{const t=ctex(512,256,(x,w,h)=>{for(let i=0;i<8;i++){x.fi
 const stripeT=(c,fade)=>ctex(128,256,(x,w,h)=>{x.fillStyle=fade?'#e9dfc8':'#ffffff';x.fillRect(0,0,w,h);const cols=fade?['#b0574a','#7a8aa0']:['#d8261e','#1f4fa8'];for(let i=-4;i<8;i++){x.fillStyle=cols[(i+8)%2];x.beginPath();x.moveTo(0,i*48);x.lineTo(w,i*48+64);x.lineTo(w,i*48+88);x.lineTo(0,i*48+24);x.fill();}},[1,1]);
 // ---------- one barbershop: local front at z=0 facing +z, width along x (7.4), depth into -z
 function barberChair(b,x,z,rich,ry=0){const c=Math.cos(ry),s=Math.sin(ry),P=(a,y,d)=>[x+a*c+d*s,y,z-a*s+d*c];
-  if(rich){b.cyl(.34,.42,.12,M.chrome,P(0,.36,0));b.cyl(.09,.09,.3,M.chrome,P(0,.52,0));b.box(.78,.18,.7,M.red,P(0,.74,0),[0,ry,0]);b.box(.78,.85,.16,M.red,P(0,1.2,-.32),[0,ry,0]);b.box(.42,.26,.12,M.red,P(0,1.76,-.33),[0,ry,0]);
+  if(rich){b.cyl(.34,.42,.12,M.chrome,P(0,.36,0));b.cyl(.09,.09,.3,M.chrome,P(0,.52,0));b.rbox(.78,.2,.72,.08,M.red,P(0,.74,0),[0,ry,0]);b.rbox(.76,.86,.18,.08,M.red,P(0,1.22,-.32),[-.12,ry,0]);b.rbox(.44,.24,.14,.06,M.red,P(0,1.76,-.36),[0,ry,0]);for(let i=0;i<4;i++)b.box(.02,.7,.01,GL(0x9a1a14,.3),P(-.27+i*.18,1.22,-.22),[-.12,ry,0]);
     for(const q of[-1,1]){b.box(.1,.08,.6,M.chrome,P(q*.44,1.0,-.02),[0,ry,0]);b.box(.06,.2,.06,M.chrome,P(q*.44,.88,.22),[0,ry,0]);}b.box(.6,.06,.3,M.chrome,P(0,.42,.46),[0,ry,0]);b.sph(.05,M.gold,P(.44,1.05,.27));b.sph(.05,M.gold,P(-.44,1.05,.27));}
-  else{for(const q of[-1,1])for(const r of[-1,1])b.box(.07,.45,.07,M.woodD,P(q*.32,.52,r*.28),[0,ry,0]);b.box(.74,.08,.66,M.wood,P(0,.76,0),[0,ry,.04]);b.box(.74,.8,.08,M.woodD,P(0,1.18,-.32),[-.08,ry,.05]);b.box(.5,.06,.06,M.woodD,P(0,.45,.3),[0,ry,0]);}}
+  else{for(const q of[-1,1])for(const r of[-1,1])b.box(.07,.45,.07,M.woodD,P(q*.32,.52,r*.28),[0,ry,0]);b.rbox(.74,.08,.66,.03,M.wood,P(0,.76,0),[0,ry,.04]);b.rbox(.74,.8,.08,.03,M.woodD,P(0,1.18,-.32),[-.08,ry,.05]);b.box(.5,.06,.06,M.woodD,P(0,.45,.3),[0,ry,0]);}}
 function shop(o){const g=G(scene),b=new Bld(),W=o.wall,T=o.trim,rich=o.rich,IW=o.inWall,PN=o.panel;
   // floor, step, boardwalk
   b.box(7.4,.3,6,o.floor,[0,.15,-2.8]);b.box(8.2,.16,1.7,o.deck,[0,.08,.85]);for(let i=0;i<14;i++)b.box(.02,.01,1.7,LM(0x6b4a30),[-4.0+i*.6,.162,.85]);
@@ -73,7 +73,7 @@ function shop(o){const g=G(scene),b=new Bld(),W=o.wall,T=o.trim,rich=o.rich,IW=o
   // door leaf (panelled, swung open inside)
   const dm=GL(0xffffff,.45,0,{map:o.door});b.box(.07,2.35,1.05,dm,[3.38,1.5,-.6]);b.sph(.05,M.gold,[3.32,1.4,-1.0]);
   // flower box
-  b.box(4.3,.3,.4,o.rich?M.cream:M.woodD,[-1.3,.45,.32]);for(let i=0;i<9;i++){b.sph(.14,M.green,[-3.2+i*.47,.68,.34]);if(o.rich||i%3==0)b.sph(.08,[M.red,M.pink,M.gold][i%3],[-3.2+i*.47,.8,.42]);}
+  b.rbox(4.3,.3,.4,.05,o.rich?M.cream:M.woodD,[-1.3,.45,.32]);for(let i=0;i<9;i++){b.sph(.14,M.green,[-3.2+i*.47,.68,.34]);if(o.rich||i%3==0)b.sph(.08,[M.red,M.pink,M.gold][i%3],[-3.2+i*.47,.8,.42]);}
   // back wall: shelves with bottles, clock, framed pictures, sink
   b.box(4.4,.08,.35,T,[-1.0,1.6,-5.45]);b.box(4.4,.08,.35,T,[-1.0,2.3,-5.45]);
   for(let i=0;i<10;i++){const m=[M.red,M.mint,M.gold,M.glassB,M.pink][i%5],x0=-3.0+i*.42;b.cyl(.07,.08,.26,m,[x0,1.78,-5.42]);b.sph(.05,M.black,[x0,1.95,-5.42]);if(i%2)b.cyl(.06,.06,.22,m,[x0+.1,2.45,-5.42]);}
@@ -82,7 +82,7 @@ function shop(o){const g=G(scene),b=new Bld(),W=o.wall,T=o.trim,rich=o.rich,IW=o
   b.box(.04,1.0,.6,o.rich?M.chrome:M.rust,[-3.4,1.9,-1.2]);
   // mirror + counter on the door-side wall
   b.box(.1,1.5,1.9,T,[3.44,1.95,-3.3]);b.box(.06,1.32,1.72,o.rich?M.mir:LM(0xa9bcbf),[3.4,1.95,-3.3]);if(!o.rich){b.box(.03,1.2,.03,M.black,[3.36,2.0,-3.0],[.5,0,0]);b.box(.03,.7,.03,M.black,[3.36,1.7,-3.5],[-.7,0,0]);}
-  b.box(.5,.9,2.4,o.rich?M.mintD:M.woodD,[3.2,.75,-3.3]);b.box(.56,.06,2.46,o.rich?M.cream:M.wood,[3.2,1.22,-3.3]);b.cyl(.16,.12,.1,o.rich?M.chrome:M.rust,[3.15,1.28,-2.6]);
+  b.rbox(.5,.9,2.4,.04,o.rich?M.mintD:M.woodD,[3.2,.75,-3.3]);b.rbox(.58,.07,2.48,.03,o.rich?M.cream:M.wood,[3.2,1.22,-3.3]);b.cyl(.16,.12,.1,o.rich?M.chrome:M.rust,[3.15,1.28,-2.6]);
   for(const cz of(o.chairs||[]))barberChair(b,cz[0],cz[1],rich);
   // hanging lamps
   for(const lx of[-2.2,.4]){b.cyl(.01,.01,.5,M.black,[lx,3.3,-2.6]);b.lat([[0,0],[.22,-.02],[.2,.18],[.05,.26],[0,.26]],T,[lx,2.85,-2.6]);b.sph(.08,M.lamp,[lx,2.86,-2.6]);}
@@ -141,13 +141,14 @@ const MAIN=[STR,STR2,NEAT,SHAG,...CR];
 const LINE=[];{const path=[[3.3,38.7],[3.3,21],[12,21],[12,31]];const pts=[];let acc=0;for(let i=0;i<path.length-1;i++){const[a,b]=[path[i],path[i+1]],L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let d=(i?1.05-acc:0);d<L;d+=1.05){pts.push([a[0]+(b[0]-a[0])*d/L,a[1]+(b[1]-a[1])*d/L]);acc=L-d;}}
  pts.forEach((p,i)=>{const e=EX[i%8],g=e.g.clone();scene.add(g);g.visible=false;g.p=[p[0]+(i%3-1)*.12,p[1]];LINE.push(g);});}
 // ---------- helpers
-const ph=(P,t,x,z,beats,o={})=>{if(o.fwd){const dx=camera.position.x-x,dz=camera.position.z-z,L=Math.hypot(dx,dz)||1;x+=dx/L*o.fwd;z+=dz/L*o.fwd;}pput(P,x,z,{y:o.y||0,s:o.s||1,flip:o.flip});prun(P,t,beats,{});};
+const GY=(x,z)=>{const ax=Math.abs(x);if(z>33.7&&z<41.3){if(ax>=4.35&&ax<10.2)return .3;if(ax>=2.65&&ax<4.35)return .16;}return .02;};
+const ph=(P,t,x,z,beats,o={})=>{if(o.fwd){const dx=camera.position.x-x,dz=camera.position.z-z,L=Math.hypot(dx,dz)||1;x+=dx/L*o.fwd;z+=dz/L*o.fwd;}pput(P,x,z,{y:o.y??GY(x,z),s:o.s||1,flip:o.flip});prun(P,t,beats,{});};
 function pcan(P,cx,cy){P.g.updateMatrixWorld(true);const u=(cx/P.W-.5)*(P.pl.scale.x),v=1-cy/P.H;P.pl.updateMatrixWorld(true);return new THREE.Vector3(u*P.HT*P.W/P.H,(v-.5)*P.HT,.02).applyMatrix4(P.pl.matrixWorld);}
 const headTop=(P,dy=0)=>pcan(P,360,250+dy);
 function holdS(S,P,side,open,o={}){P.g.updateMatrixWorld(true);const h=phand(P,side);S.visible=true;S.position.copy(h);S.position.y+=o.dy||.05;S.lookAt(camera.position);S.rotateZ(o.rz??.6);S.set(open);S.scale.setScalar(o.s||1);}
 const snip=(t,a)=>{const q=fr((t-a)/.53);return t<a?.9:Math.abs(Math.cos(q*PI))*.9;};
 const sd=(dx,dz)=>{const r=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0);return(dx*r.x+dz*r.z)>=0?1:-1;};
-const crowd=(t,list)=>list.forEach(([e,x,z,o])=>pidle(EX[e],t,x,z,{ph:e*1.3,...(o||{})}));
+const crowd=(t,list)=>list.forEach(([e,x,z,o])=>pidle(EX[e],t,x,z,{ph:e*1.3,y:GY(x,z),...(o||{})}));
 const W1=(sh,a)=>sh.localToWorld(V3(a));
 const NEATSIT=[-6.5,37.8],SHCH=[6.4,36.2];
 let EVE=0;
@@ -156,7 +157,7 @@ const SH=[
 [0,(t,d,u)=>{const z=32.6+1.3*t;ph(STR,t,-1.4,z,[[-1,'down',{walk:1.2,dir:sd(0,1),eyes:'open',smile:.2}],[1.6,'down',{walk:1.2,dir:sd(0,1),eyes:'smug',smirk:1}]]);dust(t,-1.4,.05,z-.3,{w:.4,d:.4,s:.3,op:.35,up:.25,rate:2});
   ph(NEAT,t,-3.85,35.3,[[-1,'present',{eyes:'happy',smile:1,mouth:.5,mouthS:'D',turn:.4}],[2.3,'shrug',{eyes:'wide',brow:'up',mouth:.4,mouthS:'O',turn:.4}]]);stars(t,headTop(NEAT,40),.35,{n:6,s:.8});
   crowd(t,[[2,2.6,30.5],[5,-2.9,30.8]]);
-  const a=ez(u);CAM([lerp(2.7,2.5,a),lerp(1.2,1.35,a),z-lerp(1.2,1.8,a)],[-2.9,1.55,z+2.0],48,{blur:14,foc:Math.hypot(4.1,1.6)});}],
+  const a=ez(u);CAM([lerp(2.7,2.5,a),lerp(1.2,1.35,a),z-lerp(1.2,1.8,a)],[-2.3,1.5,z+2.0],48,{blur:14,foc:Math.hypot(4.1,1.6)});}],
 // 1 Then he sat down in a dusty little shop, where the barber's hair looked like a bird had slept in it. / On purpose.
 [3.58,(t,d,u)=>{ph(STR,t,SHCH[0],SHCH[1],[[3,'down',{sit:1,eyes:'happy',smile:.8,turn:.2}],[9.45,'down',{sit:1,eyes:'smug',smirk:1,brows:1,turn:.35,look:[-1,0]}]],{y:.42,fwd:.42});
   ph(SHAG,t,7.0,37.5,[[3,'wave',{eyes:'happy',smile:1,mouth:.6,mouthS:'D',turn:-.3}],[7.9,'shrug',{eyes:'wide',brow:'up',mouth:.5,mouthS:'O',turn:-.3,sweat:.6}]]);
@@ -217,7 +218,7 @@ const SH=[
   crowd(t,[[0,5.4,42.4],[4,5.6,37.2]]);
   const b=ez(u);CAM(mixA([-1.7,.8,39.7],[-.9,1.3,39.7],b),[3.2,1.3,39.6],lerp(50,46,b),{blur:12,foc:4.2});SHK=hit(t,47.0,.03);}],
 // 13 By Friday, the line outside Mister Shaggy's door went all the way around the block. (golden hour)
-[50.3,(t,d,u)=>{EVE=1;LINE.forEach(g=>{g.visible=true;g.position.set(g.p[0],0,g.p[1]);g.rotation.y=Math.atan2(camera.position.x-g.p[0],camera.position.z-g.p[1]);});
+[50.3,(t,d,u)=>{EVE=1;LINE.forEach(g=>{g.visible=true;g.position.set(g.p[0],GY(g.p[0],g.p[1]),g.p[1]);g.rotation.y=Math.atan2(camera.position.x-g.p[0],camera.position.z-g.p[1]);});
   ph(SHAG,t,4.0,39.9,[[50,'wave',{eyes:'happy',smile:1,mouth:.6,mouthS:'D',turn:-.2}]]);ph(STR2,t,2.6,40.6,[[50,'hips',{eyes:'happy',smile:1}]]);
   const a=ez(u);CAM(mixA([-3.5,4.2,46],[-7.5,15,24],a),mixA([3,1,36],[5,0,27],a),48,{blur:4});}],
 // 14 And Mister Neat sat in his shiny empty shop, staring at the perfect hair he couldn't even cut himself.
@@ -227,7 +228,7 @@ const SH=[
 // 15 So be honest. Which chair would you have picked? (pan from Neat's empty chair to Shaggy's busy one)
 [61.33,(t,d,u)=>{EVE=1;ph(NEAT,t,NEATSIT[0],NEATSIT[1],[[61,'down',{sit:1,eyes:'sad',brow:'sad',smile:-.4,turn:.3,look:[1,0]}]],{y:.42,fwd:.42});
   ph(STR2,t,SHCH[0],SHCH[1],[[61,'down',{sit:1,eyes:'happy',smile:1,turn:-.2}]],{y:.42,fwd:.42});ph(SHAG,t,7.05,37.3,[[61,'wave',{eyes:'happy',smile:1,mouth:.5,mouthS:'D',turn:-.3}]]);
-  BIRD.visible=true;BIRD.position.copy(headTop(SHAG,40));BIRD.lookAt(camera.position.x,BIRD.position.y,camera.position.z);LINE.slice(0,6).forEach((g,i)=>{g.visible=true;g.position.set(3.3,0,40.6+i*1.05);g.rotation.y=Math.atan2(camera.position.x-3.3,camera.position.z-g.position.z);});
+  BIRD.visible=true;BIRD.position.copy(headTop(SHAG,40));BIRD.lookAt(camera.position.x,BIRD.position.y,camera.position.z);LINE.slice(0,6).forEach((g,i)=>{g.visible=true;g.position.set(3.3,GY(3.3,40.6+i*1.05),40.6+i*1.05);g.rotation.y=Math.atan2(camera.position.x-3.3,camera.position.z-g.position.z);});
   const a=ez(k(t,62.35,63.05)),yaw=lerp(PI,0,a),r=2.6;const c=[lerp(-.6,.6,a),1.45,37.4];CAM(c,[c[0]+Math.cos(yaw)*5,1.2,c[2]-Math.sin(yaw)*5],46,{blur:12,foc:6.1});}],
 ];
 const FIN=65.6,CUTS=SH.map(s=>s[0]).slice(1);
