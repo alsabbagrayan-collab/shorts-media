@@ -3,7 +3,7 @@ const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;c
 const $=id=>document.getElementById(id);
 function comp(){
   x.globalCompositeOperation='source-over';x.globalAlpha=1;const PURE=window.PURE;x.filter=PURE?'none':'saturate(1.25) contrast(1.07) brightness(1.02)';
-  x.fillStyle='#000';x.fillRect(0,0,W,H);x.drawImage($('bg'),0,0);x.drawImage($('c'),0,0);x.filter='none';
+  x.fillStyle='#000';x.fillRect(0,0,W,H);if($('bg'))x.drawImage($('bg'),0,0);x.drawImage($('c'),0,0);x.filter='none';
   const gl=$('glow');if(gl){x.globalCompositeOperation='screen';x.drawImage(gl,0,0,W,H);}
   const n=+getComputedStyle($('night')).opacity;if(n>0){x.globalCompositeOperation='multiply';x.globalAlpha=n;x.fillStyle='#07124a';x.fillRect(0,0,W,H);x.globalAlpha=1;}
   let g;if(!PURE){   // PURE (train-engine builds): the page grades itself, skip the extra glow/tint/vignette
@@ -13,6 +13,11 @@ function comp(){
   x.globalCompositeOperation='source-over';
   for(const e of document.querySelectorAll('#ui .t')){if(e.style.display==='none'||!e.textContent)continue;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);x.save();x.font=`900 ${parseFloat(cs.fontSize)*(r.width/e.offsetWidth||1)}px Mont`;x.textAlign='center';x.textBaseline='middle';const cx=r.left+r.width/2,cy=r.top+r.height/2;x.lineJoin='round';x.lineWidth=17*(r.width/e.offsetWidth||1);x.strokeStyle='#000';x.shadowColor='rgba(0,0,0,.5)';x.shadowOffsetY=8;x.shadowBlur=6;const parts=e.children.length?[...e.children].map(q=>[q.textContent,getComputedStyle(q).color]):[[e.textContent,cs.color]],sp=x.measureText(' ').width,ws=parts.map(q=>x.measureText(q[0]).width),tw=ws.reduce((m,v)=>m+v,0)+sp*(parts.length-1);x.textAlign='left';
     let px=cx-tw/2;parts.forEach((q,i)=>{x.strokeText(q[0],px,cy);px+=ws[i]+sp;});x.shadowColor='transparent';px=cx-tw/2;parts.forEach((q,i)=>{x.fillStyle=q[1];x.fillText(q[0],px,cy);px+=ws[i]+sp;});x.restore();}
+  for(const e of document.querySelectorAll('#ui .lkc')){if(e.style.display==='none')continue;const op=+getComputedStyle(e).opacity;if(!(op>.01))continue;   // karaoke captions (work/look/captions.js, Dec 19): each word span with its own colour and scale
+    for(const s of e.querySelectorAll('span')){const r=s.getBoundingClientRect(),cs=getComputedStyle(s),k=r.width/s.offsetWidth||1,fs=parseFloat(cs.fontSize)*k;
+      x.save();x.globalAlpha=Math.min(1,op);x.font=`900 ${fs}px Mont`;x.textAlign='center';x.textBaseline='alphabetic';x.lineJoin='round';const cx=r.left+r.width/2,by=r.top+r.height/2+fs*.36;
+      x.lineWidth=16*k;x.strokeStyle='#120d0a';x.shadowColor='rgba(10,6,4,.55)';x.shadowOffsetY=7*k;x.strokeText(s.textContent,cx,by);x.shadowColor='transparent';
+      x.fillStyle=cs.color;x.fillText(s.textContent,cx,by);x.restore();}}
   for(const e of document.querySelectorAll('#ui .bub')){if(e.style.display==='none')continue;const cs=getComputedStyle(e),op=+cs.opacity;if(!(op>.01))continue;   // thought bubbles (Dec 17): rounded card + border + two tail dots, with scale/rotate/blur/grey
     const w=e.offsetWidth,h=e.offsetHeight,L=parseFloat(e.style.left),T=parseFloat(e.style.top),m=new DOMMatrix(cs.transform),bw=parseFloat(cs.borderTopWidth)||7,bg=cs.backgroundColor,fg=cs.color,bc=cs.borderTopColor;
     x.save();x.globalAlpha=Math.min(1,op);if(cs.filter&&cs.filter!=='none')x.filter=cs.filter;x.translate(L+w/2,T+h/2);x.transform(m.a,m.b,m.c,m.d,m.e,m.f);x.translate(-w/2,-h/2);
@@ -58,7 +63,7 @@ window.record=async(a,b,name='',fps=30,opt={})=>{
   if(name){const u=URL.createObjectURL(new Blob([target.buffer],{type:'video/mp4'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();}
   return {frames:Math.round((b-a)*fps),ms:Math.round(ms),perFrame:+(ms/((b-a)*fps)).toFixed(1),renderMs:+(tr/((b-a)*fps)).toFixed(1),bytes:target.buffer.byteLength};
 };
-window.recReady=true;
+window.COMP=()=>{comp();return cv;};window.recReady=true;
 // ---- review helpers (Dec 11): SHEET(times,{cols,sc,crop,mb}) (mb:0 = no motion blur) draws frames as a contact sheet over the page for a screenshot; FRAME(t,crop) shows one frame 1:1; HIDE() removes it
 window.SHEET=(times,{cols=8,sc=.17,crop=null,mb=1}={})=>{let v=document.getElementById('viewer');if(!v){v=document.createElement('canvas');v.id='viewer';v.style.cssText='position:fixed;left:0;top:0;z-index:99;background:#222';document.body.appendChild(v);}
   const[cx,cy,cw,ch]=crop||[0,0,W,H],w=Math.round(cw*sc),h=Math.round(ch*sc),rows=Math.ceil(times.length/cols);v.width=cols*w*2;v.height=rows*(h+14)*2;v.style.width=cols*w+'px';v.style.height=rows*(h+14)+'px';const g=v.getContext('2d');g.scale(2,2);g.fillStyle='#222';g.fillRect(0,0,v.width,v.height);
