@@ -1,3 +1,9 @@
+# STOP: run gate.py before anything else is hosted or posted
+
+Every Short must pass `python3 gate.py --title "<exact FRESH IDEAS title from story-bank.md>" --dir work/<story> final.mp4`.
+It blocks: a story not picked from FRESH IDEAS (or already used), a build without `work/look/a_head2.js` + `work/puppet.js` + `work/look/captions.js` (or with `template.js` / `work/cast.js` 3D figures), any `check.py` failure (60 s or shorter, voice after 0.5 s, no turn by 12 s, a year before 8 s, dark picture, bad loudness, black or frozen frames), fewer than 8 or more than 16 cuts a minute, camera shake in the video, fast shiver code on camera or characters, and a missing or low fresh-eyes review (`work/<story>/review.json`, every score 8+, no bugs, tied to this exact file).
+`publish.sh up` refuses any video without a matching `<video>.pass.json`, so a Short that skips the rules cannot be hosted, and so cannot go to Buffer or YouTube. Never edit gate.py or publish.sh to get past it; fix the video. Never upload a video by any other route.
+
 # Shorts engine (fixed house style)
 
 Gold standard: the clay pot video. Look at `reference/claypot_01..12.jpg` before building; every new video must sit next to those frames and look like the same series.
