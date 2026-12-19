@@ -4,9 +4,18 @@ await document.fonts.load('900 100px Bitter');await document.fonts.load('italic 
 // ---------- effects (same sprites as the train video)
 const puffT=ctex(256,256,(x,w,h)=>{const cs=[];for(let i=0;i<9;i++){const a=i/9*2*PI;cs.push([128+Math.cos(a)*52,128+Math.sin(a)*46,R(42,60)]);}cs.push([128,128,70]);for(const[d,c,q]of[[0,'#c9b08a',4],[0,'#dcc7a2',0],[-9,'#efe1c4',-3],[-18,'#fbf3e2',-12]]){x.fillStyle=c;for(const[a,b,r]of cs){x.beginPath();x.arc(a+d*.6,b+d,Math.max(2,r+q),0,7);x.fill();}}});
 const starT=ctex(128,128,(x)=>{x.translate(64,64);const g=x.createRadialGradient(0,0,0,0,0,40);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,40,0,7);x.fill();x.fillStyle='#fff';for(let i=0;i<4;i++){x.rotate(PI/2);x.beginPath();x.moveTo(-7,0);x.lineTo(0,-62);x.lineTo(7,0);x.fill();}});
-const tuftT=ctex(128,128,(x)=>{x.strokeStyle='#6b4423';x.lineCap='round';x.lineWidth=7;for(let i=0;i<5;i++){x.beginPath();x.moveTo(30+i*14,100);x.bezierCurveTo(20+i*16,60,70+i*8,50,50+i*12,18);x.stroke();}});
+const tuftT=ctex(128,128,(x)=>{x.lineCap='round';for(const[c,w]of[['#1a1210',15],['#8a5a2a',8]]){x.strokeStyle=c;x.lineWidth=w;for(let i=0;i<5;i++){x.beginPath();x.moveTo(30+i*14,100);x.bezierCurveTo(20+i*16,60,70+i*8,50,50+i*12,18);x.stroke();}}});
 const spr=(n,map,o={})=>Array.from({length:n},(_,i)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map,transparent:true,depthWrite:false,fog:false,...o}));s.visible=false;s.u=[rnd(),rnd(),rnd()];scene.add(s);return s;});
-const DST=spr(26,puffT),STAR=spr(14,starT,{color:0xfff2a0,blending:THREE.AdditiveBlending}),TUFT=spr(40,tuftT,{depthWrite:false});
+const DST=spr(26,puffT),STAR=spr(14,starT,{color:0xfff2a0,blending:THREE.AdditiveBlending}),TUFT=spr(110,tuftT,{depthWrite:false}),FTH=spr(10,puffT,{color:0xffffff});
+const CONF=Array.from({length:110},(_,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.11,.17),new THREE.MeshBasicMaterial({color:[0xff3b3b,0xffd23a,0x3bb0ff,0x5fd35f,0xff7ad1,0xffffff][i%6],side:THREE.DoubleSide,fog:false}));m.visible=false;m.u=[rnd(),rnd(),rnd(),rnd()];scene.add(m);return m;});
+function confetti(t,t0,c,o={}){const a=t-t0;if(a<0||a>3.2)return;CONF.forEach(m=>{const an=m.u[0]*2*PI,sp=1.6+m.u[1]*2.6,up=2.6+m.u[2]*2.6;m.visible=true;m.position.set(c.x+Math.cos(an)*sp*a*(o.w||1),Math.max(.05,c.y+up*a-4.9*a*a*.42),c.z+Math.sin(an)*sp*a*(o.w||1));m.rotation.set(a*(6+m.u[3]*8),a*5*m.u[0],a*7*m.u[1]);});}
+function hairBurst(t,t0,c,n=36,sp=2.2){const a=t-t0;if(a<0||a>1.4)return;let j=0;for(const s of TUFT){if(s.visible)continue;if(j++>=n)break;const an=s.u[0]*2*PI,v=sp*(.5+s.u[1]);s.visible=true;s.position.set(c.x+Math.cos(an)*v*a,c.y+(s.u[2]-.3)*v*a-2.2*a*a,c.z+Math.sin(an)*v*a);s.material.rotation=an+a*6;const q=.15+.1*s.u[2];s.scale.set(q,q,1);s.material.opacity=1-a/1.4;}}
+const RAYT=ctex(64,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,240,190,.9)');g.addColorStop(1,'rgba(255,240,190,0)');x.fillStyle=g;x.fillRect(0,0,w,h);});
+const RAYS=Array.from({length:5},(_,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.5+i*.15,5),new THREE.MeshBasicMaterial({map:RAYT,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.visible=false;scene.add(m);return m;});
+const SPOT=new THREE.SpotLight(0xfff0d0,0,18,.32,.5,1);scene.add(SPOT);scene.add(SPOT.target);
+const TW=(()=>{const g=G(scene),b=new Bld(),m=LM(0x9a7a4a);for(let i=0;i<9;i++)b.tor(.32+i%3*.04,.012,m,[0,0,0],[rnd()*PI,rnd()*PI,0]);b.done(g,null);g.visible=false;return g;})();
+const moodMix=(a,b,u)=>{mood(a);const m1=MOOD[a],m2=MOOD[b],C=(h1,h2)=>new THREE.Color(h1).lerp(new THREE.Color(h2),u),un=skyM.uniforms;un.a.value.copy(C(m1.a,m2.a));un.b.value.copy(C(m1.b,m2.b));un.c.value.copy(C(m1.c,m2.c));un.sc.value.copy(C(m1.sc,m2.sc));un.sd.value.set(...m1.sd.map((v,i)=>lerp(v,m2.sd[i],u)));sun.color.copy(C(m1.sun,m2.sun));sun.intensity=lerp(m1.si,m2.si,u);hemi.intensity=lerp(m1.h,m2.h,u);hemi.color.copy(C(m1.hc,m2.hc));hemi.groundColor.copy(C(m1.hg,m2.hg));scene.fog.color.copy(C(m1.fog,m2.fog));PU.tint.value.setRGB(...m1.tint.map((v,i)=>lerp(v,m2.tint[i],u)));hillM.forEach((q,i)=>q.color.copy(C(m1.hill[i],m2.hill[i])));};
+let EVU=-1,DIM=0;
 function dust(t,x,y,z,o={}){DST.forEach((s,i)=>{const a=fr(t*(o.rate||1.4)+s.u[0]);s.visible=true;s.position.set(x+(s.u[1]-.5)*(o.w||2)+(o.vx||0)*a,y+a*(o.up||1.2),z+(s.u[2]-.5)*(o.d||2)-a*(o.vz||0));const q=(.3+a*1.4)*(o.s||1);s.scale.set(q,q,1);s.material.opacity=(1-a)*(o.op||.7)*cl(a*8);});}
 function stars(t,c,r=.45,o={}){STAR.forEach((s,i)=>{if(i>=(o.n||10))return;const a=fr(t*(o.rate||.9)+s.u[0]),an=s.u[1]*2*PI+t*.6;s.visible=true;s.position.set(c.x+Math.cos(an)*r*(.6+s.u[2]),c.y+Math.sin(an*1.3)*r*.7+a*.2,c.z+Math.sin(an)*r*(.6+s.u[2]));const q=(.05+.2*Math.sin(a*PI))*(o.s||1);s.scale.set(q,q,1);s.material.opacity=Math.sin(a*PI);});}
 function tufts(t,t0,c){TUFT.forEach((s,i)=>{const st=t0+i*.04,a=t-st;if(a<0||a>1.6)return;s.visible=true;const vx=(s.u[0]-.5)*1.6,vz=(s.u[1]-.5)*1.6;s.position.set(c.x+vx*a,c.y+.2+1.4*a-4.9*a*a*.5,c.z+vz*a);if(s.position.y<.35)s.position.y=.35;s.material.rotation=s.u[2]*6+a*3*(s.u[0]-.5);const q=.13+.05*s.u[2];s.scale.set(q,q,1);});}
@@ -121,7 +130,7 @@ function shop(o){const g=G(scene),b=new Bld(),W=o.wall,T=o.trim,rich=o.rich,IW=o
   const pb=new Bld();pb.sph(.17,rich?M.gold:M.rust,[4.05,2.82,.38]);pb.cyl(.17,.17,.1,rich?M.gold:M.rust,[4.05,2.76,.38]);pb.cyl(.17,.17,.1,rich?M.gold:M.rust,[4.05,1.44,.38]);pb.sph(.1,rich?M.gold:M.rust,[4.05,1.36,.38]);pb.box(.3,.06,.06,M.black,[3.9,2.5,.25]);pb.box(.3,.06,.06,M.black,[3.9,1.7,.25]);
   const pp=pb.done(g,INK1);if(!rich){pp.position.set(.18,.02,0);pp.rotation.z=.08;}
   const lt=new THREE.PointLight(0xffd9a0,rich?9:6,11,1.6);lt.position.set(-1,3.0,-2.6);g.add(lt);
-  g.pt=pt;return g;}
+  g.pt=pt;g.lt=lt;return g;}
 const PICS=[0,1,2,3].map(i=>ctex(128,100,(x,w,h)=>{x.fillStyle=['#f6efe0','#e9f3ef','#d8c8a8','#cdbb98'][i];x.fillRect(0,0,w,h);x.fillStyle='#fff';x.strokeStyle='#1a1210';x.lineWidth=3;x.beginPath();x.arc(64,58,24,0,7);x.fill();x.stroke();x.fillStyle=['#1c1c2a','#6a3a1a','#8a5a2a','#3a2418'][i];x.beginPath();x.ellipse(64,42,27,14,0,PI,0);x.fill();x.stroke();x.fillStyle='#1a1210';x.fillRect(55,56,4,4);x.fillRect(69,56,4,4);}));
 M.mintS=LM(0xffffff,{map:rep(sidingT('#86d6c2','#3f8f7c'),1.6,1)});M.dirtS=LM(0xffffff,{map:rep(sidingT('#d7c39c','#7a5a3a',1),1.6,1)});
 const NS=shop({rich:1,lamps:1,wall:M.mintS,trim:M.gold,trim2:GL(0xfff3dc,.35),bulk:LM(0xffffff,{map:rep(TX.brick,1.2,.4)}),floor:M.check,ceil:M.cream,deck:LM(0xffffff,{map:rep(TX.stone,4,1)}),roof:LM(0xffffff,{map:rep(TX.tiles,1,1)}),
@@ -175,11 +184,12 @@ const SH=[
 [0,(t,d,u)=>{const z=32.6+1.3*t;ph(STR,t,-1.4,z,[[-1,'down',{walk:1.2,dir:sd(0,1),eyes:'open',smile:.2}],[1.6,'down',{walk:1.2,dir:sd(0,1),eyes:'smug',smirk:1}]]);dust(t,-1.4,.05,z-.3,{w:.4,d:.4,s:.3,op:.35,up:.25,rate:2});
   ph(NEAT,t,-3.85,35.3,[[-1,'present',{eyes:'happy',smile:1,mouth:.5,mouthS:'D',turn:.4}],[2.3,'shrug',{eyes:'wide',brow:'up',mouth:.4,mouthS:'O',turn:.4}]]);stars(t,headTop(NEAT,40),.35,{n:6,s:.8});
   crowd(t,[[2,2.6,30.5],[5,-2.9,30.8]]);
-  const a=ez(u);CAM([lerp(2.7,2.5,a),lerp(2.3,2.1,a),z-lerp(4.2,3.4,a)],[-2.4,1.35,z+1.2],50,{blur:11,foc:5.2});}],
+  const a=ez(u),dv=ez(k(t,0,2.0));CAM(mixA([1.0,13,z-12],[lerp(2.7,2.5,a),lerp(2.3,2.1,a),z-lerp(4.2,3.4,a)],dv),mixA([-1,0,z+6],[-2.4,1.35,z+1.2],dv),lerp(60,50,dv),{blur:lerp(4,11,dv),foc:lerp(16,5.2,dv)});}],
 // 1 Then he sat down in a dusty little shop, where the barber's hair looked like a bird had slept in it. / On purpose.
 [3.58,(t,d,u)=>{ph(STR,t,SHCH[0],SHCH[1],[[3,'down',{sit:1,eyes:'happy',smile:.8,turn:.2}],[9.45,'down',{sit:1,eyes:'smug',smirk:1,brows:1,turn:.35,look:[-1,0]}]],{y:.42,fwd:.42});
   ph(SHAG,t,7.0,37.5,[[3,'wave',{eyes:'happy',smile:1,mouth:.6,mouthS:'D',turn:-.3}],[7.9,'shrug',{eyes:'wide',brow:'up',mouth:.5,mouthS:'O',turn:-.3,sweat:.6}]]);
-  const bp=pop(t,7.94,.35);if(bp>0){BIRD.visible=true;BIRD.position.copy(headTop(SHAG,50));BIRD.position.y+=-.12+.12*bp;BIRD.scale.setScalar(Math.max(.01,bp*1.15));BIRD.lookAt(camera.position.x,BIRD.position.y,camera.position.z);BIRD.rotation.z=.15*Math.sin(t*9);}
+  const bp=pop(t,7.94,.35);if(bp>0){const hc=headTop(SHAG,50),fa=t-7.94,an=fa*5.5,R0=Math.min(.45,fa*.6);BIRD.visible=true;BIRD.position.set(hc.x+Math.cos(an)*R0,hc.y+.05+Math.sin(fa*9)*.06+R0*.3,hc.z+Math.sin(an)*R0);BIRD.scale.setScalar(Math.max(.01,bp*1.15));BIRD.lookAt(camera.position.x,BIRD.position.y,camera.position.z);BIRD.rotation.z=.3*Math.sin(t*22);
+   FTH.forEach((f,i)=>{const q=fa*.9+f.u[0]*.2;if(q>1.2)return;f.visible=true;f.position.set(hc.x+(f.u[1]-.5)*q*1.2,hc.y+.2-q*.5+f.u[2]*.3,hc.z+(f.u[2]-.5)*q*1.2);f.scale.set(.09,.09,1);f.material.opacity=1-q/1.2;});}
   const a=ez(k(t,5.9,6.7)),c=pop(t,9.47,.3);const p0=mixA([.4,2.5,33.2],[2.9,1.9,35.2],ez(k(t,3.6,5.9))),p1=[5.3,1.8,38.8],p2=[3.75,1.55,36.1];CAM(mixA(mixA(p0,p1,a),p2,c),mixA(mixA([6.5,1.2,36.7],[7.0,1.4,37.5],a),[6.4,1.25,36.3],c),lerp(50,44,Math.max(a,c)),{blur:lerp(9,16,Math.max(a,c))});SHK=hit(t,7.94,.03)+hit(t,9.47,.04);}],
 // 3 The town had only two barbers. (Neat's sign, then Shaggy's sign across the road)
 [10.49,(t,d,u)=>{ph(NEAT,t,-3.9,35.25,[[10,'hips',{eyes:'smug',smirk:1,turn:.4}]]);ph(SHAG,t,3.95,39.8,[[10,'wave',{eyes:'happy',smile:1,mouth:.5,mouthS:'D',turn:-.2}]]);crowd(t,[[1,-3.2,42.0],[3,3.0,33.2]]);
@@ -207,42 +217,43 @@ const SH=[
 // 7 A barber can't cut his own hair. Not the back. Not properly.
 [26.14,(t,d,u)=>{const ws=t>28.3?Math.sin(t*14)*.5+.5:0;
   ph(NEAT,t,-7.45,35.25,[[26,'face',{eyes:'open',look:[1,-1],turn:-.5,hR:[330,250]}],[28.3,'face',{eyes:'wide',brow:'up',mouth:.5,mouthS:'O',sweat:1,turn:-.5,hR:[250+60*ws,230]}],[29.3,'scared',{eyes:'wide',brow:'sad',mouthS:'wavy',sweat:1,turn:-.4}]]);
-  if(t<29.3)holdS(SCI,NEAT,'R',.5+.4*Math.sin(t*20),{rz:1.8,s:1.25});else{SCI.visible=true;const q=cl((t-29.3)/.35);SCI.position.set(-7.25,lerp(1.3,.38,q*q),35.6);SCI.rotation.set(0,0,q*5);}
-  const c=ez(k(t,28.2,28.75));CAM(mixA([-7.6,1.62,34.2],[-5.2,2.5,38.2],c),mixA([-7.45,1.35,35.3],[-7.4,1.0,35.0],c),lerp(62,50,c),{blur:lerp(16,11,c)});SHK=hit(t,29.55,.03);}],
+  if(t<28.95)holdS(SCI,NEAT,'R',.5+.4*Math.sin(t*20),{rz:1.8,s:1.25});else{SCI.visible=true;const q=cl((t-28.95)/.7);SCI.position.set(lerp(-7.2,-6.5,q),Math.max(.42,1.75+2.4*q-3.7*q*q),lerp(35.4,35.95,q));SCI.rotation.set(q*9,0,q*14);SCI.scale.setScalar(1.3);if(q>=1){SCI.rotation.set(.3,0,2.6+Math.sin((t-29.65)*40)*Math.exp(-(t-29.65)*6)*.3);}}
+  const c=ez(k(t,28.2,28.75));CAM(mixA([-7.6,1.62,34.2],[-5.2,2.5,38.2],c),mixA([-7.45,1.35,35.3],[-7.4,1.0,35.0],c),lerp(62,50,c),{blur:lerp(16,11,c)});SHK=hit(t,29.65,.04);}],
 // 8 So who gave Mister Neat that perfect haircut? There was only one other barber in town.
 [30.35,(t,d,u)=>{ph(NEAT,t,-3.9,35.25,[[30,'down',{eyes:'smug',smirk:1,turn:.4,look:[0,-1]}]]);stars(t,headTop(NEAT,40),.3,{n:6});ph(SHAG,t,3.95,39.8,[[30,'down',{eyes:'happy',smile:.8,turn:-.2}],[34.4,'wave',{eyes:'happy',smile:1,mouthS:'D',mouth:.5,turn:-.2}]]);
   BIRD.visible=true;BIRD.position.copy(headTop(SHAG,40));BIRD.lookAt(camera.position.x,BIRD.position.y,camera.position.z);crowd(t,[[2,1.6,27],[5,-2.2,30.5]]);
   const a=ez(k(t,32.9,34.4)),b=ez(u);const pos=[lerp(-2.0,-.3,a),lerp(1.65,1.8,a),lerp(36.8,35.3+b*.6,a)];
   const L1=[-3.9,1.4,35.25],L2=[3.95,1.3,39.4];const ang=a;CAM(pos,mixA(L1,L2,ang),lerp(38,46,a),{blur:lerp(16,12,a),foc:a<.5?Math.hypot(pos[0]+3.9,pos[2]-35.25):Math.hypot(pos[0]-3.95,pos[2]-39.6)});}],
 // 9 Mister Shaggy. / And who gave Mister Shaggy that disaster?
-[36.0,(t,d,u)=>{ph(SHAG,t,3.95,39.8,[[36,'show',{eyes:'star',smile:1,mouth:.7,mouthS:'D',turn:-.2,hR:[520,360]}],[37.5,'down',{eyes:'happy',smile:.7,brows:1,turn:-.2,look:[0,-1]}]]);if(t<37.5)holdS(SCI,SHAG,'R',.6,{rz:.3,s:.9});
+[36.0,(t,d,u)=>{DIM=1-k(t,36.9,37.3);SPW=headTop(SHAG,200);SPOT.position.set(3.0,4.6,40.6);SPOT.target.position.set(3.95,1.0,39.8);ph(SHAG,t,3.95,39.8,[[36,'show',{eyes:'star',smile:1,mouth:.7,mouthS:'D',turn:-.2,hR:[520,360]}],[37.5,'down',{eyes:'happy',smile:.7,brows:1,turn:-.2,look:[0,-1]}]]);if(t<37.5)holdS(SCI,SHAG,'R',.6,{rz:.3,s:.9});
   BIRD.visible=true;BIRD.position.copy(headTop(SHAG,40));BIRD.lookAt(camera.position.x,BIRD.position.y,camera.position.z);BIRD.rotation.z=.15*Math.sin(t*8);if(t>38.3)stars(t,headTop(SHAG,0),.45,{n:4});
   const a=ez(k(t,37,39.6));CAM(mixA([2.2,1.6,40.9],[2.65,2.4,40.5],a),mixA([3.95,1.35,39.8],[3.95,1.45,39.8],a),lerp(46,42,a),{blur:15});SHK=hit(t,36.0,.04);}],
 // 10 Mister Neat. (guilty)
-[39.66,(t,d,u)=>{ph(NEAT,t,-3.9,35.25,[[39,'scared',{eyes:'wide',brow:'sad',mouthS:'wavy',sweat:1,turn:.4,blush:.6}]]);holdS(SCI2,NEAT,'R',.3,{rz:.6,s:.9});
+[39.66,(t,d,u)=>{DIM=1;SPW=headTop(NEAT,200);SPOT.position.set(-2.6,4.6,36.2);SPOT.target.position.set(-3.9,1.0,35.25);ph(NEAT,t,-3.9,35.25,[[39,'scared',{eyes:'wide',brow:'sad',mouthS:'wavy',sweat:1,turn:.4,blush:.6}]]);holdS(SCI2,NEAT,'R',.3,{rz:.6,s:.9});
   const a=ez(u),dz=lerp(1.6,3.4,a),fv=2*Math.atan(.62/dz)*180/PI;CAM([-3.9+dz*.85,1.3,35.25+dz*.53],[-3.9,1.3,35.25],fv,{blur:17});SHK=hit(t,39.7,.05,4);}],
 // 11 Snip. Snip. Snip. / The whole street pressed against the window.
 [40.56,(t,d,u)=>{ph(STR,t,SHCH[0],SHCH[1],[[40,'down',{sit:1,eyes:'closed',smile:.3,turn:.2}],[42.3,'down',{sit:1,eyes:'open',brow:'up',smile:.2,turn:.2}]],{y:.42,fwd:.42});
   ph(SHAG,t,7.05,37.3,[[40,'point',{eyes:'angry',brow:'angry',mouthS:'teeth',mouth:.3,turn:-.4}]]);{const hp=headTop(STR,130);SCI.visible=true;SCI.position.copy(hp).add(V3([-.05,0,.2]));SCI.lookAt(camera.position);SCI.rotateZ(1.0);SCI.set(snip(t,40.56));SCI.scale.setScalar(1.1);}
   BIRD.visible=true;BIRD.position.copy(headTop(SHAG,40));BIRD.lookAt(camera.position.x,BIRD.position.y,camera.position.z);
-  for(const s of[40.56,41.09,41.62])if(t>s)tufts(t,s,headTop(STR,40));
+  for(const s of[40.56,41.09,41.62])hairBurst(t,s,headTop(STR,60),30,1.3);
   const c4=[[0,3.7,35.4],[1,3.75,36.4],[2,3.65,37.4],[3,3.75,38.2]];CR.forEach((P,i)=>{const q=c4[i];ph(P,t,q[1],q[2],[[40,'down',{eyes:'wide',brow:'up',mouth:.5+.1*i,mouthS:'O',turn:.2*(i-1.5),look:[1,0]}],[43.4+i*.2,'cheer',{eyes:'star',smile:1,mouth:.7,mouthS:'D'}]]);});crowd(t,[[1,2.7,35.0],[6,2.6,38.0]]);
-  const a=ez(k(t,42.15,43.4));const th=lerp(-.55,.45,ez(k(t,40.56,42.15))),op=[6.4-Math.cos(th)*1.6,1.85,36.25+Math.sin(th)*1.6];CAM(mixA(op,[5.8,1.5,35.3],a),mixA([6.4,1.45,36.25],[3.7,1.35,36.9],a),lerp(44,50,a),{blur:lerp(16,12,a),foc:a>.5?2.6:1.6});
+  const a=ez(k(t,42.15,43.4));const th=lerp(-1.45,1.25,ez(k(t,40.56,42.15))),op=[6.4-Math.cos(th)*1.6,1.85,36.25+Math.sin(th)*1.6];CAM(mixA(op,[5.8,1.5,35.3],a),mixA([6.4,1.45,36.25],[3.7,1.35,36.9],a),lerp(44,50,a),{blur:lerp(16,12,a),foc:a>.5?2.6:1.6});
   SHK=hit(t,40.6,.03,7)+hit(t,41.13,.03,7)+hit(t,41.66,.03,7);}],
 // 12 Ten minutes later, the stranger stepped outside, with the best haircut the town had ever seen.
 [44.66,(t,d,u)=>{const a=k(t,45.9,47.0);const x=lerp(4.6,2.9,a),z=lerp(39.8,39.6,a);ph(STR2,t,x,z,[[44,'down',{walk:a>0&&a<1?1:0,dir:0,eyes:'happy',smile:.6,turn:-.2}],[47.2,'cheer',{eyes:'star',smile:1,mouth:.7,mouthS:'D'}],[48.6,'hips',{eyes:'smug',smirk:1,brows:1,turn:-.2}]]);
-  if(t>46.9)stars(t,headTop(STR2,30),.4,{n:12,s:1.2});
+  if(t>46.9)stars(t,headTop(STR2,30),.4,{n:12,s:1.2});confetti(t,47.0,V3([2.9,2.4,39.6]));
+  {const g=k(t,45.5,46.0)*(1-k(t,47.8,48.6));RAYS.forEach((r,i)=>{if(g<=0)return;r.visible=true;r.material.opacity=g*.55;r.position.set(1.8,1.5+.1*i,39.8+(i-2)*.35);r.lookAt(camera.position.x,r.position.y,camera.position.z);r.rotateZ(PI/2+(i-2)*.12);});if(t>45.5&&t<47.6)dust(t,3.6,.2,39.8,{w:1.4,d:1.6,s:.6,op:.5,up:1.2,rate:.9,vx:-1.2});}
   CR.forEach((P,i)=>{const q=[[3.4,37.6],[3.4,42.0],[2.2,37.0],[2.0,42.6]][i];ph(P,t,q[0],q[1],[[44,'down',{eyes:'open',look:[1,0]}],[47.0+i*.12,i%2?'clap':'cheer',{eyes:'star',smile:1,mouth:.8,mouthS:'D',clap:i%2,jump:i==3?1:0}]]);});
   crowd(t,[[0,5.4,42.4],[4,5.6,37.2]]);
   const b=ez(u);CAM(mixA([-1.0,2.1,43.4],[-1.7,3.3,44.6],b),mixA([3.3,1.3,39.7],[3.0,1.0,39.6],b),lerp(48,50,b),{blur:10,foc:lerp(5.7,7.3,b)});SHK=hit(t,47.0,.03);}],
 // 13 By Friday, the line outside Mister Shaggy's door went all the way around the block. (golden hour)
-[50.3,(t,d,u)=>{EVE=1;LINE.forEach(g=>{g.visible=true;g.position.set(g.p[0],GY(g.p[0],g.p[1]),g.p[1]);g.rotation.y=Math.atan2(camera.position.x-g.p[0],camera.position.z-g.p[1]);});
-  ph(SHAG,t,4.0,39.9,[[50,'wave',{eyes:'happy',smile:1,mouth:.6,mouthS:'D',turn:-.2}]]);ph(STR2,t,2.6,40.6,[[50,'hips',{eyes:'happy',smile:1}]]);
+[50.3,(t,d,u)=>{EVU=ez(k(t,50.3,53.6));LINE.forEach((g,i)=>{const pp=pop(t,50.35+i*.09,.22);if(pp<=0)return;g.scale.setScalar(Math.max(.01,pp));g.visible=true;g.position.set(g.p[0],GY(g.p[0],g.p[1]),g.p[1]);g.rotation.y=Math.atan2(camera.position.x-g.p[0],camera.position.z-g.p[1]);});
+  ph(SHAG,t,4.0,39.9,[[50,'cheer',{eyes:'happy',smile:1,mouth:.6,mouthS:'D',turn:-.2}]]);ph(STR2,t,2.6,40.6,[[50,'hips',{eyes:'happy',smile:1}]]);
   const a=ez(u);CAM(mixA([-3.5,4.2,46],[-7.5,15,24],a),mixA([3,1,36],[5,0,27],a),48,{blur:4});}],
 // 14 And Mister Neat sat in his shiny empty shop, staring at the perfect hair he couldn't even cut himself.
 [55.31,(t,d,u)=>{EVE=1;ph(NEAT,t,NEATSIT[0],NEATSIT[1],[[55,'hold',{sit:1,eyes:'sad',brow:'sad',smile:-.6,turn:.3,look:[1,-1],hL:[140,660]}],[58.4,'hold',{sit:1,eyes:'sad',brow:'sad',smile:-.8,tears:.6,turn:.3,look:[1,-1],hL:[140,660]}]],{y:.42,fwd:.42});
   NEAT.g.updateMatrixWorld(true);const h=phand(NEAT,'L');MIR.visible=true;MIR.position.copy(h).add(V3([0,.2,0]));MIR.lookAt(camera.position);MIR.rotateY(1.1);MIR.scale.setScalar(.9);
-  const a=ez(u);CAM(mixA([-1.6,2.0,38.6],[-3.4,1.7,38.0],a),[-6.5,1.2,37.8],44,{blur:13});}],
+  const a=ez(u);NS.lt.intensity=9*(1-k(t,59.0,59.15)*.85);const tq=k(t,55.4,59.8);TW.position.set(lerp(-3.2,-2.4,tq),.34+Math.abs(Math.sin(tq*14))*.12,lerp(34.4,41.8,tq));TW.rotation.set(tq*-24,0,0);CAM(mixA([-1.6,2.0,38.6],[-3.4,1.7,38.0],a),[-6.5,1.2,37.8],44,{blur:13});}],
 // 15 So be honest. Which chair would you have picked? (pan from Neat's empty chair to Shaggy's busy one)
 [61.33,(t,d,u)=>{EVE=1;ph(NEAT,t,NEATSIT[0],NEATSIT[1],[[61,'down',{sit:1,eyes:'sad',brow:'sad',smile:-.4,turn:.3,look:[1,0]}]],{y:.42,fwd:.42});
   ph(STR2,t,SHCH[0],SHCH[1],[[61,'down',{sit:1,eyes:'happy',smile:1,turn:-.2}]],{y:.42,fwd:.42});ph(SHAG,t,7.05,37.3,[[61,'wave',{eyes:'happy',smile:1,mouth:.5,mouthS:'D',turn:-.3}]]);
@@ -256,6 +267,7 @@ const KEYW=/purpose|two barbers|perfect|worst|can't|back|Snip|best|Friday|block|
 const ui=document.getElementById('ui');const capEl=document.createElement('div');capEl.className='t';capEl.style.cssText+='left:50%;top:70%;font-size:84px;-webkit-text-stroke:13px #15100c;';ui.appendChild(capEl);
 function caption(t){let c=null;for(let i=0;i<PHR.length;i++){const p=PHR[i],n=PHR[i+1],e=n&&n.s-p.e<.35?n.s:p.e+.2;if(t>=p.s-.02&&t<e)c=p;}if(!c){capEl.style.display='none';return;}capEl.style.display='block';capEl.textContent=c.txt;capEl.style.top=CAPY(t)+'%';capEl.style.color=KEYW.test(c.txt)?'#ffd91a':'#fff';capEl.style.transform=`translate(-50%,-50%) scale(${.88+.12*pop(t,c.s-.02,.14)})`;}
 const CAPY=t=>70;
+const SPD=document.createElement('div');SPD.style.cssText='position:absolute;inset:0;pointer-events:none;display:none;';ui.insertBefore(SPD,ui.firstChild);let SPW=null;
 const LBL=[];function label(txt,x,y,size,a,b,red){const e=document.createElement('div');e.className='lb';e.textContent=txt;e.style.cssText+=`left:${x}%;top:${y}%;font-size:${size}px;color:${red?'#d62828':'#1c1c1c'};`;ui.appendChild(e);LBL.push({e,a,b});}
 label('ONLY 2 BARBERS',50,15,92,10.7,12.5,1);label('BY FRIDAY',50,15,100,50.4,54.9,1);
 const PROPS=[SCI,SCI2,MIR,BIRD];
@@ -269,9 +281,9 @@ function unclip(){const ps=[...MAIN,...EX].filter(P=>P.g.visible&&!P._fix);const
    for(const[x,z,rr]of POST){const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz),mn=rr+r;if(d<mn&&d>1e-4){p.x=x+dx/d*mn;p.z=z+dz/d*mn;}}}}
  for(const P of ps){P.g.rotation.y=Math.atan2(camera.position.x-P.g.position.x,camera.position.z-P.g.position.z);}}
 function update(t){
-  for(const P of[...MAIN,...EX])P.g.visible=false;LINE.forEach(g=>g.visible=false);PROPS.forEach(p=>{p.visible=false;p.scale.setScalar(1);p.rotation.set(0,0,0);});for(const a of[DST,STAR,TUFT])a.forEach(s=>s.visible=false);
-  let i=0;while(i+1<SH.length&&t>=SH[i+1][0])i++;const a=SH[i][0],b=i+1<SH.length?SH[i+1][0]:FIN;EVE=0;SHK=0;
-  SH[i][1](t,t-a,cl((t-a)/(b-a)));camera.updateMatrixWorld();PROPS.forEach(p=>{p.visible=false;p.scale.setScalar(1);p.rotation.set(0,0,0);});for(const s of[DST,STAR,TUFT])s.forEach(q=>q.visible=false);SH[i][1](t,t-a,cl((t-a)/(b-a)));
+  for(const P of[...MAIN,...EX])P.g.visible=false;LINE.forEach(g=>g.visible=false);PROPS.forEach(p=>{p.visible=false;p.scale.setScalar(1);p.rotation.set(0,0,0);});for(const a of[DST,STAR,TUFT,FTH])a.forEach(s=>s.visible=false);CONF.forEach(m=>m.visible=false);RAYS.forEach(r=>r.visible=false);TW.visible=false;LINE.forEach(g=>g.scale.setScalar(1));NS.lt.intensity=9;
+  let i=0;while(i+1<SH.length&&t>=SH[i+1][0])i++;const a=SH[i][0],b=i+1<SH.length?SH[i+1][0]:FIN;EVE=0;SHK=0;EVU=-1;DIM=0;
+  SH[i][1](t,t-a,cl((t-a)/(b-a)));camera.updateMatrixWorld();PROPS.forEach(p=>{p.visible=false;p.scale.setScalar(1);p.rotation.set(0,0,0);});for(const s of[DST,STAR,TUFT,FTH])s.forEach(q=>q.visible=false);CONF.forEach(m=>m.visible=false);RAYS.forEach(r=>r.visible=false);TW.visible=false;SH[i][1](t,t-a,cl((t-a)/(b-a)));
   {// energy: every shot keeps pushing in, and extra angle cuts on key words
    let sb=null,nx=null;for(const c of SUBC)if(t>=c[0]&&t>=a&&c[0]>=a)sb=c;const L=V3(LK),P=camera.position.clone(),v=P.clone().sub(L);
    const segA=sb?sb[0]:a,nxt=[...CUTS,FIN].find(c=>c>segA)||b,uu=cl((t-segA)/(nxt-segA));v.multiplyScalar(1-.08*ez(uu));if(i!==7&&i!==10&&i!==11&&v.length()<2.7)v.setLength(2.7);
@@ -279,11 +291,12 @@ function update(t){
    camera.position.copy(L).add(v);camera.lookAt(L);PU.F.value=v.length();camera.updateProjectionMatrix();}
   unclip();
   NS.pt.offset.y=-t*.45;SS.pt.offset.y=-t*.12;
-  mood(EVE?'eve':'day');scene.fog.far=420;
+  if(EVU>=0){moodMix('day','eve',EVU);EVE=EVU>.5?1:0;}else mood(EVE?'eve':'day');scene.fog.far=420;
+  if(DIM>0){sun.intensity*=1-.8*DIM;hemi.intensity*=1-.75*DIM;}SPOT.intensity=DIM*60;if(DIM>0&&SPW){const v=SPW.clone().project(camera),x=(v.x*.5+.5)*100,y=(-v.y*.5+.5)*100;SPD.style.display='block';SPD.style.background=`radial-gradient(ellipse 36% 26% at ${x}% ${y}%, rgba(0,0,0,0) 55%, rgba(0,0,0,${.82*DIM}) 100%)`;}else SPD.style.display='none';
   if(SHK){camera.position.x+=Math.sin(t*71)*SHK;camera.position.y+=Math.cos(t*83)*SHK;}
   let wx=0,wz=0;CUTS.forEach((c,j)=>{const d=t-c,w=1-Math.abs(d)/.13;if(w>0){const z=j%3===2;if(z)wz=Math.max(wz,w*w*.22);else{wx=w*w*.22;camera.rotateY((d<0?-1:1)*w*w*.3);}}});PU.whip.value.set(wx,0);PU.zoom.value=wz;
   camera.updateMatrixWorld();world();TILES.forEach(T=>T.g.visible=true);
-  const d=new THREE.Vector3();camera.getWorldDirection(d);const tx=camera.position.x+d.x*10,tz=camera.position.z+d.z*10;const sd=EVE?[30,11,-16]:[-24,34,22];const big=camera.position.y>6?60:24;const sc=sun.shadow.camera;if(sc.right!==big){sc.left=-big;sc.right=big;sc.top=big;sc.bottom=-big;sc.far=big>30?300:130;sc.updateProjectionMatrix();}const mq=big>30?2.5:1;sun.position.set(tx+sd[0]*mq,sd[1]*mq,tz+sd[2]*mq);sun.target.position.set(tx,0,tz);
+  const d=new THREE.Vector3();camera.getWorldDirection(d);const tx=camera.position.x+d.x*10,tz=camera.position.z+d.z*10;const sd=EVU>=0?mixA([-24,34,22],[30,11,-16],EVU):EVE?[30,11,-16]:[-24,34,22];const big=camera.position.y>6?60:24;const sc=sun.shadow.camera;if(sc.right!==big){sc.left=-big;sc.right=big;sc.top=big;sc.bottom=-big;sc.far=big>30?300:130;sc.updateProjectionMatrix();}const mq=big>30?2.5:1;sun.position.set(tx+sd[0]*mq,sd[1]*mq,tz+sd[2]*mq);sun.target.position.set(tx,0,tz);
   caption(t);for(const o of LBL){const s=pop(t,o.a,.25)*(1-k(t,o.b-.12,o.b));o.e.style.display=s>0?'block':'none';o.e.style.transform=`translate(-50%,-50%) scale(${Math.max(s,.001)}) rotate(-3deg)`;}
 }
 window.renderAt=t=>{window.MB=.8;window.MBCUT=Math.max(-1e9,...CUTS.filter(c=>c<=t));update(t);renderer.setRenderTarget(RT);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(pscene,pcam);};
