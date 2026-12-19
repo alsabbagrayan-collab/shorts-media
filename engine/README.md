@@ -6,6 +6,8 @@ It blocks: a story not picked from FRESH IDEAS (or already used), a build withou
 
 # Shorts engine (fixed house style)
 
+> **RULE (Dec 18, user): every Short follows the train video's style - the `work/slip` engine (see TRAIN-METHOD.md), flat outlined `work/puppet.js` characters, one big bright outdoor world, a moving hand-built star prop. Anything that doesn't match it is scrapped. The 3D set library (`work/sets/`) and 3D cast (`work/cast.js`) below are NOT used for Shorts any more.**
+
 Gold standard: the clay pot video. Look at `reference/claypot_01..12.jpg` before building; every new video must sit next to those frames and look like the same series.
 
 Every Short starts from this folder so the look never changes. Do not rebuild these parts; only swap the story.
@@ -100,7 +102,7 @@ Breathing room: the camera is `FOV` 44 (frame width about 0.45 x d). Keep scener
 - `stories/runaway-sand.js` + `work/sand/` (Dec 14, train engine): "Could You Stop a Runaway Train?" - crossover points with switch blades, ground frame + lever hut, ploughing sand drag (heightfield), mountain road with gravel escape lane and truck; Pip the signal boy (red/white stripes, blue cap).
 - `stories/grain-silo.js` + `work/grain/` (Dec 15, train engine): "Could You Hide in a Grain Silo?" - farm patch by the line (tile trees cleared), cutaway silo with live grain heightfield and funnel, hatch, ladders, wall vent, tractor + wagon, barn and hay bales, CO2 haze, under-the-grain kernel set; PROBLEM/FIX banners for the survive-this format.
 
-## Set library + cast (Dec 15): use these first
+## Set library + cast (Dec 15) - RETIRED Dec 18: do not use for Shorts (not the train style)
 - **Sets:** 29 full 3D worlds in `work/sets/` (12 added Dec 17, see below; harbor, city, school, supermarket, hospital, forest, jungle, desert, snowpeak, beach, underwater, space, themepark, castle, farm, airport, house). `work/sets/SETS.md` lists each set's time of day, palette, mood, weather, what stories it fits, its camera moves (`S.cams`) and its stand spots (`S.spots`). Pick the set whose story fits, never the same set two videos in a row.
 - **Cast:** 16 people plus a dog and a cat in `work/cast.js`, with walk, run, climb, jump, fall, crawl, push, carry, sit, lie, sneak, fight, wave, point, cheer and many faces. API in `work/CAST.md` (`mkChar`, `c.set`, `c.face`, `c.hold`, `walkTo`, `climbTo`).
 - **Build:** `bash work/sets/build.sh NAME work/sets/<set>.js` joins the engine core, cast, library and the set into `NAME.js`; load with `?src=NAME`. In a story: `const S=useSet('<set>')`, then `setCam(S,S.cams.<cam>,u)` per shot and stand characters on `S.spots.<spot>`; `setTick(t)` keeps the set alive (water, clouds, weather).
@@ -110,7 +112,7 @@ Breathing room: the camera is `FOV` 44 (frame width about 0.45 x d). Keep scener
 - Ink outlines on the world come from the post pass (`mood.ink`, default .85), so sets match the outlined cast.
 - The older kit presets (`KIT.set`) stay for quick jobs, but the library sets above are the standard look now.
 
-## Faster Shorts (Dec 17): 12 story worlds, ready props, shot recipes, a set picker
+## Faster Shorts (Dec 17) - RETIRED Dec 18 with the 3D set library and cast: do not use for Shorts
 What slowed a Short down: a new world per story, a hand-built star prop, hand-written camera numbers, and picking the place. Each now has a ready piece:
 - **12 more worlds** in `work/sets/` (29 in all), each made for real underdog, history and science stories: railyard, millcanal, minetown, nile, aqueduct, savanna, polar, fjord, terraces, dunes, dam, mars. `SETS.md` lists what each fits, its cams, spots and the props that suit it.
 - **Pick the set:** `python3 work/sets/pick.py "the story in a sentence" --last <set used last time>` prints the 3 best sets with their cams and spots, and the ready props that fit.
