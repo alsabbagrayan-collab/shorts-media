@@ -157,7 +157,7 @@ const SH=[
 [0,(t,d,u)=>{const z=32.6+1.3*t;ph(STR,t,-1.4,z,[[-1,'down',{walk:1.2,dir:sd(0,1),eyes:'open',smile:.2}],[1.6,'down',{walk:1.2,dir:sd(0,1),eyes:'smug',smirk:1}]]);dust(t,-1.4,.05,z-.3,{w:.4,d:.4,s:.3,op:.35,up:.25,rate:2});
   ph(NEAT,t,-3.85,35.3,[[-1,'present',{eyes:'happy',smile:1,mouth:.5,mouthS:'D',turn:.4}],[2.3,'shrug',{eyes:'wide',brow:'up',mouth:.4,mouthS:'O',turn:.4}]]);stars(t,headTop(NEAT,40),.35,{n:6,s:.8});
   crowd(t,[[2,2.6,30.5],[5,-2.9,30.8]]);
-  const a=ez(u);CAM([lerp(2.7,2.5,a),lerp(1.2,1.35,a),z-lerp(1.2,1.8,a)],[-2.3,1.5,z+2.0],48,{blur:14,foc:Math.hypot(4.1,1.6)});}],
+  const a=ez(u);CAM([lerp(2.7,2.5,a),lerp(1.2,1.35,a),z-lerp(1.2,1.8,a)],[-2.9,1.5,z+.9],48,{blur:14,foc:Math.hypot(4.1,1.6)});}],
 // 1 Then he sat down in a dusty little shop, where the barber's hair looked like a bird had slept in it. / On purpose.
 [3.58,(t,d,u)=>{ph(STR,t,SHCH[0],SHCH[1],[[3,'down',{sit:1,eyes:'happy',smile:.8,turn:.2}],[9.45,'down',{sit:1,eyes:'smug',smirk:1,brows:1,turn:.35,look:[-1,0]}]],{y:.42,fwd:.42});
   ph(SHAG,t,7.0,37.5,[[3,'wave',{eyes:'happy',smile:1,mouth:.6,mouthS:'D',turn:-.3}],[7.9,'shrug',{eyes:'wide',brow:'up',mouth:.5,mouthS:'O',turn:-.3,sweat:.6}]]);
