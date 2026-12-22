@@ -73,7 +73,7 @@ Each one: where it went viral (views), hook in our words, the twist, best set, f
    Twist: Yakhchals: shallow water pools froze overnight under the clear desert sky, then the ice was stored in a giant mud-brick dome with walls two metres thick, all summer.
    Set: desert. Source: https://www.atlasobscura.com/places/yakhchals
 
-4. **Why the ends of guardrails look so weird**
+4. **Why the ends of guardrails look so weird** (USED Dec 22: built as work/rail, waiting for the Mac render)
    Viral: Instagram watchthewhyside, 8.1M views.
    Hook: "The end of a guardrail used to kill more people than the crash."
    Twist: Blunt ends speared through cars. Ramped ends launched them into rollovers. Today's big square head squeezes the rail into a ribbon and peels it away from the car.
