@@ -39,8 +39,18 @@ def creak():
     s = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * .3 + np.sin(2 * np.pi * np.cumsum(f * 2.01) / SR) * .3
     k = np.exp(-np.arange(40) / 8.); s = np.convolve(s, k / k.sum(), 'same')
     return s * np.sin(np.pi * t / .5) ** 2 * .8
-SFX = dict(pop=pop, whoosh=whoosh, ding=ding, thud=thud, sparkle=sparkle, splash=splash, clank=clank, creak=creak)
-GAIN = dict(pop=.16, whoosh=.04, ding=.13, thud=.20, sparkle=.11, splash=.13, clank=.10, creak=.06)
+def _lp(x, k): return np.convolve(x, np.exp(-np.arange(k * 5) / k) / k, 'same')
+def rumble():   # idling diesel: low chugging, fades in and out
+    n = int(3.4 * SR); t = np.arange(n) / SR; x = _lp(np.random.default_rng(8).standard_normal(n), 90) * 9
+    return (x * (.55 + .45 * np.maximum(0, np.sin(2 * np.pi * 9 * t))) + .35 * np.sin(2 * np.pi * 54 * t) * (.6 + .4 * np.sin(2 * np.pi * 9 * t))) * np.sin(np.pi * t / 3.4) ** .6
+def gush():     # water pouring out
+    n = int(3.0 * SR); t = np.arange(n) / SR; x = np.random.default_rng(9).standard_normal(n); x = _lp(x, 7) - _lp(x, 60)
+    return x * (.8 + .2 * _lp(np.random.default_rng(10).standard_normal(n), 900) * 20) * np.minimum(t / .15, 1) * np.minimum((3.0 - t) / 1.0, 1) * 2
+def horn():     # far train horn, three-note chord
+    n = int(1.3 * SR); t = np.arange(n) / SR; s = sum(np.sin(2 * np.pi * f * t + .3 * np.sin(2 * np.pi * f * 2 * t)) for f in (311, 370, 466)) / 3
+    return s * np.minimum(t / .08, 1) * np.minimum((1.3 - t) / .4, 1)
+SFX = dict(rumble=rumble, gush=gush, horn=horn, pop=pop, whoosh=whoosh, ding=ding, thud=thud, sparkle=sparkle, splash=splash, clank=clank, creak=creak)
+GAIN = dict(rumble=.10, gush=.055, horn=.05, pop=.16, whoosh=.04, ding=.13, thud=.20, sparkle=.11, splash=.13, clank=.10, creak=.06)
 
 voice = sys.argv[1]; cues = json.load(open(sys.argv[2])) if len(sys.argv) > 2 and os.path.exists(sys.argv[2]) else []
 music = sys.argv[3] if len(sys.argv) > 3 and os.path.exists(sys.argv[3]) else None

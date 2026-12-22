@@ -7,7 +7,7 @@ function LK_capInit(words,opts={}){
   const clean=s=>s.replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').trim();
   LK_PHR=[];let cur=null;
   for(const w0 of words){const w={w:clean(w0.w),s:w0.s,e:w0.e};if(!w.w)continue;
-    if(cur&&(cur.ws.length>=3||cur.txt.length+w.w.length>15||/[.,!?;:]$/.test(cur.txt)||w.s-cur.e>.3)){LK_PHR.push(cur);cur=null;}
+    if(cur&&(cur.ws.length>=3||cur.txt.length+w.w.length>15||/[.,!?;:]["”]?$/.test(cur.txt)||w.s-cur.e>.3)){LK_PHR.push(cur);cur=null;}
     if(!cur)cur={txt:w.w,s:w.s,e:w.e,ws:[w]};else{cur.txt+=' '+w.w;cur.e=w.e;cur.ws.push(w);}}
   if(cur)LK_PHR.push(cur);
   if(!document.getElementById('lkcss')){const st=document.createElement('style');st.id='lkcss';st.textContent=
