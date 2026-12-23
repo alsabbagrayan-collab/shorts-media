@@ -93,6 +93,7 @@ const POSE={
   axe:{hL:[208,768],hR:[520,400],prop:'axe',eyes:'angry',mouth:.6,smile:.3},   // fire axe raised
   bell:{hL:[205,860],hR:[470,300],eyes:'wide',mouthS:'O',mouth:.8,brows:1,look:[.5,-.6]},   // hand up yanking the alarm bell rope
 };
+const mixA3=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
 let IKD=[],IKNK=0,IKWN=null;function ik(S,T,l1,l2,side){const L1=l1,L2=l2,d0=Math.hypot(T[0]-S[0],T[1]-S[1])||1;
   // normal two-bone solve; when both elbow choices score close, blend them (no sudden elbow flip)
   const kk=cl(d0/(.66*(l1+l2)),.74,1);l1*=kk;l2*=kk;let dx=T[0]-S[0],dy=T[1]-S[1],d=Math.hypot(dx,dy);const m=l1+l2-2;if(d>.85*m){const d2=.85*m+.15*m*Math.tanh((d-.85*m)/(.15*m));dx*=d2/d;dy*=d2/d;d=d2;}d=Math.max(d,Math.abs(l1-l2)+2);
@@ -190,6 +191,7 @@ let PWB=null;const pwb=i=>{PWB||(PWB=[]);if(!PWB[i]){const c=document.createElem
 function pwrap(x,front,back,cx,r,rs,dl,y0,h){const n=Math.ceil(2*rs/3),w=2*rs/n;for(let i=0;i<n;i++){const s=-1+(i+.5)/n*2,f=Math.asin(s)-dl,c=Math.cos(f),src=c>0?front:back;if(!src)continue;const sx=60+cx+(c>0?1:-1)*r*Math.sin(f),sw=Math.max(.8,w*r/rs*Math.min(3,Math.abs(c)/Math.max(.2,Math.sqrt(1-s*s))));x.drawImage(src.canvas,sx-sw/2,y0,sw,h,cx-rs+i*w-.4,y0,w+.8,h);}}
 function pdraw(P,p){const {W,H}=P;let x=P.x,o=P.o;const FC=p._th!=null,TH=FC?p._th:0,HH=FC?p._hd:0,cT=Math.cos(TH),sT=Math.sin(TH),cH=Math.cos(HH),sH=Math.sin(HH);x.clearRect(0,0,W,H);x.save();x.lineCap='round';x.lineJoin='round';
   const FOOT=34,OX=60;x.translate(OX,FOOT);const sq=p.sq||0;x.translate(300,1170);x.rotate(p.lean||0);x.scale(1+sq*.5,1-sq);x.translate(-300,-1170);
+  const pin=k2=>{const q=p._pin&&p._pin[k2];if(!q)return null;let X=q[0]-OX-300,Y=q[1]-FOOT-1170;const a=-(p.lean||0),c=Math.cos(a),n=Math.sin(a);return[300+(X*c-Y*n)/(1+sq*.5),1170+(X*n+Y*c)/(1-sq),q[2]];};
   const gt=p._g,sit=cl(p.sit||0),dir=p.dir||0,UY=(p.crouch||0)+sit*26+(p.bob||0),tt=545,tb=900,coat=o.coat||'#777';
   const hs=o.headS||1,pw=FC?0:p.profile!=null?1:(p._pw||0),prof0=p.profile!=null?p.profile:(pw>0?p._pd:0),turn=FC?0:cl(p.turn??(prof0*.8*pw),-1,1);
   const torsoRef=()=>ptorso(x,tt,tb);
@@ -199,7 +201,7 @@ function pdraw(P,p){const {W,H}=P;let x=P.x,o=P.o;const FC=p._th!=null,TH=FC?p._
   const inHeadV=(X,Y,m)=>{const up=Y<hcy,dx=(X-300)/(hrx*(up&&Y<hcy-50*hs?hatW:1)+m),dy=(Y-hcy)/((up?hry+hatT:hry)+m);return dx*dx+dy*dy;},inHead=(X,Y,m)=>inHeadV(X,Y,m)<1;
   const pen=(S,E,H,m,skip)=>{let q=9;for(let i=0;i<=12;i++){const u=i/12;q=Math.min(q,inHeadV(lerp(S[0],E[0],u),lerp(S[1],E[1],u),m));}const L=Math.hypot(H[0]-E[0],H[1]-E[1])||1,n=Math.max(0,1-skip/L);for(let i=0;i<=12;i++){const u=i/12*n;q=Math.min(q,inHeadV(lerp(E[0],H[0],u),lerp(E[1],H[1],u),m));}return q;};
   const hits=(S,E,H,m,skip)=>{for(let i=0;i<=12;i++){const u=i/12;if(inHead(lerp(S[0],E[0],u),lerp(S[1],E[1],u),m))return true;}const L=Math.hypot(H[0]-E[0],H[1]-E[1])||1,n=Math.max(0,1-skip/L);for(let i=0;i<=12;i++){const u=i/12*n;if(inHead(lerp(E[0],H[0],u),lerp(E[1],H[1],u),m))return true;}return false;};
-  const solveArm=(S,T,s2)=>{const ak=p.armK||1,l1=130*ak,l2=125*ak;let r=ik(S,T,l1,l2,s2);
+  const solveArm=(S,T,s2,free)=>{const ak=p.armK||1,l1=130*ak,l2=125*ak;let r=ik(S,T,l1,l2,s2);if(free)return r;
     if(!p.touch){if(hits(S,r,[r[2],r[3]],20,0)){const a0=Math.atan2(T[1]-S[1],T[0]-S[0]),d0=Math.hypot(T[0]-S[0],T[1]-S[1]);let best=null;
         const out=-(S[0]<300?-1:1)*(Math.sign(Math.sin(a0))||1);   // always swing the hand outward, away from the head (no side flips)
         for(const sg of[out,-out])for(let k=1;k<=24&&!best;k++){const a=a0+sg*k*.06,T2=[S[0]+Math.cos(a)*d0,S[1]+Math.sin(a)*d0],r2=ik(S,T2,l1,l2,s2);if(!hits(S,r2,[r2[2],r2[3]],20,0)){best=r2;break;}}
@@ -207,10 +209,10 @@ function pdraw(P,p){const {W,H}=P;let x=P.x,o=P.o;const FC=p._th!=null,TH=FC?p._
     else{const q1=pen(S,r,[r[2],r[3]],8,46),wf=ez(cl((1.25-q1)/.35));if(wf>0){const r2=ik(S,T,l1,l2,-s2);if(pen(S,r2,[r2[2],r2[3]],8,46)>q1)r=[lerp(r[0],r2[0],wf),lerp(r[1],r2[1],wf),r[2],r[3]];}}   // touch: elbow swings to the other side as the arm nears the head (blended, never a flip)
     return r;};
   IKNK=cl(p._nk||0);
-  const drawArm=(s2,key,S,dark)=>{const s20=s2;IKWN=p._wn?p._wn[key]:null;let T=[p[key][0],p[key][1]+UY];if(FC&&!(p.raw&&(p.raw===1||p.raw===key))){const dx=T[0]-300,ad=Math.abs(dx),out=dx*sT>0?cl((ad-170)/70):0,zh=lerp(72,18,cl((ad-90)/120))*(T[1]>860+UY?.25:1);T[0]=300+dx*lerp(cT,1,out)+zh*sT;s2=Math.abs(cT)>.45?s2*Math.sign(cT):-Math.sign(sT);}
-    if(!p.touch){const cx=300,cy=hcy,rx=136*hs+44,ry=136*.93*hs+44,nx=(T[0]-cx)/rx,ny=(T[1]-cy)/ry,dd=Math.hypot(nx,ny);const wy=1-ez(cl((T[1]-(cy+ry*.55))/(ry*.45)));if(dd<1&&wy>0){const r2=lerp(dd,1,wy)/(dd||1);T=[cx+nx*r2*rx,cy+ny*r2*ry];}}   // hands never inside the head (pushed out smoothly, fading out below the chin)
-    if(!p.touch&&T[1]<S[1]){const dx=T[0]-S[0],dy=T[1]-S[1],dl=Math.hypot(dx,dy)||1,rch=.95*255*(p.armK||1),u=ez(cl((S[1]-T[1])/160));if(dl<rch)T=[lerp(T[0],S[0]+dx/dl*rch,u),lerp(T[1],S[1]+dy/dl*rch,u)];}   // raised arms reach out: long, gently bent
-    const eh=p['e'+key.slice(1)];let[exx,eyy,hx2,hy2]=eh&&pw<.5?[eh[0],eh[1]+UY,T[0],T[1]]:solveArm(S,T,s2);
+  const drawArm=(s2,key,S,dark)=>{const s20=s2;IKWN=p._wn?p._wn[key]:null;let T=[p[key][0],p[key][1]+UY];if(FC&&!(p.raw&&(p.raw===1||p.raw===key))){const dx=T[0]-300,ad=Math.abs(dx),out=dx*sT>0?cl((ad-170)/70):0,zh=lerp(72,18,cl((ad-90)/120))*(T[1]>860+UY?.25:1);T[0]=300+dx*lerp(cT,1,out)+zh*sT;s2=Math.abs(cT)>.45?s2*Math.sign(cT):-Math.sign(sT);}const PN=pin(key);if(PN){T=mixA3(T,PN,PN[2]);}
+    if(!p.touch&&!PN){const cx=300,cy=hcy,rx=136*hs+44,ry=136*.93*hs+44,nx=(T[0]-cx)/rx,ny=(T[1]-cy)/ry,dd=Math.hypot(nx,ny);const wy=1-ez(cl((T[1]-(cy+ry*.55))/(ry*.45)));if(dd<1&&wy>0){const r2=lerp(dd,1,wy)/(dd||1);T=[cx+nx*r2*rx,cy+ny*r2*ry];}}   // hands never inside the head (pushed out smoothly, fading out below the chin)
+    if(!p.touch&&!PN&&T[1]<S[1]){const dx=T[0]-S[0],dy=T[1]-S[1],dl=Math.hypot(dx,dy)||1,rch=.95*255*(p.armK||1),u=ez(cl((S[1]-T[1])/160));if(dl<rch)T=[lerp(T[0],S[0]+dx/dl*rch,u),lerp(T[1],S[1]+dy/dl*rch,u)];}   // raised arms reach out: long, gently bent
+    const eh=p['e'+key.slice(1)];let[exx,eyy,hx2,hy2]=eh&&pw<.5?[eh[0],eh[1]+UY,T[0],T[1]]:solveArm(S,T,s2,!!PN);
     const sa=p._sa&&p._sa[key];P['dbg'+key]=[T[0]|0,T[1]|0,exx|0,eyy|0,hx2|0,hy2|0,sa?+sa.w.toFixed(2):-1,pw,+dark];if(sa&&sa.w>0){// side-view swing (forward kinematics), blended with the pose by joint angle so nothing snaps
       const dd=p._pd||1,an=(vx,vy)=>{const q=Math.atan2(vx*dd,vy);return q<-PI*.8?q+2*PI:q;},la=(a0,b0,u)=>a0+(b0-a0)*u,ak=p.armK||1;
       const U=sa.u,F=sa.f,q1=130*ak,q2=125*ak,ex1=S[0]+dd*Math.sin(U)*q1,ey1=S[1]+Math.cos(U)*q1,hx1=ex1+dd*Math.sin(F)*q2,hy1=ey1+Math.cos(F)*q2;
@@ -267,6 +269,7 @@ function pdraw(P,p){const {W,H}=P;let x=P.x,o=P.o;const FC=p._th!=null,TH=FC?p._
   const legs=()=>{for(const s of[-1,1]){const hipX=300+s*(FC?28*Math.max(.35,Math.abs(cT)):lerp(28,10,pw)),hipY=888+UY;let ax=300+s*(FC?38*Math.max(.42,Math.abs(cT)):38),ay=1112-(FC?s*5*Math.sign(cT||1)*Math.abs(sT)*Math.sign(sT):0),kd=FC&&Math.abs(sT)>.3?Math.sign(sT):s,tilt=0,f=FC?cl(sT*1.15+s*.35*cT,-1,1):s*.35,lift=0;
     if(gt){const ph=gt.ph+(s>0?PI:0),fw=Math.sin(ph);lift=Math.max(0,Math.cos(ph))*gt.lift;ax+=gt.d?gt.d*fw*gt.sw:s*6*fw*(gt.w??1);ay-=lift;if(FC){ax+=sT*fw*(gt.sw2||0);tilt=sT*(-lift*.006+fw*.08);}else if(gt.d){kd=gt.d;f=gt.d;tilt=gt.d*(-lift*.006+fw*.08);}else{kd=s;tilt=s*lift*.004;}}
     let [kx,ky,fx,fy]=lik([hipX,hipY],[ax,ay],113,kd);
+    {const F=p._ft&&p._ft[s],N=pin(s<0?'fL':'fR');if(F||N){if(F){ax+=F[0];ay+=F[1];tilt=F[2];}if(N){ax=lerp(ax,N[0],N[2]);ay=lerp(ay,N[1]-46,N[2]);}[kx,ky,fx,fy]=lik([hipX,hipY],[ax,ay],116,kd);}}
     if(sit>0){const skx=dir?hipX+dir*96:hipX+s*34,sky=dir?hipY+24:hipY+44,sax=dir?skx+dir*10:hipX+s*42;kx=lerp(kx,skx,sit);ky=lerp(ky,sky,sit);fx=lerp(fx,sax,sit);fy=lerp(fy,1112,sit);if(dir)f=dir;}
     x.lineWidth=K(13);x.strokeStyle=PINK;x.beginPath();x.moveTo(hipX,hipY);x.lineTo(kx,ky);x.lineTo(fx,fy);x.stroke();
     const cs=1-cl(lift/70)*.5-(P._jh||0)*1.4;if(cs>.15){x.fillStyle=`rgba(20,12,10,${.42*cs})`;x.beginPath();x.ellipse(fx+f*10,1158+(P._jh||0)*0,40*cs+6,9*cs+2,0,0,2*PI);x.fill();}
@@ -586,6 +589,12 @@ const GAIT=G=>G.run?{rate:11.5*G.run,sw:62,lift:62,bob:16,lean:.11,tl:1.6,r:1}:{
 const gOf=q=>q&&(q.run||q.walk)?{run:q.run||0,walk:q.walk||0,d:q.dir||0}:null;
 let PFROM=null;   // set by SHOTS during a camera glide: puppet -> {pose, t0, ph} from the previous shot, so poses blend across the join
 // facing: a beat's at:'cam'|[x,z] (a world spot) or rel:degrees (from the camera, + = screen right) turns the body; hd: the same for the head alone (default: like the body).
+// Pinning: a beat's hLw / hRw / fLw / fRw = [x,y,z] in the world keeps that hand or foot exactly on it (rail, rung, lever), whatever the camera does. trav = metres walked so far
+// (+ tw 0..1 = how much he is moving): a planted walk cycle, the standing foot never skates; run:1 with it runs. See walkTo() for both.
+const PV=[new THREE.Vector3(),new THREE.Vector3()];function w2p(P,q){const s=P.g.scale.y||1,a=P.g.rotation.y,c=Math.cos(a),n=Math.sin(a),L=(X,Y,Z)=>{const x=X-P.g.position.x,z=Z-P.g.position.z;return[(x*c-z*n)/s,(Y-P.g.position.y)/s,(x*n+z*c)/s];},A=L(camera.position.x,camera.position.y,camera.position.z),B=L(...q),u=A[2]/((A[2]-B[2])||1e-6);
+  const lx=(A[0]+(B[0]-A[0])*u)*(P.pl.scale.x<0?-1:1),ly=A[1]+(B[1]-A[1])*u;return[(lx/(P.HT*P.W/P.H)+.5)*P.W,(1-ly/P.HT)*P.H];}
+// walkTo(t,t0,t1,[x0,z0],[x1,z1]) -> {x,z,trav,tw,at}: eased start and stop, use the fields in pput + the beat
+function walkTo(t,t0,t1,a,b){const D=Math.hypot(b[0]-a[0],b[1]-a[1]),T=t1-t0,e=Math.min(.28,T*.3),V=D/(T-e),u=cl(t-t0,0,T),d=u<e?V*u*u/(2*e):u>T-e?D-V*(T-u)*(T-u)/(2*e):V*(u-e/2),k=D?d/D:0;return{x:lerp(a[0],b[0],k),z:lerp(a[1],b[1],k),trav:d,tw:cl(Math.min(u/e,(T-u)/e)*1.4),at:[b[0]+(b[0]-a[0])*9,b[1]+(b[1]-a[1])*9]};}
 const pwr=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function pface(P,t,beats,i){const q=P.g.position,ch=Math.atan2(camera.position.x-q.x,camera.position.z-q.z),ang=(b,head)=>{const e=b[2]||{};let v=head&&e.hd!=null?e.hd:(e.at??e.rel);if(v==null)v='cam';if(v==='cam')return 0;if(typeof v==='number')return v*PI/180;return pwr(Math.atan2(v[0]-q.x,v[1]-q.z)-ch);};
   const mix=(head,D,L)=>{let r=ang(beats[0],head);for(let k=1;k<=i;k++){const u=cl((t-beats[k][0]-L)/D);if(u<=0)break;const e=ang(beats[k],head);r=r+pwr(e-r)*ez(u);}return pwr(r);},m=P.pl.scale.x<0?-1:1;return[m*mix(0,.46,.08),m*mix(1,.34,0)];}
@@ -608,7 +617,13 @@ function prun(P,t,beats,o={}){P._actJ=0;P._faint=0;beats=pbeats(beats);let i=0;w
   p.hL=[p.hL[0],p.hL[1]+1.5*br];p.hR=[p.hR[0],p.hR[1]+1.5*br];   // hands settle: they ride the breath only, never drift
   // gaits: walk / run cycle (legs step with knees, arms swing opposite, body bobs twice per cycle)
   // gaits: walk / run cycle. Blends in and out over a quarter second (legs, arms, lean, bob), walk<->run mixes, phase never jumps.
-  p._g=null;p._sa=null;p._pw=0;p._pd=0;p._nk=p._nk||0;const FCE=beats.some(q=>q[2]&&(q[2].at!=null||q[2].rel!=null||q[2].hd!=null));if(FCE)[p._th,p._hd]=pface(P,t,beats,i);const sth=FCE?Math.sin(p._th):0;
+  p._g=null;p._sa=null;p._pw=0;p._pd=0;p._nk=p._nk||0;p._pin=null;for(const k2 of['hL','hR','fL','fR']){const f=q=>q&&q[k2+'w'],u=pa?ez(cl((t-b[0])/.24)):1,A=f(P1),B=u<1?f(pa):null;if(A||B){const w=A?(B?1:u):1-u,q=A&&B?mixA3(w2p(P,B),w2p(P,A),u):w2p(P,A||B);(p._pin||(p._pin={}))[k2]=[q[0],q[1],w];if(k2[0]==='h')p._nk=Math.max(p._nk,w);}}const FCE=beats.some(q=>q[2]&&(q[2].at!=null||q[2].rel!=null||q[2].hd!=null));if(FCE)[p._th,p._hd]=pface(P,t,beats,i);const sth=FCE?Math.sin(p._th):0;
+  p._ft=null;if(P1.trav!=null||(pa&&pa.trav!=null&&dt<.2)){const Q=P1.trav!=null?P1:pa,w=(Q.tw??1)*(P1.trav!=null?1:1-dt/.2),rn=Q.run?1:0,ct=FCE?Math.cos(p._th):1,sc0=P.g.scale.y||1,kx=1200/(P.HT*sc0),A=(rn?.34:.23)*sc0,sf0=rn?.4:.58,cyc=2*A/sf0,ph=Q.trav/cyc;p._ft={};
+    for(const s of[-1,1]){const c=fr(ph+(s>0?.5:0)+1e3);let xf,l=0,ti;if(c<sf0){const v=c/sf0;xf=A*(1-2*v);ti=v<.18?-.38*(1-v/.18):v>.68?.62*(v-.68)/.32:0;}else{const v=(c-sf0)/(1-sf0);xf=-A+2*A*ez(v);l=(rn?.24:.12)*sc0*Math.sin(PI*Math.pow(v,.8));ti=lerp(.62,-.38,ez(v));}
+      if(ti>0)l+=ti*.05*sc0;p._ft[s]=[xf*kx*sth*w,(xf*kx*.2*ct-l*kx)*w,ti*w*(Math.abs(sth)>.2?sth:0)];
+      const key=s<0?'hL':'hR',sf=-xf/A;if(!p.noSwing&&!(p.prop&&(p.propHand||'R')===key.slice(1))&&!(p._pin&&p._pin[key])){if(Math.abs(sth)>.3){const u=lerp(.5,.8,rn)*sf+.06;(p._sa||(p._sa={}))[key]={u,f:u+lerp(.3,1.2,rn)+.25*Math.max(0,sf),w:w*cl((Math.abs(sth)-.3)/.2)};}
+        else p[key]=[lerp(p[key][0],300+s*88+s*sf*18,w),lerp(p[key][1],rn?720-sf*50:790-sf*46,w)];}}
+    p._pd=Math.sign(sth)||1;p._nk=Math.max(p._nk,w);const b2=Math.cos(ph*4*PI);p.bob=(p.bob||0)+(rn?-16:-9)*(.5-.5*b2)*w+4*w;p.lean=(p.lean||0)+(rn?.13:.05)*sth*w+.028*Math.sin(ph*2*PI)*ct*w;p.tilt=(p.tilt||0)-.03*Math.sin(ph*2*PI)*w;if(FCE)p._th+=.14*Math.sin(ph*2*PI)*w;}
   {const G1=gOf(P1),G0=gOf(pa);let A=null,w=0,d=0;
     const sameDir=G0&&G1&&G0.d===G1.d;
     let wa=0;const AD=pa?cl(.25+Math.max(...['hL','hR'].map((k2,j)=>{const q=(G0?P1:pa)[k2];return q?Math.hypot(q[0]-(j?384:216),q[1]-770):0;}))/900,.45,.75):.45;   // arms blend slower than legs (a big arm move needs ~.45 s), so hands never snap into or out of a swing
