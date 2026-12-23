@@ -2,11 +2,11 @@
 """The Short archive: what got better, what still needs work. Needs only python3 + ffmpeg.
 
   python3 history.py add final.mp4 --slug engine-left-running --title "..." [--date 2026-12-23] [--review work/x/review.json]
-                                   [--youtube ID] [--better "..."] [--fix "..."] [--gold]
+                                   [--youtube ID] [--keys 5.6,15.5,...] [--better "..."] [--fix "..."] [--gold]
   python3 history.py stats <slug> --views 1234 [--watched 71]     real YouTube numbers, added later
   python3 history.py board                                        rebuild history/HISTORY.md and history/compare.jpg
 
-history/<slug>/ holds card.json + strip.jpg (12 evenly spaced frames). The mp4 itself is never committed: it is kept on the
+history/<slug>/ holds card.json, strip.jpg (12 evenly spaced frames) and key_*.jpg (full-size key frames; pick the best with --keys 5.6,15.5). The mp4 itself is never committed: it is kept on the
 user's Mac in Downloads/Shorts Archive. compare.jpg stacks the gold video on top of the newest videos. The --gold video is the bar.
 """
 import argparse, json, os, re, subprocess, sys, tempfile, time
@@ -27,6 +27,10 @@ def strip(f, out, D):
     with tempfile.TemporaryDirectory() as T:
         for i in range(12): run('ffmpeg', '-v', 'error', '-ss', f'{D * (i + .5) / 12:.2f}', '-i', f, '-frames:v', '1', '-vf', 'scale=200:356', '-q:v', '3', f'{T}/{i:02d}.jpg')
         run('ffmpeg', '-v', 'error', '-y', '-framerate', '1', '-i', f'{T}/%02d.jpg', '-vf', 'tile=12x1', '-frames:v', '1', '-q:v', '4', out)
+def keys(f, d, D, ts):
+    for o in os.listdir(d):
+        if o.startswith('key_'): os.remove(f'{d}/{o}')
+    for t in ts or [D * (i + .5) / 8 for i in range(8)]: run('ffmpeg', '-v', 'error', '-y', '-ss', f'{t:.2f}', '-i', f, '-frames:v', '1', '-q:v', '3', f'{d}/key_{t:05.1f}.jpg')
 def board():
     C = cards(); g = next((c for c in C if c.get('gold')), None); K = ['story', 'match', 'polish', 'hook', 'train_look']
     o = ['# Short archive', '', f'The bar every new video must reach: **{g["title"]}**.' if g else '', '', 'Reviewer scores are out of 10. "-" means never measured. Views are real YouTube numbers on the day shown.', '',
@@ -46,7 +50,7 @@ if __name__ == '__main__':
     P = argparse.ArgumentParser(); S = P.add_subparsers(dest='c', required=True)
     A = S.add_parser('add'); A.add_argument('mp4')
     for k in ('slug', 'title'): A.add_argument('--' + k, required=True)
-    for k in ('review', 'youtube', 'better', 'fix'): A.add_argument('--' + k)
+    for k in ('review', 'youtube', 'better', 'fix', 'keys'): A.add_argument('--' + k)
     A.add_argument('--date', default=time.strftime('%Y-%m-%d')); A.add_argument('--gold', action='store_true')
     T = S.add_parser('stats'); T.add_argument('slug'); T.add_argument('--views', type=int, required=True); T.add_argument('--watched', type=float)
     S.add_parser('board'); a = P.parse_args(); os.makedirs(H, exist_ok=True)
@@ -59,7 +63,7 @@ if __name__ == '__main__':
             for o in cards():
                 if o.pop('gold', None): save(o)
             c['gold'] = True
-        save(c); strip(a.mp4, f'{H}/{a.slug}/strip.jpg', m['seconds'])
+        save(c); strip(a.mp4, f'{H}/{a.slug}/strip.jpg', m['seconds']); keys(a.mp4, f'{H}/{a.slug}', m['seconds'], [float(x) for x in a.keys.split(',')] if a.keys else None)
     if a.c == 'stats':
         c = json.load(open(f'{H}/{a.slug}/card.json')); c.update(views=a.views, views_on=time.strftime('%Y-%m-%d'))
         if a.watched: c['watched'] = a.watched
