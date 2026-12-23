@@ -145,3 +145,10 @@ What slowed a Short down: a new world per story, a hand-built star prop, hand-wr
 - Clear glass: near-black base colour, so only reflections add opacity.
 - `mix.py` sounds: step, boot, rung, lever, tick, glass, flap.
 - Mac render of heavy builds: the first draw of each scene compiles shaders for up to 10 s and can make the GPU drop the page (every later frame is black). Draw one frame per scene with a short pause between them first, then `record()`, and stop if `webglcontextlost` fires. v5 took about 11 min in the Claude app's browser, which saved straight to Downloads.
+
+## Archive and key frame study (Dec 23) - do this for EVERY video
+1. **Before building:** open `history/compare.jpg` and `history/HISTORY.md` (what still needs fixing), pick the saved key frame closest to your main shot, look at it at full size and read its `STUDY.md`. If it has none, run `python3 study.py <key frame>` and write one the same way (what works, how it was made, what is weak).
+2. **On the stills:** `python3 study.py <saved key frame> <new still>` puts them on one sheet (`study.jpg`) with squint view, light steps, sharpness, colour strength and palette. Name what is weaker in the new one and fix it before the render.
+3. **Render on the Mac**, never in the cloud.
+4. **After the final file:** `python3 history.py add final.mp4 --slug .. --title .. --review .. --keys <8 best seconds> --better ".." --fix ".."`, commit `history/`. Only pictures and scores go in the repo, never the mp4.
+The bar is the video marked `--gold` (now "The Engine She Never Turned Off"). Move it only when the user says a newer one is better.
