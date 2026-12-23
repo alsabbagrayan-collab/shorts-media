@@ -1,6 +1,6 @@
 // ===== story: she leaves her engine running, he shuts his off. One yard, gliding cameras, no shake.
 const FIN=75.9;
-OUTFIT.gran={coat:'#c22f36',collar:'point',collarC:'#e9dcc6',kerchief:'#1f8a5a',chestPockets:1,buttons:'#f2c230',belt:'#5a3418',pouch:1,cap:'ushanka',capC:'#9a4f1e',hairS:'side',hair:'#dcdad6',glasses:1,lash:1,lips:'#b8323a',glove:'#f4e6cc',boot:'#5a3418',stitch:1};
+OUTFIT.gran={coat:'#c22f36',collar:'point',collarC:'#e9dcc6',scarf:'#1f9a62',scarf2:'#fff3dc',chestPockets:1,buttons:'#f2c230',belt:'#5a3418',pouch:1,cap:'ushanka',capC:'#9a4f1e',hairS:'side',hair:'#dcdad6',glasses:1,lash:1,lips:'#b8323a',glove:'#f4e6cc',boot:'#5a3418',stitch:1};
 OUTFIT.newguy={coat:'#2f48a8',zip:1,collar:'point',collarC:'#f2f4fa',chestPockets:1,patch:'#ffc61a',belt:'#2a2230',cap:'beanie',capC:'#ffb81e',hairS:'short',hair:'#8a3f1a',freckles:1,glove:'#ff7a1e',boot:'#3a2a20',stitch:1};
 OUTFIT.pj={coat:'#f2f6ff',stripes:'#5fa3ea',collar:'round',collarC:'#5fa3ea',cap:'beanie',capC:'#ffb81e',hairS:'short',hair:'#8a3f1a',freckles:1,glove:'#ffffff',boot:'#d8322a'};
 const GR=pup(OUTFIT.gran),NG=pup(OUTFIT.newguy),PJ=pup(OUTFIT.pj),CAST=[GR,NG,PJ];
@@ -18,18 +18,18 @@ const FLK=(()=>{const n=900,g=new THREE.BufferGeometry(),p=new Float32Array(n*3)
 function flakes(t){const c=camera.position,p=FLK.geometry.attributes.position,D=26;FLK.r.forEach((r,i)=>{const w=(v,o)=>o+((v-o)%D+D)%D-D/2;p.setXYZ(i,w(r[0]*D+.5*Math.sin(t*.8+r[3]*6)+t*.4,c.x),w(r[1]*D-t*(.9+r[3]*.7),c.y),w(r[2]*D+.4*Math.cos(t*.7+r[3]*9),c.z));});p.needsUpdate=true;}
 // ---- light moods (blendable)
 const MOOD={
- gold:{a:0x3f83d8,b:0x9ccdf2,c:0xffe3b0,sc:0xffd890,sd:[-.6,.22,.75],sun:0xffe9cc,si:2.05,h:1.15,hc:0xa9ccff,hg:0xb9c4ee,fog:0xe8dfe0,tint:[1.01,1,1.0],h1:0xf3e2dc,h2:0xe9eef6,cl:0xfff0dc,lamp:.35,st:0,sm:0xfff4e6},
- dusk:{a:0x4456b0,b:0xd898b0,c:0xffb878,sc:0xff8a40,sd:[-.6,.05,.75],sun:0xffb48c,si:1.7,h:1.05,hc:0xa8b4f8,hg:0xa098cc,fog:0xd89ab0,tint:[1.04,.98,1],h1:0xe0a0b8,h2:0xc8a8d0,cl:0xffb8a8,lamp:1,st:.2,sm:0xf0c8d0},
- night:{a:0x0d2468,b:0x2a56b0,c:0x6a96dc,sc:0x9fc0ff,sd:[.5,.5,.6],sun:0xaecbff,si:1.75,h:.95,hc:0x86a8f4,hg:0x7088c8,fog:0x6f94d6,tint:[1,1.02,1.08],h1:0x8fb0ea,h2:0x7c9cdc,cl:0x7f9fe0,lamp:1.5,st:1,sm:0xb4c6f2},
- pre:{a:0x2447a6,b:0x6f8fdc,c:0xffbcae,sc:0xff9a80,sd:[.5,.06,.8],sun:0xe4dcff,si:1.8,h:1.1,hc:0xa8c0ff,hg:0x98a8dc,fog:0xb4b4e4,tint:[1,1,1.04],h1:0xd4bce4,h2:0xb0b4e8,cl:0xffc4d0,lamp:1.3,st:.4,sm:0xe0c8ea},
- dawn:{a:0x4a90dc,b:0xffc08a,c:0xffe09a,sc:0xffc860,sd:[.25,.13,.95],sun:0xffdca8,si:2.15,h:1.15,hc:0xb0ccff,hg:0xb8b8e8,fog:0xffe0c4,tint:[1.02,1,.98],h1:0xffd0b8,h2:0xf4dce0,cl:0xffd8b8,lamp:.5,st:0,sm:0xffeacc}};
+ gold:{a:0x3f83d8,b:0x9ccdf2,c:0xffe3b0,sc:0xffd890,sd:[-.6,.22,.75],sun:0xffe9cc,si:2.05,h:1.15,hc:0xa9ccff,hg:0xb9c4ee,fog:0xe8dfe0,tint:[1.01,1,1.0],h1:0xf3e2dc,h2:0xe9eef6,cl:0xfff0dc,lamp:.35,au:0,st:0,sm:0xfff4e6},
+ dusk:{a:0x4456b0,b:0xd898b0,c:0xffb878,sc:0xff8a40,sd:[-.6,.05,.75],sun:0xffb48c,si:1.7,h:1.05,hc:0xa8b4f8,hg:0xa098cc,fog:0xd89ab0,tint:[1.04,.98,1],h1:0xe0a0b8,h2:0xc8a8d0,cl:0xffb8a8,lamp:1,au:0.12,st:.2,sm:0xf0c8d0},
+ night:{a:0x0d2468,b:0x2a56b0,c:0x6a96dc,sc:0x9fc0ff,sd:[.5,.5,.6],sun:0xaecbff,si:1.75,h:.95,hc:0x86a8f4,hg:0x7088c8,fog:0x6f94d6,tint:[1,1.02,1.08],h1:0x8fb0ea,h2:0x7c9cdc,cl:0x7f9fe0,lamp:1.5,au:1,st:1,sm:0xb4c6f2},
+ pre:{a:0x2447a6,b:0x6f8fdc,c:0xffbcae,sc:0xff9a80,sd:[.5,.06,.8],sun:0xe4dcff,si:1.8,h:1.1,hc:0xa8c0ff,hg:0x98a8dc,fog:0xb4b4e4,tint:[1,1,1.04],h1:0xd4bce4,h2:0xb0b4e8,cl:0xffc4d0,lamp:1.3,au:0.3,st:.4,sm:0xe0c8ea},
+ dawn:{a:0x4a90dc,b:0xffc08a,c:0xffe09a,sc:0xffc860,sd:[.25,.13,.95],sun:0xffdca8,si:2.15,h:1.15,hc:0xb0ccff,hg:0xb8b8e8,fog:0xffe0c4,tint:[1.02,1,.98],h1:0xffd0b8,h2:0xf4dce0,cl:0xffd8b8,lamp:.5,au:0,st:0,sm:0xffeacc}};
 const cA=new THREE.Color(),cB=new THREE.Color(),mxc=(t,a,b,u)=>t.copy(cA.setHex(a)).lerp(cB.setHex(b),u);let LMPF=0;
-function mood(A,B=A,u=0){const a=MOOD[A],b=MOOD[B],U=skyM.uniforms,n=k2=>lerp(a[k2],b[k2],u);for(const q of['a','b','c','sc'])mxc(U[q].value,a[q],b[q],u);U.sd.value.set(...a.sd.map((v,i)=>lerp(v,b.sd[i],u)));U.st.value=n('st');mxc(sun.color,a.sun,b.sun,u);sun.intensity=n('si');hemi.intensity=n('h');mxc(hemi.color,a.hc,b.hc,u);mxc(hemi.groundColor,a.hg,b.hg,u);mxc(scene.fog.color,a.fog,b.fog,u);PU.tint.value.setRGB(...a.tint.map((v,i)=>lerp(v,b.tint[i],u)));mxc(hillM[0].color,a.h1,b.h1,u);mxc(hillM[1].color,a.h2,b.h2,u);CL.forEach(c=>mxc(c.material.color,a.cl,b.cl,u));LMPF=n('lamp');SMC=mxc(new THREE.Color(),a.sm,b.sm,u).getHex();}
+const LMPF_=l=>.62*l;function mood(A,B=A,u=0){const a=MOOD[A],b=MOOD[B],U=skyM.uniforms,n=k2=>lerp(a[k2],b[k2],u);for(const q of['a','b','c','sc'])mxc(U[q].value,a[q],b[q],u);U.sd.value.set(...a.sd.map((v,i)=>lerp(v,b.sd[i],u)));U.st.value=n('st');U.au.value=n('au');envI(lerp(1,.62,cl(n('st'))));{const g=cl(.12+LMPF_(n('lamp')));HALO.forEach(m=>m.opacity=.85*g);poolM.opacity=.8*g;}mxc(sun.color,a.sun,b.sun,u);sun.intensity=n('si');hemi.intensity=n('h');mxc(hemi.color,a.hc,b.hc,u);mxc(hemi.groundColor,a.hg,b.hg,u);mxc(scene.fog.color,a.fog,b.fog,u);PU.tint.value.setRGB(...a.tint.map((v,i)=>lerp(v,b.tint[i],u)));mxc(hillM[0].color,a.h1,b.h1,u);mxc(hillM[1].color,a.h2,b.h2,u);CL.forEach(c=>mxc(c.material.color,a.cl,b.cl,u));LMPF=n('lamp');SMC=mxc(new THREE.Color(),a.sm,b.sm,u).getHex();}
 // ---- camera
 let CAPY=71,LIT=null;function CAM(p,l,fov=46,o={}){camera.fov=fov;camera.up.set(0,1,0);camera.position.set(...p);camera.lookAt(...l);PU.F.value=o.foc||Math.hypot(p[0]-l[0],p[1]-l[1],p[2]-l[2]);PU.K.value=o.blur??15;camera.updateProjectionMatrix();}
 const mixA=(a,b,u)=>a.map((v,i)=>lerp(v,b[i],u));
 const HE_=(x,z,o={})=>{HL.visible=true;HL.position.x=x;roll(HL,z);WRE.visible=!!o.xmas;if(!o.off){HLG[0].visible=true;HLG[0].position.set(x,2.72,z+7.25);HLG[0].scale.setScalar(o.gl||1.9);HLG[0].material.opacity=.75;}};
-const HIS=(z=0,o={})=>{NL.visible=true;roll(NL,z);NHOOD.visible=!o.cut;NL.rail.visible=!o.cut;ENG.visible=!!o.cut;NL.ice.visible=!!o.ice;FALL.visible=!!o.fall;const on=!o.off;C.lampN.color.setHex(on?0xfff4cc:0x6a7480);if(on){HLG[1].visible=true;HLG[1].position.set(TB,2.66,z+6.4);HLG[1].scale.setScalar(1.8);HLG[1].material.opacity=.6;}NL.lever.rotation.x=o.lever??(o.off?2.2:-.6);};
+const HIS=(z=0,o={})=>{NL.visible=true;roll(NL,z);NHOOD.visible=!o.cut;NL.rail.visible=!o.cut;ENG.visible=!!o.cut;NL.ice.visible=!!o.ice;ICP.visible=!!o.ice;ICP.children[0].visible=!!o.fall;SNH.value=o.snow??(o.ice?1:.0);FALL.visible=!!o.fall;const on=!o.off;C.lampN.color.setHex(on?0xfff4cc:0x6a7480);if(on){HLG[1].visible=true;HLG[1].position.set(TB,2.66,z+6.4);HLG[1].scale.setScalar(1.8);HLG[1].material.opacity=.6;}NL.lever.rotation.x=o.lever??(o.off?2.2:-.6);};
 const coaches=(x,z)=>COACH.forEach((g,i)=>{g.visible=true;g.position.x=x;roll(g,z-i*12.7);});
 const crowd=(t,l)=>l.forEach(([e,x,z,o])=>pidle(EX[e],t,x,z,{y:1.0,ph:e*1.3,s:1.05,...(o||{})}));
 const cheer=(t,l)=>l.forEach(([e,x,z],i)=>{pidle(EX[e],t,x,z,{y:1.0+.16*Math.abs(Math.sin(t*5+i*1.4)),ph:e*1.3,s:1.05});});
@@ -48,7 +48,7 @@ const SH=[
   const a=ez(u);CAM(mixA([-5.6,1.75,12.0],[-5.3,1.75,11.4],a),[-4.15,1.5,8.6],42,{blur:19});CAPY=75;}],
 // 3 empty cab, exhaust, the night rolls by
 [at('all')-.1,(t,d,u)=>{HE_(TA,0);HIS(0,{off:1});coaches(TC,-26);const n=ez(cl((u-.05)/.6));mood('gold','night',n);CLK.set(lerp(16.2,29,ez(u)));idle(t,0,0,{s:1.15});
-  const a=ez(u);CAM(mixA([-4.7,3.1,5.6],[-7.8,7.2,12.8],a),mixA([-1.45,3.1,3.2],[.4,3.9,-2],a),lerp(38,48,a),{blur:lerp(16,7,a)});CAPY=76;}],
+  const a=ez(u);CAM(mixA([-4.7,3.1,5.6],[-7.8,7.2,12.8],a),mixA([-1.45,3.1,3.2],[.6,6.4,-4],a),lerp(38,48,a),{blur:lerp(16,7,a)});CAPY=76;}],
 // 4 the new guy laughs, pulls STOP, and shouts
 [at('the',1)-.12,(t,d,u)=>{HE_(TA,-1);const L=k(t,at('shut'),at('shut')+.28);HIS(0,{off:t>TO+.05,lever:lerp(-.6,2.2,L)});mood('gold');LIT=[24,20,17];smoke(1,t,NL,EN,{rate:9,until:TO});
   const T1=at('shut')-.3,T2=TO+.35;PP(NG,t,TB+1.34,.42,[[10,'laugh',{turn:.2}],[T1,'down',{hR:[505,560],eyes:'smug',smirk:1,turn:.4}],[at('shut')+.05,'down',{hR:[505,745],eyes:'smug',smirk:1,turn:.35,lean:.05}],[T2,'point',{hR:[500,640],eyes:'smug',smile:.8,turn:.35,mouthS:'D',mouth:.5}]],{y:1.7,s:1.05,talk:t>at('enjoy')&&t<at('there',1)-.35});
@@ -59,7 +59,7 @@ const SH=[
   const a=ez(cl(u*1.05));CAM(mixA([-1.9,2.3,25.5],[-3.7,2.25,35.0],a).map((v,i)=>i===1?v+3.6*Math.sin(PI*a):v),mixA([-6.2,2.75,14.5],[-4.75,2.35,24],a),lerp(52,46,a),{blur:lerp(8,10,a),foc:lerp(9,6.7,a)});CAPY=80;}],
 // 6 sun goes down: hers rumbles, his goes silent
 [at('the',2)-.1,(t,d,u)=>{HE_(TA,0);HIS(0,{off:1,ice:t>at('silent')});coaches(TC,-26);const n=u*2;n<1?mood('gold','dusk',ez(n)):mood('dusk','night',ez(cl(n-1)));LIT=[lerp(-20,16,ez(u)),lerp(20,30,u),24];idle(t,0,0,{s:1.1});CLK.set(lerp(16.5,21,ez(u)));
-  const a=k(t,at('rumbled'),at('his',1)+.25);CAM(mixA([-2.6,1.7,18.2],[9.2,2.1,18.8],a),mixA([.5,2.6,5],[6.3,2.6,5],a),46,{blur:9});CAPY=74;}],
+  const a=k(t,at('rumbled'),at('his',1)+.25);CAM(mixA([-2.6,1.7,18.2],[9.2,2.1,18.8],a),mixA([.5,2.6,5],[6.3,3.5,5],a),46,{blur:9});CAPY=76;}],
 // 7 frost creeps up his windows
 [at('by')-.12,(t,d,u)=>{HIS(0,{off:1,ice:1});HE_(TA,0);mood('night');LIT=[24,24,18];idle(t);frost(k(t,at('ice')-.9,at('windows')+.3)*1.0);const a=ez(u);CAM(mixA([13.2,3.3,6.4],[10.7,3.75,4.2],a),mixA([TB+1.2,3.4,2.4],[TB+1.5,3.6,2.8],a),42,{blur:13});CAPY=76;}],
 // 8 he sleeps like a baby
@@ -90,8 +90,8 @@ const SH=[
 [at('her',2)-.1,(t,d,u)=>{HE_(TA,0);HIS(0,{off:1});mood('dawn');LIT=[-22,18,16];idle(t);DIH.visible=true;DIH.set(.8+.015*Math.sin(t*4));PP(GR,t,-2.7,1.2,[[60,'point',{flip:1,hR:[395,800],hL:[70,560],eyes:'happy',smile:1,turn:-.3}],[at('got',1)+.1,'hips',{eyes:'smug',smirk:1,turn:-.1,brows:.6}]]);
   const a=ez(u);CAM(mixA([-9.0,2.2,1.6],[-7.5,2.2,1.1],a),[-1.9,2.0,.55],44,{blur:15});CAPY=76;}],
 // 17 one lever
-[at('she',2)-.08,(t,d,u)=>{CAB.visible=true;CAB.L.intensity=12;mood('dawn');LIT=[-20,14,24];const L=k(t,at('pushed')+.02,at('pushed')+.35),x=lerp(.9,-.8,ez(cl((t-at('she',2))/.75)));CAB.lv.rotation.x=lerp(-.55,.6,L);
-  PP(GR,t,TC+x,120-.35,[[62,'down',{walk:1,dir:-1,eyes:'happy',smile:.6}],[at('in',2)+.1,'down',{hR:[436,800],eyes:'smug',smirk:1,turn:.2}],[at('pushed'),'down',{hR:[440,850],eyes:'happy',smile:1,mouth:.7,mouthS:'D',turn:.2,lean:.04}]],{y:1.68,s:1.1});
+[at('she',2)-.08,(t,d,u)=>{CAB.visible=true;CAB.L.intensity=12;mood('dawn');LIT=[-20,14,24];const L=k(t,at('pushed')+.02,at('pushed')+.35),x=-.8,up=ez(cl((t-at('she',2)+.05)/.6));CAB.lv.rotation.x=lerp(-.55,.6,L);
+  PP(GR,t,TC+x,120-.35,[[62,'down',{eyes:'happy',smile:.8}],[at('in',2)+.1,'down',{hR:[436,800],eyes:'smug',smirk:1,turn:.2}],[at('pushed'),'down',{hR:[440,850],eyes:'happy',smile:1,mouth:.7,mouthS:'D',turn:.2,lean:.04}]],{y:1.68-1.15*(1-up),s:1.1});
   const a=ez(u);CAM(mixA([TC-.1,3.5,123.5],[TC-.3,3.4,123.1],a),mixA([TC-.3,3.0,119.6],[TC-.38,2.95,119.6],a),50,{blur:12,foc:3.7});CAPY=80;}],
 // 18 out with the Christmas train
 [at('and',6)-.1,(t,d,u)=>{const z=q=>2.5+5.2*(q-at('and',6))+.5*Math.pow(q-at('and',6),2),zz=z(t);HE_(TC,zz,{xmas:1,gl:2.8});coaches(TC,zz-14.2);HIS(-20,{off:1,ice:1});mood('dawn');LIT=[14,15,26];const P=q=>[TC,z(q)];smoke(0,t,HL,E1,{rate:12,pos:P,s:1.25,dx:.6});smoke(1,t,HL,E2,{rate:11,pos:P,s:1.2,dx:.5});dust(t,TC,.4,zz+7,{w:3,d:2,vz:-3,up:.9,s:1,op:.6});cheer(t,[[0,-9.7,25.5],[1,-9.5,27.2],[2,-10.3,23.6],[3,-10.2,29],[5,-9.7,21.8]]);
@@ -117,7 +117,7 @@ function update(t){
    SH[i][1](t,t-a,cl((t-a)/(b-a)));camera.updateMatrixWorld();}
   const far=camera.position.x>500;YD.visible=!far;LG.forEach(s=>{s.visible=!far;s.material.opacity=cl(LMPF*.55);});FLK.visible=!far&&!CAB.visible;if(FLK.visible)flakes(t);
   let wx=0,wz=0;CUTS.forEach((c,j)=>{const d=t-c,w=1-Math.abs(d)/.12;if(w>0){const z=j%3===2;if(z)wz=Math.max(wz,w*w*.2);else{wx=w*w*.2;camera.rotateY((d<0?-1:1)*w*w*.25);}}});PU.whip.value.set(wx,0);PU.zoom.value=wz;camera.updateMatrixWorld();
-  FARG.position.set(camera.position.x,0,camera.position.z);PU.time.value=t;
+  FARG.position.set(camera.position.x,0,camera.position.z);PU.time.value=t;skyM.uniforms.tm.value=t;
   const d=new THREE.Vector3();camera.getWorldDirection(d);const tx=camera.position.x+d.x*9,tz=camera.position.z+d.z*9,s=LIT||[-24,22,24];sun.position.set(tx+s[0],s[1],tz+s[2]);sun.target.position.set(tx,0,tz);
   if(!far){const L=[...LAMPS].sort((p,q)=>Math.hypot(p[0]-tx,p[2]-tz)-Math.hypot(q[0]-tx,q[2]-tz));PLT.forEach((l,j)=>{l.position.set(L[j][0],L[j][1]-.35,L[j][2]);l.intensity=30*LMPF;});}
   LK_capTick(t,{key:KEYW,y:CAPY});
