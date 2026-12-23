@@ -30,6 +30,7 @@ Posted (YouTube, TikTok, Instagram):
 - Coffin ships / Plimsoll line (Dec 10)
 - Sultan dragging 70 warships over land (1453, Dec 11)
 - Runaway coach sent into a sand drag ("pulled the lever", Dec 14)
+- The Engine She Never Turned Off (diesel left running all night, freeze plug, Dec 23)
 
 Made or started, not posted (still count as used):
 - Cheetah vs the express (made-up)
@@ -273,8 +274,3 @@ Each one: hook (first line), the twist, best set, source.
 ### How the backup list was found
 Step 1, 60+ short titles. Step 2, made bolder and more different (cut anything close to trains, ships, floods, money or a past Short). Step 3, named and checked the best against the sources above.
 
-21. **The engine she never turned off** (picked by the user Dec 22: they sent the reel and said "remake vid", so the no-trains pause does not apply)
-   Viral: Instagram Segment Zero reel DhNSd_eBMwf (17.8K likes). Own script, cast and trains; never reuse theirs.
-   Hook: "She left the engine roaring and went home to bed. But she did it on purpose."
-   Twist: diesel engines are cooled with plain water; near freezing, a valve dumps about 300 gallons by itself so ice can't crack the engine. The rivalry is made up.
-   Set: work/kettle (snow yard). Source: https://www.thermomegatech.com/press-release/3-steps-to-selecting-a-guru-plug/ and https://www.trains.com/?p=18704
