@@ -372,6 +372,7 @@ def build(M,name):
     # wheels sit at the origin: bake them alone; everything else together so parts shade each other
     for grp in(0,1):
         S=[o for o in obs if (o.name.startswith('wheel'))==bool(grp)]
+        if not S:continue
         for o in obs:o.hide_render=o not in S
         for o in bpy.data.objects:o.select_set(False)
         for o in S:
