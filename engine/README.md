@@ -144,3 +144,4 @@ What slowed a Short down: a new world per story, a hand-built star prop, hand-wr
 - Shader patches put before three.js code must end in a newline, or the first `#define` breaks. In fading effects clamp the base of `pow()` to 0 or more, or the edge turns black.
 - Clear glass: near-black base colour, so only reflections add opacity.
 - `mix.py` sounds: step, boot, rung, lever, tick, glass, flap.
+- Mac render of heavy builds: the first draw of each scene compiles shaders for up to 10 s and can make the GPU drop the page (every later frame is black). Draw one frame per scene with a short pause between them first, then `record()`, and stop if `webglcontextlost` fires. v5 took about 11 min in the Claude app's browser, which saved straight to Downloads.
