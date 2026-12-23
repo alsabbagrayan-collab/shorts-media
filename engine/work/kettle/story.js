@@ -47,7 +47,7 @@ const SH=[
   if(t>1.42)prints([-1.95,2.45],[-3.75,5.1],WK.trav-.1,.42);
   if(t<1.38)PP(GR,t,-1.8,2.24,[[-1,'down',{hLw:[-1.57-.1*hl[1],hl[0]-.3,2.6],hRw:[-1.57-.1*hr[1],hr[0]+.02,2.6],fLw:[FT(fL[0])-.12*fL[1],fL[0]+.05*fL[1],2.1],fRw:[FT(fR[0])-.12*fR[1],fR[0]+.05*fR[1],2.34],at:[2,2.15],hd:58,eyes:'open',smile:.4,look:[.3,.5],crouch:16+10*Math.max(fL[1],fR[1]),tilt:.05*(fR[1]-fL[1])}]],{y:Math.min(fL[0],fR[0])*.75+.25*Math.max(fL[0],fR[0])-.05,s:1.1,top:1});
   else PP(GR,t,WK.x,WK.z,[[.9,'down',{at:[2,2.15],hd:58}],[1.38,'down',{trav:WK.trav,tw:WK.tw,at:WK.at,hd:-20,eyes:'happy',smile:.8}],[3.72,'wave',{wave:1,eyes:'happy',smile:1,mouth:.4,rel:-30,hd:-8}]],{top:t<2.2});
-  const a=ez(u);CAM(mixA([-4.6,1.55,5.6],[-7.2,2.0,12.6],a),mixA([-1.75,2.1,2.3],[-2.3,2.5,3.6],a),lerp(44,48,a),{blur:lerp(17,10,a),foc:lerp(4.4,6.2,a)});CAPY=74;}],
+  const a=ez(u);CAM(mixA([-4.6,1.55,5.6],[-7.2,2.0,12.6],a),mixA([-1.75,2.1,2.3],[-2.3,2.5,3.6],a),lerp(44,48,a),{blur:lerp(17,10,a),foc:lerp(4.4,6.2,a)});CAPY=lerp(84,74,ez(cl((t-1.75)/.45)));}],
 // 2 on purpose
 [at('but'),(t,d,u)=>{HE_(TA,0);HIS(0);mood('gold');idle(t);prints([-2.3,3.1],[-4.4,8.6],5.85,.42);PP(GR,t,-4.4,8.6,[[4.0,'hips',{eyes:'open',smile:.5,rel:72,hd:56}],[at('purpose')-.42,'think',{eyes:'smug',smirk:1,brows:1,rel:22,hd:10,tilt:.06}]]);
   const a=ez(u);CAM(mixA([-5.6,1.75,12.0],[-5.3,1.75,11.4],a),[-4.15,1.5,8.6],42,{blur:19});CAPY=75;}],
@@ -118,7 +118,7 @@ LK_capInit(words,{size:84});const KEYW=/^(roaring|purpose|fuel|off|christmas|sun
 const ALLP=[...CAST,...EX];
 function update(t){
   let i=0;while(i+1<SH.length&&t>=SH[i+1][0])i++;const a=SH[i][0],b=i+1<SH.length?SH[i+1][0]:FIN;
-  for(let pass=0;pass<2;pass++){HL.visible=NL.visible=BED.visible=FRZ.visible=CAB.visible=false;COACH.forEach(g=>g.visible=false);for(const p of ALLP)p.g.visible=false;CAST.forEach(p=>p.sh.visible=true);for(const g of[...SMK,DST,ZZ])g.forEach(s=>s.visible=false);HLG.forEach(s=>s.visible=false);DIN.visible=DIH.visible=false;frost(0);water(0,1e9);CLK.set(16.2);fxReset();PLT.forEach(l=>l.intensity=0);LIT=null;CAPY=71;
+  for(let pass=0;pass<2;pass++){HL.visible=NL.visible=BED.visible=FRZ.visible=CAB.visible=false;COACH.forEach(g=>g.visible=false);for(const p of ALLP)p.g.visible=false;CAST.forEach(p=>p.sh.visible=true);for(const g of[...SMK,DST,ZZ])g.forEach(s=>s.visible=false);HLG.forEach(s=>s.visible=false);DIN.visible=DIH.visible=false;frost(0);water(0,1e9);CLK.set(16.2);fxReset();{const g=ez(cl((t-TPOP-.25)/1.5));ICP.visible=g>0;ICP.children.forEach(m=>{m.userData.s0=m.userData.s0||m.scale.clone();m.scale.copy(m.userData.s0).multiplyScalar(.05+.95*g);});}PLT.forEach(l=>l.intensity=0);LIT=null;CAPY=71;
    SH[i][1](t,t-a,cl((t-a)/(b-a)));camera.updateMatrixWorld();}
   const far=camera.position.x>500;YD.visible=!far;LG.forEach(s=>{s.visible=!far;s.material.opacity=cl(LMPF*.55);});FLK.visible=!far&&!CAB.visible;if(FLK.visible)flakes(t);
   let wx=0,wz=0;CUTS.forEach((c,j)=>{const d=t-c,w=1-Math.abs(d)/.12;if(w>0){const z=j%3===2;if(z)wz=Math.max(wz,w*w*.2);else{wx=w*w*.2;camera.rotateY((d<0?-1:1)*w*w*.25);}}});PU.whip.value.set(wx,0);PU.zoom.value=wz;camera.updateMatrixWorld();
