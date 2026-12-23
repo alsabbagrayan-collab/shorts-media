@@ -3,7 +3,7 @@ const FIN=68.9;
 const at=(()=>{const c=s=>s.toLowerCase().replace(/[^a-z0-9']/g,'');return(w,n=0)=>{let k=0;for(const q of words)if(c(q.w)===w&&k++===n)return q.s;throw new Error('no word '+w);};})();
 // ---- cast: the driver (navy busman's uniform, peaked cap, moustache), his wife, the conductor, the bridge watchman, passengers
 const GUN=pup({coat:'#24304e',collar:'point',collarC:'#24304e',tie:'#141414',shirt:'#f4efe4',badge:'#e8c14a',buttons:'#e8c14a',chestPockets:1,cap:'captain',capC:'#1c2238',must:'#5a3a22',hairS:'short',hair:'#5a3a22',glove:'#f4efe4',boot:'#151515',stitch:1});
-const WIFE=pup({...OUTFIT.woman,coat:'#c4473a',collarC:'#f6ead8',blouse:'#f6ead8',hair:'#6a3a22',cap:'beret',capC:'#2f5f8f',skirtC:'#5a3a52'});
+const WIFE=pup({...OUTFIT.woman,earring:undefined,coat:'#c4473a',collarC:'#f6ead8',blouse:'#f6ead8',hair:'#6a3a22',cap:'beret',capC:'#2f5f8f',skirtC:'#5a3a52'});
 const CON=pup({coat:'#3a4a6e',collar:'point',collarC:'#3a4a6e',tie:'#141414',badge:'#e8c14a',belt:'#5a3418',pouch:1,cap:'police',capC:'#2a3352',hairS:'short',hair:'#2a1a12',glove:'#ffffff',boot:'#151515',freckles:1,stitch:1});
 const WAT=pup({coat:'#6b4a2e',collar:'point',collarC:'#6b4a2e',buttons:'#e8c14a',belt:'#2a1a10',cap:'captain',capC:'#3a2a1e',must:'#e9e5dc',beard:'#e9e5dc',hairS:'short',hair:'#e9e5dc',glove:'#ffffff',boot:'#2a1a10',stitch:1});
 const CAST=[GUN,WIFE,CON,WAT];
@@ -18,7 +18,7 @@ function riders(t,o={}){SEATS.forEach(([x,y,z,i])=>inBus(EX[i],t,x,y-.22,z,.66))
 // ---- bus on the north leaf: s = metres from the pivot along the leaf
 const BX=1.7;
 function onLeaf(s,th,o={}){const z=-PZ+s*Math.cos(th),y=s*Math.sin(th);bus(z,{x:BX,y,pitch:-th,dist:s,...o});return{z,y};}
-const TH=PI/15;                                    // 12 degrees when he jumps
+const TH=PI/9;                                    // 12 degrees when he jumps
 const TL0=at('edge')+.12,TLD=at('slammed')+.16;    // leaves the edge, lands
 const VL=6.5,SL=10,SA=4.4,TA=TL0-2*(SL-SA)/VL;     // launch speed, launch point, start of the run-up
 const thAt=t=>TH*cl(.62+.38*(t-TA)/(TL0-TA)+.0,0,1.06);
@@ -44,7 +44,7 @@ const SH=[
 // 2 twenty passengers: glide along the lit upper deck, then tilt down past the tip to the deep water below
 [at('twenty')-.12,(t,d,u)=>{mood('night');const th=TH*.4,s=4.8+.5*d;onLeaf(s,th);leaves(th);riders(t);birds(t,10,8,4);
   BUS.updateMatrixWorld(true);const a=ez(cl(u*1.5)),b=ez(cl((u-.55)/.45));const p0=new THREE.Vector3(9.5,4.2,-6.5).applyMatrix4(BUS.matrixWorld),p1=new THREE.Vector3(8.5,4.0,1.0).applyMatrix4(BUS.matrixWorld),l0=new THREE.Vector3(.8,3.4,-1.0).applyMatrix4(BUS.matrixWorld),l1=new THREE.Vector3(.8,3.4,3.2).applyMatrix4(BUS.matrixWorld);
-  const P=mixA(p0.toArray(),p1.toArray(),a),L=mixA(l0.toArray(),l1.toArray(),a);CAM(mixA(P,[15,9,7],b),mixA(L,[1.5,RIV+1,-3],b),lerp(42,48,b),{blur:lerp(14,8,b),foc:lerp(3.6,11,b)});CAPY=b>.4?40:74;}],
+  const P=mixA(p0.toArray(),p1.toArray(),a),L=mixA(l0.toArray(),l1.toArray(),a);CAM(mixA(P,[15,9,7],b),mixA(L,[1.5,RIV+1,-3],b),lerp(42,48,b),{blur:lerp(12,8,b)});CAPY=b>.4?40:74;}],
 // 3 he didn't brake, he floored it, on purpose: in the cab, foot down, smirk
 [at('he',0)-.12,(t,d,u)=>{mood('night');const th=TH*.42,s=5.3+.8*d+.4*d*d*.2;onLeaf(s,th);leaves(th);
   riders(t,{gb:[[-1,'hold',{eyes:'wide',brow:'up',mouthS:'O',mouth:.4,rel:-60,hd:-20}],[at('didn\'t')+.1,'hold',{eyes:'open',brow:'angry',mouthS:'teeth',mouth:.3,rel:-60,hd:-25}],[at('floored')-.05,'fist',{eyes:'open',brow:'angry',mouthS:'teeth',mouth:.5,rel:-50,hd:-20}],[at('purpose')-.2,'hold',{eyes:'smug',smirk:1,brows:1,rel:-40,hd:-50}]]});
@@ -52,8 +52,8 @@ const SH=[
   BUS.updateMatrixWorld(true);const q=new THREE.Vector3(-.62,2.0,3.5).applyMatrix4(BODY.matrixWorld),a=ez(u);const p=new THREE.Vector3(-4.6,2.4,4.3).applyMatrix4(BUS.matrixWorld),p2=new THREE.Vector3(-3.1,2.25,3.55).applyMatrix4(BUS.matrixWorld);
   CAM(mixA(p.toArray(),p2.toArray(),a),q.toArray(),38,{blur:16});CAPY=82;}],
 // 4 because this road was a drawbridge, and it was opening under him: crane up and back to reveal the leaf rising with the bus small on it
-[at('because')-.12,(t,d,u)=>{mood('night');const th=TH*(.42+.14*u),s=6.6+.2*d;onLeaf(s,th);leaves(th);riders(t);exhaust(t,{op:.4});birds(t,-6,22,0);
-  const a=ez(u);CAM(mixA([-10,2.6,-5.5],[-34,22,-34],a),mixA([1,1.8,-5],[0,4,-2],a),lerp(44,50,a),{blur:lerp(12,5,a)});CAPY=72;}],
+[at('because')-.12,(t,d,u)=>{mood('night');const th=TH*(.3+.25*u),s=6.6+.2*d;onLeaf(s,th);leaves(th);riders(t);exhaust(t,{op:.4});birds(t,-6,22,0);
+  const a=ez(u);CAM(mixA([-14,4.5,2],[-36,24,-20],a),mixA([1,1.8,-5],[0,4,-3],a),lerp(44,50,a),{blur:lerp(12,5,a)});CAPY=72;}],
 // 5 Tower Bridge, London, December 1952: the big establishing glide at dusk, the ship waiting
 [at('tower')-.12,(t,d,u)=>{mood('dusk','night',.25);leaves(0);bus(-90,{x:BX});birds(t,0,30,-10);
   const a=ez(u);CAM(mixA([70,14,-80],[52,8,-46],a),mixA([0,22,-6],[0,18,0],a),lerp(50,46,a),{blur:4});CAPY=76;}],
@@ -66,7 +66,7 @@ const SH=[
 [at('that',0)-.12,(t,d,u)=>{mood('night');leaves(0);gates(0);light('green');BELL.k.rotation.z=0;const z=-72+8.5*d;bus(z,{x:BX});riders(t);exhaust(t,{op:.35});
   const a=ez(u);CAM(mixA([-3.4,1.5,-TZ-15.5],[-3.0,1.7,-TZ-14.8],a),mixA([3.7,2.9,-TZ-7.2],[-4.3,2.3,-TZ-6.3],ez(cl((t-at('no')+.4)/1.0))),40,{blur:10,foc:9});CAPY=82;}],
 // 8 the half he was on tipped up like a ramp: side view from the river, low
-[at('half')-.6,(t,d,u)=>{mood('night');const th=TH*.42*ez(cl((t-TR)/2.4)),s=2.4+1.8*(1-Math.exp(-d*.7));onLeaf(s,th);leaves(th);riders(t);exhaust(t,{op:.35});birds(t,-20,20,-8);
+[at('half')-.6,(t,d,u)=>{mood('night');const th=TH*.62*ez(cl((t-TR)/2.4)),s=2.4+1.8*(1-Math.exp(-d*.7));onLeaf(s,th);leaves(th);riders(t);exhaust(t,{op:.35});birds(t,-20,20,-8);
   const a=ez(u);CAM(mixA([-26,-3.5,-2],[-24,-2.6,-7],a),mixA([0,2,-5],[0,2.2,-6.5],a),40,{blur:9,foc:24});CAPY=76;}],
 // 9 if he stopped, they would roll back: a grey "what if": the leaf goes on rising and the bus slides back
 [at('if')-.1,(t,d,u)=>{mood('night');const g=ez(cl(d/2.8)),th=TH*.45+.5*g;onLeaf(4.2-3.4*g*g,th);leaves(th);riders(t,{gb:[[-1,'scared',{eyes:'wide',mouthS:'O',mouth:.9,brow:'up',sweat:1,rel:-60}]],cb:[[-1,'scared',{eyes:'wide',mouthS:'O',mouth:.9,brow:'up',sweat:1,rel:30}]]});
@@ -80,7 +80,7 @@ CAM(mixA(p.toArray(),p2.toArray(),ez(cl((t-ts+.2)/1.6))),q.toArray(),38,{blur:15
   const bv=k(t,at('tanks')-.35,at('tanks')+.05)*(1-k(t,ts-.4,ts));BUB.visible=bv>0;if(bv>0){BUB.position.copy(q).lerp(camera.position,.35).add(new THREE.Vector3(0,.3,0));BUB.scale.set(.7*bv,.58*bv,1);}CAPY=84;}],
 // 11 the double-decker climbed the rising road, left the edge, and flew: tracking beside it from outside the parapet
 [at('doubledecker')-.12,(t,d,u)=>{mood('night');const th=thAt(t);leaves(th);if(t<TL0){const s=runUp(t);onLeaf(s,th);}else flight(t);riders(t,{gb:[[-1,'fist',{eyes:'open',brow:'angry',mouthS:'teeth',mouth:.5,rel:-45}]],cb:[[-1,'hold',{eyes:'wide',brow:'up',mouthS:'O',mouth:.7,rel:50}]]});exhaust(t,{op:.6,s:1.4,rate:2.4});
-  const bz=BUS.position.z,by=BUS.position.y,a=ez(u);CAM([-19,by+lerp(1.5,3.2,a),bz-lerp(6,3,a)],[BX,by+2,bz+1.5],46,{blur:11});CAPY=80;}],
+  const bz=BUS.position.z,by=BUS.position.y,a=ez(u);CAM([-19,by+lerp(3.2,4.5,a),bz-lerp(7,3,a)],[BX,by+1.6,bz+2.5],46,{blur:11});CAPY=80;}],
 // 12 for a moment, there was only river under the wheels: slow motion from below the gap, the bus against the sky
 [at('moment')-.35,(t,d,u)=>{mood('night');leaves(TH*1.04);flight(t);riders(t,{gb:[[-1,'scared',{eyes:'wide',mouthS:'O',mouth:.9,brow:'up',rel:-50}]],cb:[[-1,'scared',{eyes:'wide',mouthS:'O',mouth:.9,brow:'up',rel:50}]]});
   const a=ez(u);CAM(mixA([-24,-3.5,3],[-25,-2.6,6],a),[BX,BUS.position.y+.4,BUS.position.z],44,{blur:8});CAPY=72;}],
@@ -91,9 +91,9 @@ CAM(mixA(p.toArray(),p2.toArray(),ez(cl((t-ts+.2)/1.6))),q.toArray(),38,{blur:15
 // 14 nobody died; about ten were hurt, the worst a broken leg: under the south tower arch, the conductor sits holding his leg, passengers out
 [at('nobody')-.12,(t,d,u)=>{mood('night');leaves(TH*1.06);bus(ZL+6.5,{x:BX});
   SEATS.slice(0,4).forEach(([x,y,z,i])=>inBus(EX[i],t,x,y-.22,z,.66));inBus(GUN,t,-.62,.98,3.5,.74,[[-1,'hold',{eyes:'closed',smile:.6,rel:-60}]]);
-  PP(CON,t,3.7,ZL+1.8,[[-1,'knees',{crouch:45,eyes:'closed',mouthS:'wavy',brow:'sad',sweat:1,rel:-20}],[at('leg')-.3,'knees',{crouch:45,eyes:'open',mouthS:'O',mouth:.5,brow:'sad',sweat:1,rel:-30}]],{y:.2,s:1});
-  [[4,3.9,ZL+5.0,0],[5,3.6,ZL+1.6,1],[6,4.0,ZL+7.4,2]].forEach(([e,x,z,i])=>pidle(EX[e],t,x,z,{y:.24,s:1.0,ph:i*1.7}));
-  const a=ez(u);CAM(mixA([11,2.2,ZL-5.5],[11.5,2.4,ZL-2.8],a),[3.2,.9,ZL+2.4],42,{blur:12});CAPY=82;}],
+  PP(CON,t,2.9,ZL+12.6,[[-1,'knees',{crouch:45,eyes:'closed',mouthS:'wavy',brow:'sad',sweat:1,rel:-20}],[at('leg')-.3,'knees',{crouch:45,eyes:'open',mouthS:'O',mouth:.5,brow:'sad',sweat:1,rel:-30}]],{y:.2,s:1});
+  [[4,.6,ZL+13.6,0],[5,3.6,ZL+14.6,1],[6,-.8,ZL+11.4,2]].forEach(([e,x,z,i])=>pidle(EX[e],t,x,z,{y:.24,s:1.0,ph:i*1.7}));
+  const a=ez(u);CAM(mixA([-2.6,1.8,ZL+20],[-2.2,1.6,ZL+18.6],a),[2.0,1.1,ZL+12.4],44,{blur:12});CAPY=82;}],
 // 15 ten pounds and a day off; five for him, five for his wife: dawn on the embankment, the bridge behind
 [at('gunter',1)-.12,(t,d,u)=>{mood('dawn');leaves(0);const t5=at('five');
   PP(GUN,t,-1.0,BANK+4.6,[[-1,'show',{prop:'money',eyes:'happy',smile:1,mouthS:'D',mouth:.5,rel:10}],[t5-.1,'offer',{prop:'money',eyes:'happy',smile:.9,rel:55}],[at('wife')-.2,'cheer',{eyes:'happy',mouthS:'D',mouth:.9,smile:1,rel:10}]]);

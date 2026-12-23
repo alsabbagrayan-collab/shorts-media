@@ -117,9 +117,9 @@ const BUS=G(scene),BODY=G(BUS);
  const hole=(a,b2,y0,y1)=>sh.holes.push(new THREE.Path([[a,y0],[b2,y0],[b2,y1],[a,y1]].map(q=>new THREE.Vector2(...q))));
  lw.forEach(([a,b2])=>hole(a,b2,1.62,2.42));uw.forEach(([a,b2])=>hole(a,b2,3.08,3.88));hole(3.05,3.92,1.6,2.5);
  const ge=new THREE.ExtrudeGeometry(sh,{depth:.08,bevelEnabled:true,bevelSize:.035,bevelThickness:.035,bevelSegments:2,curveSegments:3});ge.rotateY(-PI/2);
- for(const sx of[-1,1]){const g2=ge.clone();g2.translate(sx>0?W2/2:-W2/2+.08,0,0);add(BODY,g2,C.red);BODY.add(new THREE.Mesh(g2,INK1));}
+ for(const sx of[-1,1]){const g2=ge.clone();g2.translate(sx>0?W2/2:-W2/2+.08,0,0);add(BODY,g2,C.red);if(sx<0)BODY.add(new THREE.Mesh(g2,INK(.012)));}
  // front and rear faces (with window holes), roof with rounded edges, floors
- const face=(z,holes)=>{const f=new THREE.Shape([[-1.25,.42],[1.25,.42],[1.25,4.1],[1.0,4.3],[-1.0,4.3],[-1.25,4.1]].map(q=>new THREE.Vector2(...q)));for(const[a,b2,y0,y1]of holes)f.holes.push(new THREE.Path([[a,y0],[b2,y0],[b2,y1],[a,y1]].map(q=>new THREE.Vector2(...q))));const g2=new THREE.ExtrudeGeometry(f,{depth:.08,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:2});g2.translate(0,0,z);add(BODY,g2,C.red);BODY.add(new THREE.Mesh(g2,INK1));};
+ const face=(z,holes)=>{const f=new THREE.Shape([[-1.25,.42],[1.25,.42],[1.25,4.1],[1.0,4.3],[-1.0,4.3],[-1.25,4.1]].map(q=>new THREE.Vector2(...q)));for(const[a,b2,y0,y1]of holes)f.holes.push(new THREE.Path([[a,y0],[b2,y0],[b2,y1],[a,y1]].map(q=>new THREE.Vector2(...q))));const g2=new THREE.ExtrudeGeometry(f,{depth:.08,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:2});g2.translate(0,0,z);add(BODY,g2,C.red);};
  face(3.98,[[-1.1,-.12,3.1,3.88],[.12,1.1,3.1,3.88],[-1.12,-.18,1.62,2.45]]);face(-4.2,[[-.8,.8,3.1,3.8],[.25,1.12,.5,2.5]]);
  {const rb=new Bld();rb.box(2.1,.12,8.1,C.red,[0,4.3,-.08]);for(const sx of[-1,1])rb.cyl(.2,.2,8.1,C.red,[sx*1.05,4.18,-.08],[PI/2,0,0],14);rb.done(BODY,INK1);}
  const b=new Bld();
@@ -142,7 +142,7 @@ const BUS=G(scene),BODY=G(BUS);
  // destination blind + route number on a lit panel
  const dt=ctex(512,128,(x,w,h)=>{x.fillStyle='#121216';x.fillRect(0,0,w,h);x.fillStyle='#fff3cf';x.font='900 92px Mont';x.textAlign='left';x.fillText('78',24,100);x.font='900 64px Mont';x.fillText('DULWICH',170,92);});
  const dp=add(BODY,new THREE.PlaneGeometry(1.6,.4),new THREE.MeshBasicMaterial({map:dt}),[0,4.08,4.1]);dp.castShadow=false;
- for(const s of[-1,1]){const p=add(BODY,new THREE.PlaneGeometry(.9,.22),new THREE.MeshBasicMaterial({map:dt}),[s*1.27,3.0,-3.9]);p.rotation.y=s*PI/2;}
+
  // wheels: single front, twin rear
  BUS.W=[];for(const[z,tw]of[[2.9,0],[-2.3,1]])for(const s of[-1,1]){const w=G(BODY,[s*(W2/2-.18-(tw?.04:0)),.5,z]);const q=new Bld();q.cyl(.5,.5,tw?.46:.28,C.tyre,[0,0,0],[0,0,PI/2],24);q.cyl(.3,.3,(tw?.46:.28)+.02,C.red,[0,0,0],[0,0,PI/2],20);q.cyl(.1,.1,(tw?.46:.28)+.04,C.chrome,[0,0,0],[0,0,PI/2],12);for(let i=0;i<8;i++)q.sph(.03,C.chrome,[s*((tw?.24:.15)),Math.cos(i*PI/4)*.2,Math.sin(i*PI/4)*.2]);q.done(w,INK1);BUS.W.push(w);}
  BUS.HL=new THREE.SpotLight(0xffe2a8,30,40,.5,.6,1.4);BUS.HL.position.set(0,1,4.4);BUS.HL.target.position.set(0,0,14);BODY.add(BUS.HL,BUS.HL.target);
