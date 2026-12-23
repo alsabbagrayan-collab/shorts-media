@@ -4,6 +4,14 @@ Every Short must pass `python3 gate.py --title "<exact FRESH IDEAS title from st
 It blocks: a story not picked from FRESH IDEAS (or already used), a build without `work/look/a_head2.js` + `work/puppet.js` + `work/look/captions.js` (or with `template.js` / `work/cast.js` 3D figures), any `check.py` failure (60 s or shorter, voice after 0.5 s, no turn by 12 s, a year before 8 s, dark picture, bad loudness, black or frozen frames), fewer than 8 or more than 16 cuts a minute, camera shake in the video, fast shiver code on camera or characters, and a missing or low fresh-eyes review (`work/<story>/review.json`, every score 8+, no bugs, tied to this exact file).
 `publish.sh up` refuses any video without a matching `<video>.pass.json`, so a Short that skips the rules cannot be hosted, and so cannot go to Buffer or YouTube. Never edit gate.py or publish.sh to get past it; fix the video. Never upload a video by any other route.
 
+# Use the scripts, not step-by-step calls (Dec 23)
+
+Claude's work on a Short is the story, the scene code and looking at the pictures. Everything routine is one command (`python3 auto.py -h`):
+1. `python3 auto.py prep work/<story>`: build, hook check, sound mix, a still for every sentence -> `st_<story>.jpg` + `refcheck.jpg`. Add `--at 3.2,41` for extra moments. Needs `<story>/voice.mp3`, the exact take `words.json` was timed on.
+2. `python3 auto.py job work/<story>`: packs one self-contained file. Put `<story>.job.tar` in `~/Movies/LaughedThenRight/queue` on the Mac (device_commit_files, from /mnt/user-data/outputs). The Mac renders it by itself in the background (`tools/mac/`; no browser pane, no javascript_tool) and leaves `done/<story>.mp4` + `done/<story>.txt` (OK, or FAILED with the reason). Read `queue/status.txt` for progress and time left; do not poll more than once every few minutes.
+   `queue/ready.txt` exists when the renderer is installed. If it is missing, use the old macpush.sh + macload.js way.
+3. `python3 auto.py finish work/<story> <story>.mp4 --title "<FRESH IDEAS title>" --host`: adds the sound, runs the same gate, hosts the video and prints the link. Run it once without `review.json` to get the review sheets, have the fresh agent write the review, then run it again.
+
 # Shorts engine (fixed house style)
 
 > **RULE (Dec 18, user): every Short follows the train video's style - the `work/slip` engine (see TRAIN-METHOD.md), flat outlined `work/puppet.js` characters, one big bright outdoor world, a moving hand-built star prop. Anything that doesn't match it is scrapped. The 3D set library (`work/sets/`) and 3D cast (`work/cast.js`) below are NOT used for Shorts any more.**
